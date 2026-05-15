@@ -1,0 +1,547 @@
+using AutoMapper;
+using DoAnWebQuanLyKhachSan.Data;
+using DoAnWebQuanLyKhachSan.Data.Entities;
+using DoAnWebQuanLyKhachSan.Service.Helpers;
+using DoAnWebQuanLyKhachSan.Utils.Common;
+using DoAnWebQuanLyKhachSan.Utils.Repository;
+using DoAnWebQuanLyKhachSan.Utils.Repository.Audit;
+using DoAnWebQuanLyKhachSan.Utils.Service;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using System.Security.Cryptography;
+using System.Linq.Dynamic.Core;
+
+namespace DoAnWebQuanLyKhachSan.Service
+{
+	public class AuthorizationService
+	{
+		private const string CustomerRoleName = "Customer";
+		private const string AdministratorRoleName = "Administrator";
+		private const string DefaultAvatar = "avartar/user.png";
+		private BaseService _baseService;
+		private IMapper _mapper;
+		private HotelManagementRepository _repository;
+		private UserManager<User> _userManager;
+		private ILogger<AuthorizationService> _logger;
+		private IUserIdentity<int> _userIdentity;
+
+		public AuthorizationService(HotelManagementRepository repository, IMapper mapper, UserManager<User> userManager, ILogger<AuthorizationService> logger, IUserIdentity<int> userIdentity)
+		{
+			_repository = repository;
+			_mapper = mapper;
+			_userManager = userManager;
+			_logger = logger;
+			_userIdentity = userIdentity;
+			_baseService = new BaseService(repository, mapper);
+		}
+
+
+		public async Task<List<string>> GetUserPrivileges(int userId)
+		{
+			return await _repository.Filter<UserPrivilege>(x => x.UserId == userId).Select(x => x.PrivilegeId).ToListAsync();
+		}
+
+		public async Task<int> GetUserByPrivilegeId(string PrivilegeId)
+		{
+			return await _repository.Filter<UserPrivilege>(x => x.PrivilegeId == PrivilegeId && x.UserId == _userIdentity.UserId).Select(x => x.UserId).SingleOrDefaultAsync();
+		}
+
+		public async Task<List<string>> GetRolePrivileges(int roleId)
+		{
+			return await _repository.Filter<RolePrivilege>(x => x.RoleId == roleId).Select(x => x.PrivilegeId).ToListAsync();
+		}
+
+		public async Task<int> GetRoleByPrivilegeId(string PrivilegeId)
+		{
+			return await _repository.Filter<RolePrivilege>(x => x.PrivilegeId == PrivilegeId).Select(x => x.RoleId).SingleOrDefaultAsync();
+		}
+
+		public async Task SaveUserPrivileges(int userId, string[] privileges)
+		{
+			using (var ts = _repository.BeginTransaction())
+			{
+				var db = _repository.GetDbContext<HotelManagementContext>();
+				var userPrivileges = await db.UserPrivileges.Include(x => x.Privilege).Where(x => x.UserId == userId).ToListAsync();
+
+				foreach (var removingPrivilges in userPrivileges.Where(x => !privileges.Contains(x.PrivilegeId)))
+				{
+					db.Remove(removingPrivilges);
+				}
+
+				foreach (var newPrivilege in privileges.Where(x => !userPrivileges.Any(y => y.PrivilegeId == x)))
+				{
+					db.Add(new UserPrivilege() { UserId = userId, PrivilegeId = newPrivilege });
+				}
+
+				await db.SaveChangesAsync();
+
+				ts.Commit();
+			}
+		}
+
+		public async Task DeleteUserPrivileges(int userId, string[] privileges)
+		{
+			using (var ts = _repository.BeginTransaction())
+			{
+				var db = _repository.GetDbContext<HotelManagementContext>();
+				var userPrivileges = await db.UserPrivileges.Include(x => x.Privilege).Where(x => x.UserId == userId).ToListAsync();
+
+				foreach (var removingPrivilges in userPrivileges.Where(x => privileges.Contains(x.PrivilegeId)))
+				{
+					db.Remove(removingPrivilges);
+				}
+
+				await db.SaveChangesAsync();
+
+				ts.Commit();
+			}
+		}
+
+		public async Task SaveRolePrivileges(int roleId, string[] privileges)
+		{
+			using (var ts = _repository.BeginTransaction())
+			{
+				var db = _repository.GetDbContext<HotelManagementContext>();
+				var rolePrivileges = await db.RolePrivileges.Include(x => x.Privilege).Where(x => x.RoleId == roleId).ToListAsync();
+				var a = rolePrivileges.Where(x => !privileges.Contains(x.PrivilegeId));
+				foreach (var removingPrivilges in a)
+				{
+					db.Remove(removingPrivilges);
+				}
+
+				var b = privileges.Where(x => !rolePrivileges.Any(y => y.PrivilegeId == x));
+				foreach (var newPrivilege in b)
+				{
+					db.Add(new RolePrivilege() { RoleId = roleId, PrivilegeId = newPrivilege });
+				}
+
+				await db.SaveChangesAsync();
+
+				ts.Commit();
+			}
+		}
+
+		public async Task DeleteRolePrivilege(int roleId, string[] privileges)
+		{
+			using (var ts = _repository.BeginTransaction())
+			{
+				var db = _repository.GetDbContext<HotelManagementContext>();
+				var rolePrivileges = await db.RolePrivileges.Include(x => x.Privilege).Where(x => x.RoleId == roleId).ToListAsync();
+
+				foreach (var removingPrivilges in rolePrivileges.Where(x => privileges.Contains(x.PrivilegeId)))
+				{
+					db.Remove(removingPrivilges);
+				}
+
+				await db.SaveChangesAsync();
+
+				ts.Commit();
+			}
+		}
+
+		public async Task SaveUserRoles(int userId, List<int> roles = null)
+		{
+			if (roles == null) roles = new List<int>();
+
+			var db = _repository.GetDbContext<HotelManagementContext>();
+			var userRoles = await db.UserRoles.Include(x => x.Role).Where(x => x.UserId == userId).ToListAsync();
+
+			foreach (var removingRole in userRoles.Where(x => !roles.Contains(x.RoleId)))
+			{
+				db.Remove(removingRole);
+			}
+
+			foreach (var newRole in roles.Where(x => !userRoles.Any(y => y.RoleId == x)))
+			{
+				db.Add(new UserRole() { UserId = userId, RoleId = newRole });
+			}
+
+			await db.SaveChangesAsync();
+		}
+
+		public async Task DeleteUserRoles(int userId, List<int> roles = null)
+		{
+			if (roles == null) roles = new List<int>();
+
+			var db = _repository.GetDbContext<HotelManagementContext>();
+			var userRoles = await db.UserRoles.Include(x => x.Role).Where(x => x.UserId == userId).ToListAsync();
+			var role = userRoles.Where(x => roles.Contains(x.RoleId)).ToList();
+
+			foreach (var removingRole in userRoles.Where(x => roles.Contains(x.RoleId)))
+			{
+				db.Remove(removingRole);
+			}
+
+			await db.SaveChangesAsync();
+		}
+
+		public async Task<bool> ChangePassword(string userName, ChangePasswordDto model)
+		{
+			var user = await _userManager.FindByNameAsync(userName);
+			var result = await _userManager.ChangePasswordAsync(user, model.OldPassword, model.NewPassword);
+
+			if (result.Succeeded)
+			{
+				return true;
+			}
+			else
+			{
+				throw new Exception(string.Format(". \n\r", result.Errors.Select(x => x.Description)));
+			}
+		}
+
+		public async Task<User> FindUserByEmail(string email)
+		{
+			return await _userManager.FindByEmailAsync(email);
+		}
+
+		public async Task<string[]> forgotPassword(string username, ForgotPasswordDto model)
+		{
+			var user = await _userManager.FindByEmailAsync(model.Email);
+			string[] resultInt = new string[2];
+			if (user != null)
+			{
+				var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+				model.newPassword = randomPassString();
+				user.PasswordVerificationToken = randomTokenString();
+				user.DateValidateToken = DateTime.Now;
+				await _userManager.UpdateAsync(user);
+				//sendverificationemailpassword(entityuser, origin, model);
+				var result = await _userManager.ResetPasswordAsync(user, token, model.newPassword);
+
+				resultInt[0] = "1";
+				resultInt[1] = model.newPassword;
+				return resultInt;
+			}
+			else
+			{
+				resultInt[0] = "0";
+				resultInt[1] = "Sai email hoặc email không tồn tại trong hệ thống !";
+				return resultInt;
+			}
+		}
+
+		private string randomTokenString()
+		{
+			var rngCryptoServiceProvider = new RNGCryptoServiceProvider();
+			var randomBytes = new byte[40];
+			rngCryptoServiceProvider.GetBytes(randomBytes);
+			// convert random bytes to hex string
+			return BitConverter.ToString(randomBytes).Replace("-", "");
+		}
+
+		private string randomPassString()
+		{
+			var rngCryptoServiceProvider = new RNGCryptoServiceProvider();
+			var randomBytes = new byte[3];
+			rngCryptoServiceProvider.GetBytes(randomBytes);
+			// convert random bytes to hex string
+			return BitConverter.ToString(randomBytes).Replace("_", "^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:.[a-zA-Z0-9-]+)*$");
+		}
+
+		#region Role
+		public async Task<int> CreateRole(RoleCreateDto roleCreate, bool isExploiting = false)
+		{
+			var db = _repository.GetDbContext<HotelManagementContext>();
+			if (await db.Roles.AnyAsync(x => x.Name == roleCreate.Name))
+			{
+				return -1;
+			}
+
+			await _baseService.CreateAsync<Role, RoleCreateDto>(roleCreate);
+			return roleCreate.Id;
+		}
+
+		public async Task<PagingResult<RoleGridDto>> GetRoles(RoleGridPagingDto pagingModel)
+		{
+			return await _baseService.FilterPagedAsync<Role, RoleGridDto>(pagingModel);
+		}
+
+		public async Task<int> DeleteRole(int id)
+		{
+			return await _baseService.DeleteAsync<Role, int>(id);
+		}
+
+		public async Task<int> DeleteRole(int[] ids)
+		{
+			return await _baseService.DeleteAsync<Role, int>(ids);
+		}
+
+		public async Task<RoleDetailDto> GetRoleById(int id)
+		{
+			return await _baseService.FindAsync<Role, RoleDetailDto>(id);
+		}
+
+		public async Task<int> UpdateRole(int id, RoleUpdateDto editedRole)
+		{
+			return await _baseService.UpdateAsync<Role, RoleUpdateDto>(id, editedRole);
+		}
+		#endregion
+
+		#region User
+		public async Task<int> CreateUser(UserCreateDto newUser)
+		{
+			using (var ts = _repository.BeginTransaction())
+			{
+				var entityUser = _mapper.Map<User>(newUser);
+
+				var result = await _userManager.CreateAsync(entityUser, newUser.Password);
+
+				if (!result.Succeeded)
+				{
+					var errors = string.Join(".", result.Errors.Select(x => x.Description));
+
+					throw new HotelManagementException(errors);
+				}
+				else
+				{
+					await SaveUserRoles(entityUser.Id, newUser.RoleIds);
+					// Must log manually if not using BaseService
+					_logger.Log(Microsoft.Extensions.Logging.LogLevel.Information, default(EventId), new ExtraPropertyLogger("User {username} added new {entity} {identifier}", _userIdentity.Username, typeof(User).Name, entityUser.ToString()).AddProp("data", entityUser), null, ExtraPropertyLogger.Formatter);
+				}
+
+				ts.Commit();
+				return entityUser.Id;
+			}
+		}
+
+		public async Task<PagingResult<UserGridDto>> GetUsers(UserGridPagingDto pagingModel)
+		{
+			return await _baseService.FilterPagedAsync<User, UserGridDto>(pagingModel);
+		}
+
+		public async Task<int> DeleteUser(int id)
+		{
+			var user = await _baseService.FindAsync<User, UserDetailDto>(id);
+
+			await DeleteUserRoles(id, user.RoleIds);
+			return await _baseService.DeleteAsync<User, int>(id);
+		}
+
+		public async Task<int> DeleteUser(int[] ids)
+		{
+			return await _baseService.DeleteAsync<User, int>(ids);
+		}
+
+		public async Task<UserDetailDto> GetUserById(int id)
+		{
+			return await _baseService.FindAsync<User, UserDetailDto>(id);
+		}
+
+		public async Task<bool> UpdateUser(int id, UserUpdateDto editedUser, List<int> roleIds)
+		{
+			using (var ts = _repository.BeginTransaction())
+			{
+				await _baseService.UpdateAsync<User, UserUpdateDto>(id, editedUser);
+				//List<int> roleIds = editedUser.RoleIds.ToList();
+				await SaveUserRoles(id, roleIds);
+				if (!string.IsNullOrEmpty(editedUser.NewPassword))
+				{
+					var user = await _baseService.GetDbContext<HotelManagementContext>().Users.FindAsync(id);
+					var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+					var result = await _userManager.ResetPasswordAsync(user, token, editedUser.NewPassword);
+
+					if (!result.Succeeded)
+					{
+						throw new HotelManagementException(string.Join(".", result.Errors.Select(x => x.Description)));
+					}
+					else
+					{
+						// Must log manually if not using BaseService
+						_logger.Log(Microsoft.Extensions.Logging.LogLevel.Information, default(EventId), string.Format("User {0} has changed password for user {1}", _userIdentity.Username, user.ToString()), null, ExtraPropertyLogger.Formatter);
+					}
+				}
+
+				ts.Commit();
+				return true;
+			}
+		}
+		#endregion
+
+		public async Task<int> UpdateImage(int id, ImageUpdateDto editedUser)
+		{
+			return await _baseService.UpdateAsync<User, ImageUpdateDto>(id, editedUser);
+		}
+
+		public async Task<PagingResult<UserGridDto>> GetEmployees(UserGridPagingDto pagingModel)
+		{
+			return await _baseService.FilterPagedAsync<User, UserGridDto>(pagingModel);
+		}
+
+		public async Task<UserDetailDto?> GetEmployeeById(int id)
+		{
+			var employee = await GetEmployeeQuery().FirstOrDefaultAsync(x => x.Id == id);
+			return employee == null ? null : _mapper.Map<UserDetailDto>(employee);
+		}
+
+		public async Task<(bool IsValid, bool IsAdministrator, List<int> RoleIds)> ResolveEmployeeRolesAsync(IEnumerable<int> roleIds)
+		{
+			roleIds ??= Enumerable.Empty<int>();
+			var requestedRoleIds = roleIds.Distinct().ToList();
+			if (!requestedRoleIds.Any())
+			{
+				return (false, false, new List<int>());
+			}
+
+			var db = _repository.GetDbContext<HotelManagementContext>();
+			var resolvedRoleIds = await db.Roles
+				.AsNoTracking()
+				.Where(x => requestedRoleIds.Contains(x.Id) && x.Name != CustomerRoleName)
+				.Select(x => x.Id)
+				.Distinct()
+				.ToListAsync();
+
+			if (resolvedRoleIds.Count != requestedRoleIds.Count)
+			{
+				return (false, false, resolvedRoleIds);
+			}
+
+			var isAdministrator = await db.Roles
+				.AsNoTracking()
+				.AnyAsync(x => resolvedRoleIds.Contains(x.Id) && x.Name == AdministratorRoleName);
+
+			return (true, isAdministrator, resolvedRoleIds);
+		}
+
+		public async Task<bool> EmployeeExists(int id)
+		{
+			return await GetEmployeeQuery().AnyAsync(x => x.Id == id);
+		}
+
+		public async Task<bool> EmployeesExist(int[] ids)
+		{
+			var normalizedIds = ids?.Distinct().ToArray() ?? Array.Empty<int>();
+			if (normalizedIds.Length == 0)
+			{
+				return false;
+			}
+
+			var existingIds = await GetEmployeeQuery()
+				.Where(x => normalizedIds.Contains(x.Id))
+				.Select(x => x.Id)
+				.ToListAsync();
+
+			return existingIds.Count == normalizedIds.Length;
+		}
+
+		public async Task<int> CreateEmployee(UserCreateDto newEmployee)
+		{
+			var roleResolution = await ResolveEmployeeRolesAsync(newEmployee.RoleIds ?? new List<int>());
+			if (!(newEmployee.RoleIds ?? new List<int>()).Any())
+			{
+				return -2;
+			}
+
+			if (!roleResolution.IsValid)
+			{
+				return -3;
+			}
+
+			newEmployee.RoleIds = roleResolution.RoleIds;
+			newEmployee.IsAdministrator = roleResolution.IsAdministrator;
+			newEmployee.backgroundImage = string.IsNullOrWhiteSpace(newEmployee.backgroundImage) ? DefaultAvatar : newEmployee.backgroundImage;
+
+			return await CreateUser(newEmployee);
+		}
+
+		public async Task<int> UpdateEmployee(int id, UserUpdateDto editedEmployee)
+		{
+			var employee = await GetEmployeeById(id);
+			if (employee == null)
+			{
+				return -1;
+			}
+
+			var roleResolution = await ResolveEmployeeRolesAsync(editedEmployee.RoleIds ?? new List<int>());
+			if (!(editedEmployee.RoleIds ?? new List<int>()).Any())
+			{
+				return -2;
+			}
+
+			if (!roleResolution.IsValid)
+			{
+				return -3;
+			}
+
+			editedEmployee.RoleIds = roleResolution.RoleIds;
+			editedEmployee.IsAdministrator = roleResolution.IsAdministrator;
+			editedEmployee.backgroundImage = string.IsNullOrWhiteSpace(editedEmployee.backgroundImage) ? employee.backgroundImage : editedEmployee.backgroundImage;
+
+			await UpdateUser(id, editedEmployee, roleResolution.RoleIds);
+			return 1;
+		}
+
+		public async Task<int> UpdateEmployeeImage(int id, ImageUpdateDto model)
+		{
+			if (!await EmployeeExists(id))
+			{
+				return -1;
+			}
+
+			if (string.IsNullOrWhiteSpace(model.backgroundImage))
+			{
+				return -2;
+			}
+
+			await UpdateImage(id, model);
+			return 1;
+		}
+
+		public async Task<int> DeleteEmployee(int id, int currentUserId)
+		{
+			if (id == currentUserId)
+			{
+				return -2;
+			}
+
+			if (!await EmployeeExists(id))
+			{
+				return -1;
+			}
+
+			await DeleteUser(id);
+			return 1;
+		}
+
+		public async Task<int> DeleteEmployees(int[] ids, int currentUserId)
+		{
+			if (ids == null || ids.Length == 0)
+			{
+				return -2;
+			}
+
+			var normalizedIds = ids.Distinct().ToArray();
+			if (normalizedIds.Contains(currentUserId))
+			{
+				return -3;
+			}
+
+			if (!await EmployeesExist(normalizedIds))
+			{
+				return -1;
+			}
+
+			foreach (var id in normalizedIds)
+			{
+				await DeleteUser(id);
+			}
+
+			return normalizedIds.Length;
+		}
+
+		private IQueryable<User> GetEmployeeQuery()
+		{
+			var db = _repository.GetDbContext<HotelManagementContext>();
+
+			return db.Users
+				.AsNoTracking()
+				.Include(x => x.UserRoles)
+				.ThenInclude(x => x.Role)
+				.Where(x => x.DeletedDate == null && (x.IsAdministrator || x.UserRoles.Any(y => y.Role.Name != CustomerRoleName)));
+		}
+
+	}
+}

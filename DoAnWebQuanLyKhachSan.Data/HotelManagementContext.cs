@@ -1,0 +1,176 @@
+using DoAnWebQuanLyKhachSan.Data.Entities;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace DoAnWebQuanLyKhachSan.Data
+{
+    public partial class HotelManagementContext : DbContext, IDataProtectionKeyContext
+    {
+        public HotelManagementContext()
+        {
+        }
+
+        public HotelManagementContext(DbContextOptions<HotelManagementContext> options)
+            : base(options)
+        {
+        }
+
+        public virtual DbSet<DataProtectionKey> DataProtectionKeys { get; set; }
+        public virtual DbSet<IdentityClient> IdentityClients { get; set; }
+        public virtual DbSet<IdentityRefreshToken> IdentityRefreshTokens { get; set; }
+        public virtual DbSet<Booking> Bookings { get; set; }
+        public virtual DbSet<BookingDetailView> BookingDetailViews { get; set; }
+        public virtual DbSet<BookingGridView> BookingGridViews { get; set; }
+        public virtual DbSet<BookingHistory> BookingHistories { get; set; }
+        public virtual DbSet<ClientBookingHistoryView> ClientBookingHistoryViews { get; set; }
+        public virtual DbSet<ClientOnlinePaymentResultView> ClientOnlinePaymentResultViews { get; set; }
+        public virtual DbSet<Customer> Customers { get; set; }
+        public virtual DbSet<CustomerLookupView> CustomerLookupViews { get; set; }
+        public virtual DbSet<CustomerGroup> CustomerGroups { get; set; }
+        public virtual DbSet<CustomerType> CustomerTypes { get; set; }
+        public virtual DbSet<GroupMember> GroupMembers { get; set; }
+        public virtual DbSet<InventoryDelivery> InventoryDeliveries { get; set; }
+        public virtual DbSet<InventoryReceiving> InventoryReceivings { get; set; }
+        public virtual DbSet<Invoice> Invoices { get; set; }
+        public virtual DbSet<InvoiceDetailView> InvoiceDetailViews { get; set; }
+        public virtual DbSet<InvoiceGridView> InvoiceGridViews { get; set; }
+        public virtual DbSet<InvoiceDetail> InvoiceDetails { get; set; }
+        public virtual DbSet<LostItem> LostItems { get; set; }
+        public virtual DbSet<Payment> Payments { get; set; }
+        public virtual DbSet<PaymentGridView> PaymentGridViews { get; set; }
+        public virtual DbSet<Privilege> Privileges { get; set; }
+        public virtual DbSet<Role> Roles { get; set; }
+        public virtual DbSet<RolePrivilege> RolePrivileges { get; set; }
+        public virtual DbSet<Room> Rooms { get; set; }
+        public virtual DbSet<RoomBookingScheduleView> RoomBookingScheduleViews { get; set; }
+        public virtual DbSet<RoomGridView> RoomGridViews { get; set; }
+        public virtual DbSet<RoomStatus> RoomStatuses { get; set; }
+        public virtual DbSet<RoomType> RoomTypes { get; set; }
+        public virtual DbSet<ServiceDetail> ServiceDetails { get; set; }
+        public virtual DbSet<ServiceGridView> ServiceGridViews { get; set; }
+        public virtual DbSet<ServiceType> ServiceTypes { get; set; }
+        public virtual DbSet<StayingGuestView> StayingGuestViews { get; set; }
+        public virtual DbSet<User> Users { get; set; }
+        public virtual DbSet<UserPrivilege> UserPrivileges { get; set; }
+        public virtual DbSet<UserRole> UserRoles { get; set; }
+        public virtual DbSet<Voucher> Vouchers { get; set; }
+        public virtual DbSet<Log> Logs { get; set; }
+        
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            if (!optionsBuilder.IsConfigured)
+            {
+                #warning To protect potentially sensitive information in your connection string, you should move it out of source code. See http://go.microsoft.com/fwlink/?LinkId=723263 for guidance on storing connection strings.
+                optionsBuilder.UseLazyLoadingProxies().UseSqlServer("Server=DESKTOP-D0C9604;User ID=quangle;Password=123456;Database=HotelManagement;Integrated Security=false;Encrypt=False;TrustServerCertificate=True;");
+            }
+        }
+
+        protected override void OnModelCreating(ModelBuilder modelBuilder)
+        {
+            base.OnModelCreating(modelBuilder);
+
+            modelBuilder.Entity<UserRole>(entity =>
+            {
+                entity.HasKey(e => new { e.UserId, e.RoleId });
+            });
+
+            modelBuilder.Entity<UserPrivilege>(entity =>
+            {
+                entity.HasKey(e => new { e.UserId, e.PrivilegeId });
+            });
+
+            modelBuilder.Entity<RolePrivilege>(entity =>
+            {
+                entity.HasKey(e => new { e.RoleId, e.PrivilegeId });
+            });
+
+            modelBuilder.Entity<CustomerGroup>(entity =>
+            {
+                entity.HasKey(e => new { e.customer_id, e.group_id });
+            });
+
+            modelBuilder.Entity<GroupMember>(entity =>
+            {
+                entity.HasKey(e => new { e.group_id, e.fullname });
+            });
+
+            modelBuilder.Entity<BookingGridView>(entity =>
+            {
+                entity.HasNoKey();
+                entity.ToView("vw_BookingGrid");
+            });
+
+            modelBuilder.Entity<BookingDetailView>(entity =>
+            {
+                entity.HasNoKey();
+                entity.ToView("vw_BookingDetail");
+            });
+
+            modelBuilder.Entity<ClientBookingHistoryView>(entity =>
+            {
+                entity.HasNoKey();
+                entity.ToView("vw_ClientBookingHistory");
+            });
+
+            modelBuilder.Entity<ClientOnlinePaymentResultView>(entity =>
+            {
+                entity.HasNoKey();
+                entity.ToView("vw_ClientOnlinePaymentResult");
+            });
+
+            modelBuilder.Entity<CustomerLookupView>(entity =>
+            {
+                entity.HasNoKey();
+                entity.ToView("vw_CustomerLookup");
+            });
+
+            modelBuilder.Entity<InvoiceGridView>(entity =>
+            {
+                entity.HasNoKey();
+                entity.ToView("vw_InvoiceGrid");
+            });
+
+            modelBuilder.Entity<InvoiceDetailView>(entity =>
+            {
+                entity.HasNoKey();
+                entity.ToView("vw_InvoiceDetail");
+            });
+
+            modelBuilder.Entity<PaymentGridView>(entity =>
+            {
+                entity.HasNoKey();
+                entity.ToView("vw_PaymentGrid");
+            });
+
+            modelBuilder.Entity<RoomGridView>(entity =>
+            {
+                entity.HasNoKey();
+                entity.ToView("vw_RoomGrid");
+            });
+
+            modelBuilder.Entity<RoomBookingScheduleView>(entity =>
+            {
+                entity.HasNoKey();
+                entity.ToView("vw_RoomBookingSchedule");
+            });
+
+            modelBuilder.Entity<ServiceGridView>(entity =>
+            {
+                entity.HasNoKey();
+                entity.ToView("vw_ServiceGrid");
+            });
+
+            modelBuilder.Entity<StayingGuestView>(entity =>
+            {
+                entity.HasNoKey();
+                entity.ToView("vw_StayingGuest");
+            });
+
+            modelBuilder.Entity<InventoryDelivery>(entity =>
+            {
+                entity.HasKey(e => new { e.servicedetail_id, e.out_date });
+            });
+
+        }
+    }
+}

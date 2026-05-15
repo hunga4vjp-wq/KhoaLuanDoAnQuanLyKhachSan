@@ -1,0 +1,288 @@
+{
+  "info": {
+    "_postman_id": "5b90c45e-cc7b-47a2-a95b-employee-controller",
+    "name": "EmployeeController API",
+    "description": "Collection test API Employee cho DoAnWebQuanLyKhachSan.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:5001"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "employeeId",
+      "value": "1"
+    },
+    {
+      "key": "roleId1",
+      "value": "1"
+    },
+    {
+      "key": "roleId2",
+      "value": "2"
+    }
+  ],
+  "item": [
+    {
+      "name": "Get Employees",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/employee?page=1&itemsPerPage=10&keyword=&sortBy=id&sortDesc=false",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "employee"
+          ],
+          "query": [
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "itemsPerPage",
+              "value": "10"
+            },
+            {
+              "key": "keyword",
+              "value": ""
+            },
+            {
+              "key": "sortBy",
+              "value": "id"
+            },
+            {
+              "key": "sortDesc",
+              "value": "false"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Employee Roles",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/employee/roles",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "employee",
+            "roles"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Employee By Id",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/employee/{{employeeId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "employee",
+            "{{employeeId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Create Employee",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userName\": \"employee_test\",\n  \"fullName\": \"Nhan Vien Test\",\n  \"email\": \"employee_test@example.com\",\n  \"password\": \"Test@123\",\n  \"phoneNumber\": \"0900000001\",\n  \"address\": \"Ho Chi Minh\",\n  \"backgroundImage\": \"avartar/user.png\",\n  \"roleIds\": [{{roleId1}}]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/employee",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "employee"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Update Employee",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"userName\": \"employee_test_updated\",\n  \"fullName\": \"Nhan Vien Test Updated\",\n  \"email\": \"employee_test_updated@example.com\",\n  \"phoneNumber\": \"0900000002\",\n  \"address\": \"Da Nang\",\n  \"newPassword\": \"\",\n  \"backgroundImage\": \"avartar/user.png\",\n  \"roleIds\": [{{roleId1}}, {{roleId2}}]\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/employee/{{employeeId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "employee",
+            "{{employeeId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Update Employee Image",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"backgroundImage\": \"avartar/user.png\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/employee/{{employeeId}}/image",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "employee",
+            "{{employeeId}}",
+            "image"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Delete Employee",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/employee/{{employeeId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "employee",
+            "{{employeeId}}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Delete Employees",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "[{{employeeId}}]"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/employee",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "employee"
+          ]
+        }
+      }
+    }
+  ]
+}

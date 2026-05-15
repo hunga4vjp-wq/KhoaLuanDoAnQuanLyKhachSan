@@ -1,0 +1,88 @@
+{
+  "info": {
+    "_postman_id": "6c7d6f6a-1e2b-4b9a-8f9d-room-status-controller",
+    "name": "RoomStatusController API",
+    "description": "Collection test API RoomStatus cho DoAnWebQuanLyKhachSan.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:5001"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "roomId",
+      "value": "1"
+    },
+    {
+      "key": "roomStatusId",
+      "value": "AVAILABLE"
+    }
+  ],
+  "item": [
+    {
+      "name": "Get Room Statuses",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/room/statuses",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "room",
+            "statuses"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Update Room Status",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}",
+            "type": "text"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"roomStatusId\": \"{{roomStatusId}}\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/admin/room/{{roomId}}/status",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "admin",
+            "room",
+            "{{roomId}}",
+            "status"
+          ]
+        }
+      }
+    }
+  ]
+}
