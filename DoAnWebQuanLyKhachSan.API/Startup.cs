@@ -128,7 +128,7 @@ namespace DoAnWebQuanLyKhachSan.API
 			services.AddCors(options =>
 			{
 				options.AddPolicy("CorsPolicy", builder => builder
-					.WithOrigins("http://localhost:4200", "http://localhost:60531", "http://localhost:4100", "http://localhost:5200")
+					.WithOrigins("https://localhost:7051")
 					.AllowAnyMethod()
 					.AllowAnyHeader()
 					.AllowCredentials());
