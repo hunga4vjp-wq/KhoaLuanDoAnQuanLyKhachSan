@@ -39,6 +39,7 @@ artifacts/
 *.tmp
 *.bak
 *.log
+/logs/
 
 # NuGet
 packages/

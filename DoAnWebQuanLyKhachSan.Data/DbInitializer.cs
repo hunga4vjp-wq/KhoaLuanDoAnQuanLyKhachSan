@@ -1,4 +1,3 @@
-using DoAnWebQuanLyKhachSan.Data;
 using DoAnWebQuanLyKhachSan.Data.Entities;
 using DoAnWebQuanLyKhachSan.Utils.Common;
 using Microsoft.AspNetCore.Identity;
@@ -94,7 +93,7 @@ namespace DoAnWebQuanLyKhachSan.Data
 				//	context.SaveChanges();
 				//}
 
-				//SeedOperationalData(context);
+				SeedOperationalData(context);
 			}
 		}
 
@@ -223,6 +222,8 @@ namespace DoAnWebQuanLyKhachSan.Data
 				new DateTime(2026, 1, 1),
 				new DateTime(2026, 12, 31));
 
+			var additionalVoucherIds = SeedAdditionalVouchers(context);
+
 			var customerAId = EnsureCustomer(
 				context,
 				"Nguyen Van A",
@@ -241,8 +242,13 @@ namespace DoAnWebQuanLyKhachSan.Data
 				new DateTime(1997, 7, 23),
 				customerTypeId);
 
+			var additionalCustomerIds = SeedAdditionalCustomers(context, customerTypeId);
+
 			var room101Id = EnsureRoom(context, "P101", 450000m, "STANDARD", "AVAILABLE");
 			var room201Id = EnsureRoom(context, "P201", 750000m, "DELUXE", "AVAILABLE");
+
+			var additionalRoomIds = SeedAdditionalRooms(context);
+			var additionalServiceIds = SeedAdditionalServiceDetails(context, beverageTypeId, laundryTypeId, snackTypeId);
 
 			var bookingOneId = EnsureBooking(
 				context,
@@ -293,6 +299,145 @@ namespace DoAnWebQuanLyKhachSan.Data
 					new SeedInvoiceDetail(drinkingWaterId, 2, new DateTime(2026, 5, 12, 21, 0, 0), null),
 					new SeedInvoiceDetail(instantNoodleId, 2, new DateTime(2026, 5, 13, 22, 0, 0), serviceVoucherId)
 				});
+
+			var invoiceServiceIds = new List<int>
+			{
+				drinkingWaterId,
+				instantNoodleId,
+				laundryId
+			};
+			invoiceServiceIds.AddRange(additionalServiceIds);
+
+			for (var i = 0; i < 10; i++)
+			{
+				var dateStart = new DateTime(2026, 6, 1).AddDays(i * 2);
+				var dateEnd = dateStart.AddDays((i % 3) + 1);
+				var deposit = 100000m + (i * 50000m);
+				var voucherId = i % 2 == 0 ? additionalVoucherIds?[i] : null;
+
+				var bookingId = EnsureBooking(
+					context,
+					additionalCustomerIds[i],
+					additionalRoomIds[i],
+					dateStart,
+					dateEnd,
+					deposit,
+					employeeId,
+					voucherId);
+
+				var paymentMethod = i % 2 == 0 ? "Cash" : "BankTransfer";
+				var paymentMetadata = paymentMethod == "Cash"
+					? CreatePaymentMetadata("Cash", note: $"Thanh toán seed #{i + 1}")
+					: CreatePaymentMetadata(
+						"BankTransfer",
+						accountName: "Khach san HM",
+						accountNumber: $"12345678{i + 10}",
+						bankName: "VCB",
+						qrContent: $"BANK:VCB|ACCOUNT:12345678{i + 10}|NAME:Khach san HM",
+						note: $"Chuyển khoản seed #{i + 1}");
+
+				var primaryServiceId = invoiceServiceIds[(i * 2) % invoiceServiceIds.Count];
+				var secondaryServiceId = invoiceServiceIds[((i * 2) + 1) % invoiceServiceIds.Count];
+
+				EnsureInvoice(
+					context,
+					bookingId,
+					employeeId,
+					paymentMetadata,
+					dateEnd.AddHours(9),
+					new[]
+					{
+						new SeedInvoiceDetail(primaryServiceId, (i % 4) + 1, dateStart.AddHours(18), i % 2 == 0 ? serviceVoucherId : null),
+						new SeedInvoiceDetail(secondaryServiceId, (i % 3) + 1, dateEnd.AddHours(-3), i % 3 == 0 ? additionalVoucherIds[(i + 1) % additionalVoucherIds.Count] : null)
+					});
+			}
+		}
+
+		private static List<int> SeedAdditionalVouchers(HotelManagementContext context)
+		{
+			var voucherIds = new List<int>();
+
+			for (var i = 1; i <= 10; i++)
+			{
+				voucherIds.Add(EnsureVoucher(
+					context,
+					$"SEED{i:00}",
+					5m + i,
+					new DateTime(2026, 1, 1).AddDays(i - 1),
+					new DateTime(2026, 12, 31).AddDays(-(i - 1))));
+			}
+
+			return voucherIds;
+		}
+
+		private static List<int> SeedAdditionalCustomers(HotelManagementContext context, int customerTypeId)
+		{
+			var customerIds = new List<int>();
+
+			for (var i = 1; i <= 10; i++)
+			{
+				customerIds.Add(EnsureCustomer(
+					context,
+					$"Khach Seed {i:00}",
+					$"0792011000{i:00}",
+					$"0911000{i:000}",
+					$"khachseed{i:00}@example.com",
+					new DateTime(1990, 1, 1).AddDays(i * 37),
+					customerTypeId));
+			}
+
+			return customerIds;
+		}
+
+		private static List<int> SeedAdditionalRooms(HotelManagementContext context)
+		{
+			var roomTypeIds = new[] { "STANDARD", "DELUXE", "VIP" };
+			var roomIds = new List<int>();
+
+			for (var i = 1; i <= 10; i++)
+			{
+				var roomTypeId = roomTypeIds[(i - 1) % roomTypeIds.Length];
+				var price = roomTypeId switch
+				{
+					"STANDARD" => 400000m + (i * 10000m),
+					"DELUXE" => 650000m + (i * 15000m),
+					_ => 950000m + (i * 20000m)
+				};
+
+				roomIds.Add(EnsureRoom(
+					context,
+					$"P{i + 300}",
+					price,
+					roomTypeId,
+					"AVAILABLE"));
+			}
+
+			return roomIds;
+		}
+
+		private static List<int> SeedAdditionalServiceDetails(
+			HotelManagementContext context,
+			int beverageTypeId,
+			int laundryTypeId,
+			int snackTypeId)
+		{
+			var serviceDefinitions = new[]
+			{
+				new { Name = "Coca Cola lon", Code = "COCA_LON", Price = 18000m, Unit = "Lon", TypeId = beverageTypeId, Inventory = 160 },
+				new { Name = "Pepsi lon", Code = "PEPSI_LON", Price = 18000m, Unit = "Lon", TypeId = beverageTypeId, Inventory = 150 },
+				new { Name = "7Up lon", Code = "7UP_LON", Price = 18000m, Unit = "Lon", TypeId = beverageTypeId, Inventory = 140 },
+				new { Name = "Sting dâu", Code = "STING_DAU", Price = 20000m, Unit = "Chai", TypeId = beverageTypeId, Inventory = 120 },
+				new { Name = "Bánh quy bơ", Code = "BANH_QUY_BO", Price = 30000m, Unit = "Hộp", TypeId = snackTypeId, Inventory = 90 },
+				new { Name = "Khoai tây chip", Code = "KHOAI_TAY_CHIP", Price = 25000m, Unit = "Gói", TypeId = snackTypeId, Inventory = 110 },
+				new { Name = "Đậu phộng da cá", Code = "DAU_PHONG", Price = 22000m, Unit = "Gói", TypeId = snackTypeId, Inventory = 95 },
+				new { Name = "Giặt chăn ga", Code = "GIAT_CHAN_GA", Price = 80000m, Unit = "Lần", TypeId = laundryTypeId, Inventory = 50 },
+				new { Name = "Giặt vest", Code = "GIAT_VEST", Price = 120000m, Unit = "Lần", TypeId = laundryTypeId, Inventory = 40 },
+				new { Name = "Ủi đồ", Code = "UI_DO", Price = 40000m, Unit = "Lần", TypeId = laundryTypeId, Inventory = 70 }
+			};
+
+			return serviceDefinitions
+				.Select(x => EnsureServiceDetail(context, x.Name, x.Code, x.Price, x.Unit, x.TypeId, x.Inventory))
+				.ToList();
 		}
 
 		private static int EnsureSeedEmployee(HotelManagementContext context)

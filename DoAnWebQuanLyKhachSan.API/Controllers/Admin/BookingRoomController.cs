@@ -58,41 +58,41 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		{
 			if (!ModelState.IsValid)
 			{
-				return Failure<int>(400, "Du lieu dat phong khong hop le.");
+				return Failure<int>(400, "Dữ liệu đặt phòng không hợp lệ.");
 			}
 
 			if (model.CustomerId <= 0 || model.RoomId <= 0)
 			{
-				return Failure<int>(400, "Khach hang hoac phong khong hop le.");
+				return Failure<int>(400, "Khách hàng hoặc phòng không hợp lệ.");
 			}
 
 			if (model.DateEnd.Date < model.DateStart.Date)
 			{
-				return Failure<int>(400, "Ngay tra phong phai lon hon hoac bang ngay nhan phong.");
+				return Failure<int>(400, "Ngày trả phòng phải lớn hơn hoặc bằng ngày nhận phòng.");
 			}
 
 			var result = await _bookingRoomService.CreateBooking(model);
 			if (!result.HasValue)
 			{
-				return Failure<int>(404, "Khong tim thay khach hang.");
+				return Failure<int>(404, "Không tìm thấy khách hàng.");
 			}
 
 			if (result.Value == -2)
 			{
-				return Failure<int>(404, "Khong tim thay phong.");
+				return Failure<int>(404, "Không tìm thấy phòng.");
 			}
 
 			if (result.Value == -3)
 			{
-				return Failure<int>(400, "Voucher khong hop le hoac het han.");
+				return Failure<int>(400, "Voucher không hợp lệ hoặc hết hạn.");
 			}
 
 			if (result.Value == -4)
 			{
-				return Failure<int>(400, "Phong da duoc dat trong khoang thoi gian nay.");
+				return Failure<int>(400, "Phòng đã được đặt trong khoảng thời gian này.");
 			}
 
-			return Success(result.Value, "Dat phong thanh cong.", 201);
+			return Success(result.Value, "Đặt phòng thành công.", 201);
 		}
 
 		/// <summary>

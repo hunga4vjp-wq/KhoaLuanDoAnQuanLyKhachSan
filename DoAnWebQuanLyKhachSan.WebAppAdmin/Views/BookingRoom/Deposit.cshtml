@@ -1,0 +1,157 @@
+﻿@{
+    ViewData["Title"] = "Deposit";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="~/css/deposit.css" rel="stylesheet" asp-append-version="true" />
+
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-1 text-gray-800">Quản lý tiền cọc</h1>
+            <p class="mb-0 text-muted">Tra cứu booking và cập nhật tiền cọc nhanh ngay trên một màn hình.</p>
+        </div>
+        <a href="/BookingRoom/BookingRoom" class="btn btn-outline-secondary btn-sm">
+            <i class="fas fa-arrow-left fa-sm"></i> Quay lại booking
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-7 col-lg-7 mb-4">
+            <div class="card shadow border-0 deposit-card h-100">
+                <div class="card-body p-4">
+                    <div class="deposit-kicker">Danh sách</div>
+                    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-3">
+                        <div>
+                            <h5 class="font-weight-bold text-gray-800 mb-1">Booking cần kiểm tra tiền cọc</h5>
+                            <div class="small text-muted" id="depositSummary">Đang chuẩn bị dữ liệu...</div>
+                        </div>
+                        <div class="small text-muted mt-2 mt-md-0" id="depositPaginationInfo"></div>
+                    </div>
+
+                    <div class="deposit-filter-box mb-4">
+                        <div class="form-row">
+                            <div class="form-group col-md-5 mb-md-0">
+                                <label for="depositKeyword">Từ khóa</label>
+                                <input type="text" class="form-control" id="depositKeyword" placeholder="Tên khách, tên phòng...">
+                            </div>
+                            <div class="form-group col-md-3 mb-md-0">
+                                <label for="depositCustomerId">Mã khách</label>
+                                <input type="number" min="1" class="form-control" id="depositCustomerId" placeholder="VD: 12">
+                            </div>
+                            <div class="form-group col-md-2 mb-md-0">
+                                <label for="depositItemsPerPage">Hiển thị</label>
+                                <select class="form-control" id="depositItemsPerPage">
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="20">20</option>
+                                </select>
+                            </div>
+                            <div class="form-group col-md-2 mb-0 d-flex align-items-end">
+                                <button type="button" class="btn btn-primary btn-block" id="depositSearchButton">
+                                    <i class="fas fa-search fa-sm"></i> Tìm
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table deposit-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Booking</th>
+                                    <th>Khách hàng</th>
+                                    <th>Phòng</th>
+                                    <th>Thời gian ở</th>
+                                    <th class="text-right">Tiền cọc</th>
+                                    <th class="text-center">Chọn</th>
+                                </tr>
+                            </thead>
+                            <tbody id="depositTableBody">
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">Đang tải dữ liệu...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <nav class="mt-4">
+                        <ul class="pagination justify-content-end mb-0" id="depositPagination"></ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-5 col-lg-5 mb-4">
+            <div class="card shadow border-0 deposit-detail-card h-100">
+                <div class="card-body p-4">
+                    <div class="deposit-kicker">Chi tiết</div>
+                    <h5 class="font-weight-bold text-gray-800 mb-3">Cập nhật tiền cọc</h5>
+
+                    <div class="deposit-selected-box mb-4">
+                        <div class="small text-muted mb-1">Booking đang chọn</div>
+                        <div class="font-weight-bold text-gray-800" id="depositSelectedBookingTitle">Chưa chọn booking</div>
+                        <div class="small text-muted mt-1" id="depositSelectedBookingMeta">Chọn một booking từ danh sách bên trái để xem và sửa tiền cọc.</div>
+                    </div>
+
+                    <div class="deposit-detail-grid mb-4">
+                        <div class="deposit-detail-item">
+                            <span>Mã booking</span>
+                            <strong id="depositDetailId">-</strong>
+                        </div>
+                        <div class="deposit-detail-item">
+                            <span>Khách hàng</span>
+                            <strong id="depositDetailCustomerName">-</strong>
+                        </div>
+                        <div class="deposit-detail-item">
+                            <span>Số điện thoại</span>
+                            <strong id="depositDetailCustomerPhone">-</strong>
+                        </div>
+                        <div class="deposit-detail-item">
+                            <span>Phòng</span>
+                            <strong id="depositDetailRoomName">-</strong>
+                        </div>
+                        <div class="deposit-detail-item">
+                            <span>Ngày nhận phòng</span>
+                            <strong id="depositDetailDateStart">-</strong>
+                        </div>
+                        <div class="deposit-detail-item">
+                            <span>Ngày trả phòng</span>
+                            <strong id="depositDetailDateEnd">-</strong>
+                        </div>
+                        <div class="deposit-detail-item">
+                            <span>Giá phòng</span>
+                            <strong id="depositDetailRoomPrice">-</strong>
+                        </div>
+                        <div class="deposit-detail-item">
+                            <span>Tiền cọc hiện tại</span>
+                            <strong class="text-success" id="depositDetailCurrentDeposit">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="deposit-update-box">
+                        <input type="hidden" id="depositBookingId">
+                        <div class="form-group">
+                            <label for="depositAmount">Tiền cọc mới</label>
+                            <input type="number" min="0" step="1000" class="form-control" id="depositAmount" placeholder="Ví dụ: 500000">
+                            <div class="small text-muted mt-2" id="depositAmountPreview">Giá trị nhập: -</div>
+                        </div>
+
+                        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between">
+                            <div class="small text-muted mb-3 mb-md-0" id="depositStatusText">Chọn booking để bắt đầu cập nhật tiền cọc.</div>
+                            <button type="button" class="btn btn-success" id="depositSubmitButton">
+                                <i class="fas fa-save fa-sm"></i> Cập nhật tiền cọc
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="~/custom/booking-room/deposit.js" asp-append-version="true"></script>
+}
+

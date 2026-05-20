@@ -53,7 +53,13 @@ namespace DoAnWebQuanLyKhachSan.API.Helpers
 			context.Response.ContentType = "application/json";
 			context.Response.StatusCode = (int)code;
 
-			logger.LogError(exception, "Unexpected error occurred. {errMsg}", exception.Message);
+			logger.LogError(
+				exception,
+				"Unhandled request error. Method={Method}; Path={Path}; StatusCode={StatusCode}; Message={Message}",
+				context.Request.Method,
+				context.Request.Path,
+				(int)code,
+				exception.Message);
 
 			return context.Response.WriteAsync(result);
 		}

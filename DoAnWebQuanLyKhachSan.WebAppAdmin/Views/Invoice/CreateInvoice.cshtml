@@ -1,0 +1,358 @@
+@{
+    ViewData["Title"] = "Create Invoice";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid invoice-page">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-1 text-gray-800">Tạo hóa đơn</h1>
+            <p class="mb-0 text-muted">Chọn booking, thêm dịch vụ, tính tiền và lưu hóa đơn mới.</p>
+        </div>
+        <a class="btn btn-outline-secondary shadow-sm" asp-controller="Invoice" asp-action="Invoices">
+            <i class="fas fa-arrow-left fa-sm mr-1"></i> Quay lại danh sách
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-5 mb-4">
+            <div class="invoice-panel">
+                <div class="invoice-panel-title">Thông tin đầu vào</div>
+                <div class="form-group">
+                    <label for="invoiceCreateBookingId">Booking</label>
+                    <select class="form-control" id="invoiceCreateBookingId">
+                        <option value="">Chọn booking</option>
+                    </select>
+                    <small class="form-text text-muted">Danh sách này lấy từ hệ thống booking.</small>
+                </div>
+                <div class="invoice-inline-card mb-3">
+                    <div class="invoice-inline-card-title">Thời gian lưu trú</div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6 mb-md-0">
+                            <label for="invoiceBookingDateStart">Ngày nhận phòng</label>
+                            <input type="text" class="form-control" id="invoiceBookingDateStart" readonly placeholder="Chưa chọn booking">
+                        </div>
+                        <div class="form-group col-md-6 mb-0">
+                            <label for="invoiceBookingDateEnd">Ngày trả phòng</label>
+                            <input type="text" class="form-control" id="invoiceBookingDateEnd" readonly placeholder="Chưa chọn booking">
+                        </div>
+                    </div>
+                    <small class="form-text text-muted mb-0">Ngày sử dụng dịch vụ phải nằm trong khoảng nhận và trả phòng.</small>
+                </div>
+                <div class="form-group">
+                    <label for="invoiceCreatePaymentDetails">Thông tin thanh toán</label>
+                    <textarea class="form-control" id="invoiceCreatePaymentDetails" rows="3" placeholder="Ví dụ: Đã thanh toán tiền mặt, thẻ, chuyển khoản..."></textarea>
+                </div>
+
+                <div class="invoice-inline-card mb-3">
+                    <div class="invoice-inline-card-title">Thêm dịch vụ</div>
+                    <div class="form-group mb-2">
+                        <label for="invoiceServiceSelect">Dịch vụ</label>
+                        <select class="form-control" id="invoiceServiceSelect">
+                            <option value="">Chọn dịch vụ</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-4">
+                            <label for="invoiceServiceQuantity">Số lượng</label>
+                            <input type="number" min="1" class="form-control" id="invoiceServiceQuantity" value="1">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="invoiceServiceUseDate">Ngày sử dụng</label>
+                            <input type="date" class="form-control" id="invoiceServiceUseDate">
+                        </div>
+                        <div class="form-group col-md-4">
+                            <label for="invoiceServiceVoucherId">Voucher ID</label>
+                            <input type="number" min="1" class="form-control" id="invoiceServiceVoucherId" placeholder="Không bắt buộc">
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-outline-primary btn-sm" id="invoiceAddServiceButton">
+                        <i class="fas fa-plus fa-sm mr-1"></i> Thêm dịch vụ
+                    </button>
+                </div>
+
+                <div class="invoice-inline-card">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div class="invoice-inline-card-title mb-0">Danh sách dịch vụ sẽ tính</div>
+                        <span class="badge badge-light" id="invoiceSelectedServicesCount">0 dòng</span>
+                    </div>
+                    <div id="invoiceSelectedServicesEmpty" class="text-muted small">Chưa có dịch vụ nào được thêm.</div>
+                    <div id="invoiceSelectedServicesList" class="invoice-service-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7 mb-4">
+            <div class="invoice-panel">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
+                    <div>
+                        <div class="invoice-panel-title mb-1">Bảng tính hóa đơn</div>
+                        <div class="text-muted small">Nhấn "Tính hóa đơn" để xem tổng hợp trước khi lưu.</div>
+                    </div>
+                    <div class="mt-3 mt-md-0">
+                        <button type="button" class="btn btn-info btn-sm" id="invoiceCalculateButton">
+                            <i class="fas fa-calculator fa-sm mr-1"></i> Tính hóa đơn
+                        </button>
+                    </div>
+                </div>
+
+                <div id="invoiceCalculationPlaceholder" class="invoice-placeholder-state">
+                    Chọn booking và bấm "Tính hóa đơn" để xem chi tiết.
+                </div>
+
+                <div id="invoiceCalculationContent" class="d-none">
+                    <div class="invoice-calc-hero">
+                        <div>
+                            <div class="invoice-calc-kicker">Booking</div>
+                            <div class="invoice-calc-primary" id="invoiceCalcBookingText">-</div>
+                            <div class="invoice-calc-secondary" id="invoiceCalcCustomerText">-</div>
+                        </div>
+                        <div class="invoice-calc-room">
+                            <span class="invoice-calc-room-label">Phòng</span>
+                            <strong id="invoiceCalcRoomText">-</strong>
+                        </div>
+                    </div>
+
+                    <div class="row invoice-summary-grid">
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="invoice-summary-box">
+                                <span>Số đêm</span>
+                                <strong id="invoiceCalcNights">0</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="invoice-summary-box">
+                                <span>Giá phòng</span>
+                                <strong id="invoiceCalcRoomUnitPrice">0 VND</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="invoice-summary-box">
+                                <span>Tiền phòng</span>
+                                <strong id="invoiceCalcRoomCharge">0 VND</strong>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-6 mb-3">
+                            <div class="invoice-summary-box">
+                                <span>Tiền dịch vụ</span>
+                                <strong id="invoiceCalcServiceCharge">0 VND</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm table-borderless invoice-line-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Dịch vụ</th>
+                                    <th>Số lượng</th>
+                                    <th>Đơn giá</th>
+                                    <th>Voucher</th>
+                                    <th>Ngày dùng</th>
+                                    <th class="text-right">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoiceCalculationLines">
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted">Chưa có dịch vụ.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="invoice-total-bar">
+                        <span>Tổng thanh toán</span>
+                        <strong id="invoiceCalcTotalAmount">0 VND</strong>
+                    </div>
+                </div>
+
+                <div class="text-right mt-4">
+                    <button type="button" class="btn btn-primary" id="invoiceSubmitButton">
+                        <i class="fas fa-save fa-sm mr-1"></i> Lưu hóa đơn
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .invoice-page .invoice-panel,
+    .invoice-page .invoice-inline-card {
+        border-radius: 18px;
+    }
+
+    .invoice-page .invoice-panel {
+        height: 100%;
+        padding: 1.25rem;
+        background: #fff;
+        border: 1px solid #e8edf7;
+        box-shadow: 0 16px 36px rgba(15, 23, 42, 0.05);
+    }
+
+    .invoice-page .invoice-panel-title,
+    .invoice-page .invoice-inline-card-title {
+        color: #334155;
+        font-size: 1rem;
+        font-weight: 700;
+    }
+
+    .invoice-page .invoice-inline-card {
+        padding: 1rem;
+        background: linear-gradient(180deg, #fbfdff 0%, #f5f9ff 100%);
+        border: 1px solid #dfe7f5;
+    }
+
+    .invoice-page .invoice-service-list {
+        display: grid;
+        gap: 0.75rem;
+    }
+
+    .invoice-page .invoice-service-chip {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.85rem 1rem;
+        background: #fff;
+        border: 1px solid #e3e8f5;
+        border-radius: 14px;
+    }
+
+    .invoice-page .invoice-service-chip strong {
+        display: block;
+        color: #1f2937;
+    }
+
+    .invoice-page .invoice-service-chip small {
+        display: block;
+        color: #6b7280;
+        line-height: 1.5;
+    }
+
+    .invoice-page .invoice-placeholder-state {
+        padding: 2.5rem 1.5rem;
+        border: 1px dashed #cbd5e1;
+        border-radius: 18px;
+        background: linear-gradient(180deg, #fbfdff 0%, #f7faff 100%);
+        text-align: center;
+        color: #64748b;
+    }
+
+    .invoice-page .invoice-calc-kicker {
+        color: #4e73df;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .invoice-page .invoice-calc-hero {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+        padding: 1.5rem 1.75rem;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #224abe 0%, #4e73df 100%);
+        color: #fff;
+    }
+
+    .invoice-page .invoice-calc-primary {
+        font-size: 1.85rem;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+
+    .invoice-page .invoice-calc-secondary {
+        margin-top: 0.4rem;
+        color: rgba(255, 255, 255, 0.92);
+    }
+
+    .invoice-page .invoice-calc-room {
+        min-width: 180px;
+        padding: 1rem 1.15rem;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.12);
+        text-align: right;
+    }
+
+    .invoice-page .invoice-calc-room-label {
+        display: block;
+        margin-bottom: 0.3rem;
+        font-size: 0.82rem;
+        color: rgba(255, 255, 255, 0.82);
+    }
+
+    .invoice-page .invoice-calc-room strong {
+        font-size: 1.1rem;
+        color: #fff;
+    }
+
+    .invoice-page .invoice-summary-grid {
+        margin-bottom: 0.5rem;
+    }
+
+    .invoice-page .invoice-summary-grid > [class*="col-"] {
+        margin-bottom: 0.5rem;
+    }
+
+    .invoice-page .invoice-summary-box {
+        height: 100%;
+        padding: 1.15rem 1.2rem;
+        border-radius: 16px;
+        background: #f8fbff;
+        border: 1px solid #e2e8f0;
+    }
+
+    .invoice-page .invoice-summary-box span {
+        display: block;
+        margin-bottom: 0.5rem;
+        color: #64748b;
+        font-size: 0.82rem;
+    }
+
+    .invoice-page .invoice-summary-box strong {
+        color: #1e293b;
+        font-size: 1rem;
+    }
+
+    .invoice-page .invoice-line-table thead th {
+        color: #64748b;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .invoice-page .invoice-total-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 1.25rem;
+        border-radius: 16px;
+        background: #0f172a;
+        color: #fff;
+    }
+
+    .invoice-page .invoice-total-bar strong {
+        font-size: 1.2rem;
+    }
+
+    @@media (max-width: 991.98px) {
+        .invoice-page .invoice-calc-hero {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .invoice-page .invoice-calc-room {
+            min-width: 0;
+            text-align: left;
+        }
+    }
+</style>
+
+@section Scripts {
+    <script src="~/custom/invoice/create-invoice.js" asp-append-version="true"></script>
+    <script src="~/custom/invoice/calculate-invoice.js" asp-append-version="true"></script>
+}

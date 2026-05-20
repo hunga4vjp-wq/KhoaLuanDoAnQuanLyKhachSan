@@ -33,7 +33,14 @@ namespace DoAnWebQuanLyKhachSan.API
 		public void ConfigureServices(IServiceCollection services)
 		{
 			services.AddAutoMapper(cfg => { }, typeof(HotelManagementBaseService));
-			services.AddDbContext<HotelManagementContext>(options => options.UseLazyLoadingProxies().UseSqlServer(Configuration.GetConnectionString("HM")));
+			services.AddScoped<ApiDbCommandLoggingInterceptor>();
+			services.AddDbContext<HotelManagementContext>((serviceProvider, options) =>
+			{
+				options
+					.UseLazyLoadingProxies()
+					.UseSqlServer(Configuration.GetConnectionString("HM"))
+					.AddInterceptors(serviceProvider.GetRequiredService<ApiDbCommandLoggingInterceptor>());
+			});
 
 			services.AddSingleton<IAuthorizationPolicyProvider, CustomAuthorizationPolicyProvider>();
 			services.AddSingleton<IAuthorizationHandler, CustomAuthorizationHandler>();
@@ -161,7 +168,7 @@ namespace DoAnWebQuanLyKhachSan.API
 			app.UseStaticFiles();
 			app.UseMvc();
 
-			DbInitializer.Initialize(app.ApplicationServices);
+			//DbInitializer.Initialize(app.ApplicationServices);
 		}
 
 		public void ConfigureJwtAuthService(IServiceCollection services)

@@ -36,15 +36,15 @@
 
     function validatePayload(payload, repeatPassword) {
         if (!payload.userName || !payload.fullName || !payload.email || !payload.password) {
-            return "Vui long nhap day du thong tin bat buoc.";
+            return "Vui lòng nhập đầy đủ thông tin bắt buộc.";
         }
 
         if (payload.password.length < 6) {
-            return "Mat khau phai co it nhat 6 ky tu.";
+            return "Mật khẩu phải có ít nhất 6 kí tự.";
         }
 
         if (payload.password !== repeatPassword) {
-            return "Mat khau nhap lai khong khop.";
+            return "Mật khẩu nhập lại không khớp.";
         }
 
         return "";
@@ -82,7 +82,7 @@
         }
 
         registerButton.disabled = true;
-        registerButton.textContent = "Dang tao tai khoan...";
+        registerButton.textContent = "Đang tạo tài khoản...";
 
         try {
             const response = await fetch(registerApiUrl, {
@@ -96,7 +96,7 @@
                 : await response.text();
 
             if (!response.ok || (responseData?.statusCode || 200) >= 400) {
-                throw new Error(responseData?.message || responseData?.Message || "Dang ky that bai.");
+                throw new Error(responseData?.message || responseData?.Message || "Đăng kí thất bại.");
             }
 
             notifier?.redirectWithNotification("/Auth/Login", "Đăng kí thành công.", "success");

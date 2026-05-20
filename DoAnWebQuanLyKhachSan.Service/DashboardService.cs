@@ -1,5 +1,6 @@
 using DoAnWebQuanLyKhachSan.Data;
 using DoAnWebQuanLyKhachSan.Service.Dtos.Dashboard;
+using DoAnWebQuanLyKhachSan.Service.Dtos.Others;
 using Microsoft.EntityFrameworkCore;
 
 namespace DoAnWebQuanLyKhachSan.Service
@@ -18,12 +19,14 @@ namespace DoAnWebQuanLyKhachSan.Service
 			var revenue = await GetRevenueSummary();
 			var rooms = await GetRoomOccupancySummary();
 			var stayingGuests = await GetStayingGuests();
+			var serviceTypes = await GetServiceTypes();
 
 			return new DashboardSummaryDto
 			{
 				Revenue = revenue,
 				Rooms = rooms,
-				StayingGuestCount = stayingGuests.Count
+				StayingGuestCount = stayingGuests.Count,
+				ServiceTypes = serviceTypes,
 			};
 		}
 
@@ -98,7 +101,22 @@ namespace DoAnWebQuanLyKhachSan.Service
 				.ToListAsync();
 		}
 
-		private HotelManagementContext GetDbContext()
+		public async Task<List<ServiceTypeDto>> GetServiceTypes()
+		{
+			return await GetDbContext().ServiceTypes
+				.AsNoTracking()
+				.OrderBy(x => x.id)
+				.Select(x => new ServiceTypeDto
+				{
+					Id = x.id,
+					Name = x.details ?? string.Empty
+				})
+				.ToListAsync();
+		}
+
+
+
+        private HotelManagementContext GetDbContext()
 		{
 			return _repository.GetDbContext<HotelManagementContext>();
 		}

@@ -3,12 +3,10 @@ using DoAnWebQuanLyKhachSan.Data;
 using DoAnWebQuanLyKhachSan.Data.Entities;
 using DoAnWebQuanLyKhachSan.Service.Helpers;
 using DoAnWebQuanLyKhachSan.Utils.Common;
-using DoAnWebQuanLyKhachSan.Utils.Repository;
 using DoAnWebQuanLyKhachSan.Utils.Repository.Audit;
 using DoAnWebQuanLyKhachSan.Utils.Service;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Logging;
 using System.Security.Cryptography;
 using System.Linq.Dynamic.Core;
 
@@ -23,15 +21,13 @@ namespace DoAnWebQuanLyKhachSan.Service
 		private IMapper _mapper;
 		private HotelManagementRepository _repository;
 		private UserManager<User> _userManager;
-		private ILogger<AuthorizationService> _logger;
 		private IUserIdentity<int> _userIdentity;
 
-		public AuthorizationService(HotelManagementRepository repository, IMapper mapper, UserManager<User> userManager, ILogger<AuthorizationService> logger, IUserIdentity<int> userIdentity)
+		public AuthorizationService(HotelManagementRepository repository, IMapper mapper, UserManager<User> userManager, IUserIdentity<int> userIdentity)
 		{
 			_repository = repository;
 			_mapper = mapper;
 			_userManager = userManager;
-			_logger = logger;
 			_userIdentity = userIdentity;
 			_baseService = new BaseService(repository, mapper);
 		}
@@ -298,8 +294,6 @@ namespace DoAnWebQuanLyKhachSan.Service
 				else
 				{
 					await SaveUserRoles(entityUser.Id, newUser.RoleIds);
-					// Must log manually if not using BaseService
-					_logger.Log(Microsoft.Extensions.Logging.LogLevel.Information, default(EventId), new ExtraPropertyLogger("User {username} added new {entity} {identifier}", _userIdentity.Username, typeof(User).Name, entityUser.ToString()).AddProp("data", entityUser), null, ExtraPropertyLogger.Formatter);
 				}
 
 				ts.Commit();
@@ -347,11 +341,6 @@ namespace DoAnWebQuanLyKhachSan.Service
 					if (!result.Succeeded)
 					{
 						throw new HotelManagementException(string.Join(".", result.Errors.Select(x => x.Description)));
-					}
-					else
-					{
-						// Must log manually if not using BaseService
-						_logger.Log(Microsoft.Extensions.Logging.LogLevel.Information, default(EventId), string.Format("User {0} has changed password for user {1}", _userIdentity.Username, user.ToString()), null, ExtraPropertyLogger.Formatter);
 					}
 				}
 

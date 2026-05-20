@@ -83,47 +83,101 @@ namespace DoAnWebQuanLyKhachSan.Service
 			}
 
 			using var transaction = _repository.BeginTransaction();
-			var payment = new Payment
+			try
 			{
-				payment_details = string.IsNullOrWhiteSpace(model.PaymentDetails) ? null : model.PaymentDetails.Trim()
-			};
+				var payment = new Payment
+				{
+					payment_details = string.IsNullOrWhiteSpace(model.PaymentDetails) ? null : model.PaymentDetails.Trim()
+				};
 
-			GetDbContext().Payments.Add(payment);
-			await GetDbContext().SaveChangesAsync();
-
-			var invoice = new Invoice
-			{
-				booking_id = booking.id,
-				issue_date = DateTime.Now,
-				employee_id = _userIdentity.UserId,
-				payment_id = payment.id
-			};
-
-			GetDbContext().Invoices.Add(invoice);
-			await GetDbContext().SaveChangesAsync();
-
-			var details = serviceItems.Select(x => new InvoiceDetail
-			{
-				invoice_id = invoice.id,
-				servicedetail_id = x.ServiceDetailId,
-				quantity = x.Quantity <= 0 ? 1 : x.Quantity,
-				use_date = x.UseDate ?? DateTime.Now,
-				voucher_id = x.VoucherId
-			}).ToList();
-
-			if (details.Count > 0)
-			{
-				GetDbContext().InvoiceDetails.AddRange(details);
+				GetDbContext().Payments.Add(payment);
 				await GetDbContext().SaveChangesAsync();
-			}
 
-			transaction.Commit();
-			return invoice.id;
+				var invoice = new Invoice
+				{
+					booking_id = booking.id,
+					issue_date = DateTime.Now,
+					employee_id = _userIdentity.UserId,
+					payment_id = payment.id
+				};
+
+				GetDbContext().Invoices.Add(invoice);
+				await GetDbContext().SaveChangesAsync();
+
+				var details = serviceItems.Select(x => new InvoiceDetail
+				{
+					invoice_id = invoice.id,
+					servicedetail_id = x.ServiceDetailId,
+					quantity = x.Quantity <= 0 ? 1 : x.Quantity,
+					use_date = x.UseDate ?? DateTime.Now,
+					voucher_id = x.VoucherId
+				}).ToList();
+
+				if (details.Count > 0)
+				{
+					GetDbContext().InvoiceDetails.AddRange(details);
+					await GetDbContext().SaveChangesAsync();
+				}
+
+				await transaction.CommitAsync();
+				return invoice.id;
+			}
+			catch
+			{
+				await transaction.RollbackAsync();
+				throw;
+			}
 		}
 
 		public async Task<InvoiceDetailDto?> GetPrintableInvoice(int id)
 		{
 			return await GetInvoiceById(id);
+		}
+
+		public async Task<bool?> DeleteInvoice(int id)
+		{
+			var invoice = await GetDbContext().Invoices.FirstOrDefaultAsync(x => x.id == id);
+			if (invoice == null)
+			{
+				return null;
+			}
+
+			using var transaction = _repository.BeginTransaction();
+			try
+			{
+				var details = await GetDbContext().InvoiceDetails
+					.Where(x => x.invoice_id == id)
+					.ToListAsync();
+
+				if (details.Count > 0)
+				{
+					GetDbContext().InvoiceDetails.RemoveRange(details);
+					await GetDbContext().SaveChangesAsync();
+				}
+
+				var paymentId = invoice.payment_id;
+
+				GetDbContext().Invoices.Remove(invoice);
+				await GetDbContext().SaveChangesAsync();
+
+				if (paymentId.HasValue)
+				{
+					var payment = await GetDbContext().Payments.FirstOrDefaultAsync(x => x.id == paymentId.Value);
+					if (payment != null)
+					{
+						GetDbContext().Payments.Remove(payment);
+						await GetDbContext().SaveChangesAsync();
+					}
+				}
+
+				await transaction.CommitAsync();
+				return true;
+			}
+			catch
+			{
+				await transaction.RollbackAsync();
+				throw;
+			}
 		}
 
 		private async Task<InvoiceDetailDto?> BuildInvoiceDetailAsync(Invoice invoice)

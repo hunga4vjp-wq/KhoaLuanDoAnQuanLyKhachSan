@@ -25,6 +25,13 @@ namespace DoAnWebQuanLyKhachSan.Service
 			return await _baseService.FilterPagedAsync<RoomGridView, RoomGridDto>(pagingModel);
 		}
 
+		public async Task<List<RoomGridDto>> GetAllRooms()
+		{
+			return await _baseService.All<RoomGridView, RoomGridDto>()
+				.OrderBy(x => x.RoomName)
+				.ToListAsync();
+		}
+
 		public async Task<RoomDetailDto?> GetRoomById(int id)
 		{
 			return await _baseService.FindAsync<RoomGridView, RoomDetailDto>(x => x.Id == id);

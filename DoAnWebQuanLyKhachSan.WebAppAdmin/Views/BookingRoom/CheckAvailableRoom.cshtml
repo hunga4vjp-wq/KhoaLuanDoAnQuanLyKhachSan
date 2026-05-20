@@ -1,0 +1,104 @@
+﻿@{
+    ViewData["Title"] = "CheckAvailableRoom";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="~/css/check-available-room.css" rel="stylesheet" asp-append-version="true" />
+
+<div class="container-fluid">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-1 text-gray-800">Kiểm tra phòng trống</h1>
+            <p class="mb-0 text-muted">Tra cứu nhanh danh sách phòng còn trống theo khoảng thời gian và loại phòng.</p>
+        </div>
+        <a href="/BookingRoom/CreateBookingRoom" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus fa-sm"></i> Tạo đặt phòng
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-4 col-lg-5 mb-4">
+            <div class="card shadow border-0 check-room-filter-card h-100">
+                <div class="card-body p-4">
+                    <div class="check-room-kicker">Bộ lọc</div>
+                    <h5 class="font-weight-bold text-gray-800 mb-3">Thông tin tra cứu</h5>
+
+                    <div class="form-group">
+                        <label for="checkAvailableRoomDateStart">Ngày nhận phòng</label>
+                        <input type="datetime-local" class="form-control" id="checkAvailableRoomDateStart">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="checkAvailableRoomDateEnd">Ngày trả phòng</label>
+                        <input type="datetime-local" class="form-control" id="checkAvailableRoomDateEnd">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="checkAvailableRoomTypeId">Loại phòng</label>
+                        <select class="form-control" id="checkAvailableRoomTypeId">
+                            <option value="">Tất cả loại phòng</option>
+                        </select>
+                    </div>
+
+                    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mt-4">
+                        <div class="small text-muted mb-3 mb-md-0" id="checkAvailableRoomStatusText">Chọn thời gian để bắt đầu tìm phòng trống.</div>
+                        <button type="button" class="btn btn-primary" id="checkAvailableRoomSearchButton">
+                            <i class="fas fa-search fa-sm"></i> Kiểm tra
+                        </button>
+                    </div>
+
+                    <div class="check-room-summary mt-4">
+                        <div class="check-room-summary-item">
+                            <span>Khoảng thời gian</span>
+                            <strong id="checkAvailableRoomSummaryDate">-</strong>
+                        </div>
+                        <div class="check-room-summary-item">
+                            <span>Loại phòng</span>
+                            <strong id="checkAvailableRoomSummaryType">Tất cả</strong>
+                        </div>
+                        <div class="check-room-summary-item">
+                            <span>Số phòng trống</span>
+                            <strong id="checkAvailableRoomSummaryCount">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-8 col-lg-7 mb-4">
+            <div class="card shadow border-0 check-room-result-card h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between mb-3">
+                        <div>
+                            <div class="check-room-kicker">Kết quả</div>
+                            <h5 class="font-weight-bold text-gray-800 mb-1">Danh sách phòng trống</h5>
+                            <div class="small text-muted" id="checkAvailableRoomHelpText">Chưa có dữ liệu. Hãy chọn thời gian và bấm kiểm tra.</div>
+                        </div>
+                        <div class="mt-3 mt-md-0">
+                            <span class="badge badge-pill badge-light px-3 py-2" id="checkAvailableRoomResultBadge">0 phòng</span>
+                        </div>
+                    </div>
+
+                    <div class="row" id="checkAvailableRoomList">
+                        <div class="col-12">
+                            <div class="check-room-empty-state">
+                                <div class="check-room-empty-icon">
+                                    <i class="fas fa-bed"></i>
+                                </div>
+                                <div class="font-weight-bold text-gray-800 mb-2">Chưa có dữ liệu tra cứu</div>
+                                <div class="text-muted small">Kết quả phòng trống sẽ hiển thị ở đây sau khi bạn chọn bộ lọc.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="~/custom/booking-room/check-available-room.js" asp-append-version="true"></script>
+}
+
+

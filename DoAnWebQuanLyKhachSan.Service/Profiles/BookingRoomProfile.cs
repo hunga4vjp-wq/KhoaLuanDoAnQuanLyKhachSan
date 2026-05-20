@@ -9,6 +9,15 @@ namespace DoAnWebQuanLyKhachSan.Service.Profiles
 	{
 		public BookingRoomDtoToEntity()
 		{
+			CreateMap<BookingCreateDto, Booking>()
+				.ForMember(dest => dest.id, mo => mo.Ignore())
+				.ForMember(dest => dest.customer_id, mo => mo.MapFrom(src => src.CustomerId))
+				.ForMember(dest => dest.room_id, mo => mo.MapFrom(src => src.RoomId))
+				.ForMember(dest => dest.date_start, mo => mo.MapFrom(src => src.DateStart))
+				.ForMember(dest => dest.date_end, mo => mo.MapFrom(src => src.DateEnd))
+				.ForMember(dest => dest.deposit, mo => mo.MapFrom(src => src.Deposit))
+				.ForMember(dest => dest.voucher_id, mo => mo.MapFrom(src => src.VoucherId));
+
 			CreateMap<BookingGridDto, Booking>();
 			CreateMap<BookingDetailDto, Booking>();
 		}

@@ -2,9 +2,7 @@ using AutoMapper;
 using DoAnWebQuanLyKhachSan.Data;
 using DoAnWebQuanLyKhachSan.Data.Entities;
 using DoAnWebQuanLyKhachSan.Service.Dtos.Bookings;
-using DoAnWebQuanLyKhachSan.Service.Dtos.Customers;
 using DoAnWebQuanLyKhachSan.Service.Helpers;
-using DoAnWebQuanLyKhachSan.Utils.Repository;
 using DoAnWebQuanLyKhachSan.Utils.Repository.Audit;
 using DoAnWebQuanLyKhachSan.Utils.Service;
 using Microsoft.EntityFrameworkCore;
@@ -16,12 +14,14 @@ namespace DoAnWebQuanLyKhachSan.Service
 		private readonly HotelManagementRepository _repository;
 		private readonly HotelManagementBaseService _baseService;
 		private readonly IUserIdentity<int> _userIdentity;
+		private readonly EmailService _emailService;
 
-		public BookingRoomService(HotelManagementRepository repository, IUserIdentity<int> userIdentity, IMapper mapper)
+		public BookingRoomService(HotelManagementRepository repository, IUserIdentity<int> userIdentity, IMapper mapper, EmailService emailService)
 		{
 			_repository = repository;
 			_baseService = new HotelManagementBaseService(repository, mapper);
 			_userIdentity = userIdentity;
+			_emailService = emailService;
 		}
 
 		public async Task<PagingResult<BookingGridDto>> GetBookings(BookingGridPagingDto pagingModel)
@@ -37,18 +37,19 @@ namespace DoAnWebQuanLyKhachSan.Service
 
 		public async Task<int?> CreateBooking(BookingCreateDto model)
 		{
-			var customerExists = await GetDbContext().Customers.AsNoTracking().AnyAsync(x => x.id == model.CustomerId);
-			if (!customerExists)
+			var customer = await GetDbContext().Customers.AsNoTracking().FirstOrDefaultAsync(x => x.id == model.CustomerId);
+			if (customer == null)
 			{
 				return null;
 			}
 
-			var roomExists = await GetDbContext().Rooms.AsNoTracking().AnyAsync(x => x.id == model.RoomId);
-			if (!roomExists)
+			var room = await GetDbContext().Rooms.AsNoTracking().FirstOrDefaultAsync(x => x.id == model.RoomId);
+			if (room == null)
 			{
 				return -2;
 			}
 
+			string? voucherCode = null;
 			if (model.VoucherId.HasValue)
 			{
 				var voucher = await GetDbContext().Vouchers.AsNoTracking().FirstOrDefaultAsync(x => x.id == model.VoucherId.Value);
@@ -56,6 +57,8 @@ namespace DoAnWebQuanLyKhachSan.Service
 				{
 					return -3;
 				}
+
+				voucherCode = voucher.voucher_code;
 			}
 
 			var hasConflict = await HasBookingConflict(model.RoomId, model.DateStart, model.DateEnd);
@@ -65,6 +68,28 @@ namespace DoAnWebQuanLyKhachSan.Service
 			}
 
 			await _baseService.CreateAsync<Booking, BookingCreateDto>(model);
+
+			if (!string.IsNullOrWhiteSpace(customer.mail))
+			{
+				try
+				{
+					await _emailService.SendBookingCreatedEmail(
+						customer.mail,
+						customer.fullname ?? "Khách hàng",
+						model.id,
+						room.room_name ?? $"Phòng {room.id}",
+						room.price,
+					model.DateStart,
+						model.DateEnd,
+						model.Deposit,
+						voucherCode);
+				}
+				catch
+				{
+					// Best-effort: khong de loi gui mail lam hong luong tao booking.
+				}
+			}
+
 			return model.id;
 		}
 
@@ -75,7 +100,10 @@ namespace DoAnWebQuanLyKhachSan.Service
 				return null;
 			}
 
-			var rooms = GetDbContext().Rooms.AsNoTracking().AsQueryable();
+			var rooms = GetDbContext().Rooms
+				.AsNoTracking()
+				.Where(x => x.room_status == "AVAILABLE")
+				.AsQueryable();
 			if (!string.IsNullOrWhiteSpace(query.RoomTypeId))
 			{
 				rooms = rooms.Where(x => x.roomtype_id == query.RoomTypeId);
@@ -84,7 +112,12 @@ namespace DoAnWebQuanLyKhachSan.Service
 			var roomList = await rooms.ToListAsync();
 			var bookedRoomIds = await GetDbContext().Bookings
 				.AsNoTracking()
-				.Where(x => x.room_id.HasValue && IsOverlap(x.date_start, x.date_end, query.DateStart, query.DateEnd))
+				.Where(x =>
+					x.room_id.HasValue &&
+					x.date_start.HasValue &&
+					x.date_end.HasValue &&
+					x.date_start.Value.Date <= query.DateEnd.Date &&
+					query.DateStart.Date <= x.date_end.Value.Date)
 				.Select(x => x.room_id!.Value)
 				.Distinct()
 				.ToListAsync();
@@ -123,7 +156,12 @@ namespace DoAnWebQuanLyKhachSan.Service
 		{
 			return await GetDbContext().Bookings
 				.AsNoTracking()
-				.AnyAsync(x => x.room_id == roomId && IsOverlap(x.date_start, x.date_end, dateStart, dateEnd));
+				.AnyAsync(x =>
+					x.room_id == roomId &&
+					x.date_start.HasValue &&
+					x.date_end.HasValue &&
+					x.date_start.Value.Date <= dateEnd.Date &&
+					dateStart.Date <= x.date_end.Value.Date);
 		}
 
 		private static bool IsVoucherActive(Voucher voucher, DateTime referenceDate)
@@ -140,16 +178,6 @@ namespace DoAnWebQuanLyKhachSan.Service
 			}
 
 			return true;
-		}
-
-		private static bool IsOverlap(DateTime? existingStart, DateTime? existingEnd, DateTime requestStart, DateTime requestEnd)
-		{
-			if (!existingStart.HasValue || !existingEnd.HasValue)
-			{
-				return false;
-			}
-
-			return existingStart.Value.Date <= requestEnd.Date && requestStart.Date <= existingEnd.Value.Date;
 		}
 
 		private HotelManagementContext GetDbContext()

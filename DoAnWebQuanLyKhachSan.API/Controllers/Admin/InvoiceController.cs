@@ -116,5 +116,21 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 
 			return Success(invoice, "Lay du lieu in hoa don thanh cong.");
 		}
+
+		/// <summary>
+		/// Xoa hoa don va du lieu lien quan.
+		/// </summary>
+		[HttpDelete("{id:int}")]
+		[CustomAuthorize(PrivilegeList.ManageInvoice)]
+		public async Task<ApiResult<bool>> DeleteInvoice(int id)
+		{
+			var deleted = await _invoiceService.DeleteInvoice(id);
+			if (!deleted.HasValue)
+			{
+				return Failure<bool>(404, "Khong tim thay hoa don.");
+			}
+
+			return Success(true, "Xoa hoa don thanh cong.");
+		}
 	}
 }
