@@ -32,7 +32,7 @@
             <hr class="sidebar-divider my-0">
 
             <!-- Nav Item - Dashboard -->
-            <li class="nav-item active">
+            <li class="nav-item active" id="nav-dashboard" hidden>
                 <a class="nav-link" asp-controller="Home" asp-action="Index">
                     <i class="fas fa-fw fa-tachometer-alt"></i>
                     <span>Dashboard</span>
@@ -40,14 +40,14 @@
             </li>
 
             <!-- Divider -->
-            <hr class="sidebar-divider">
+            <hr class="sidebar-divider" id="nav-divider-after-dashboard" hidden>
 
             <!-- Heading -->
-            <div class="sidebar-heading">
+            <div class="sidebar-heading" id="nav-heading-operations" hidden>
                 Van hanh
             </div>
 
-            <li class="nav-item">
+            <li class="nav-item" id="nav-booking-payment-group" hidden>
                 <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseTwo"
                    aria-expanded="true" aria-controls="collapseTwo">
                     <i class="fas fa-fw fa-calendar-check"></i>
@@ -56,17 +56,17 @@
                 <div id="collapseTwo" class="collapse" aria-labelledby="headingTwo" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
                         <h6 class="collapse-header">Booking APIs</h6>
-                        <a class="collapse-item" asp-controller="BookingRoom" asp-action="BookingRoom">Đặt phòng</a>
-                        <a class="collapse-item" asp-controller="BookingRoom" asp-action="CheckAvailableRoom">Phòng trống</a>
-                        <a class="collapse-item" asp-controller="BookingRoom" asp-action="Deposit">Tiền cọc</a>
-                        <a class="collapse-item" asp-controller="Invoice" asp-action="Invoices">Hóa đơn</a>
-                        <a class="collapse-item disabled" href="#" tabindex="-1" aria-disabled="true">Thanh toán</a>
-                        <a class="collapse-item disabled" href="#" tabindex="-1" aria-disabled="true">QR thanh toán</a>
+                        <a class="collapse-item" id="nav-booking-room" asp-controller="BookingRoom" asp-action="BookingRoom" hidden>Đặt phòng</a>
+                        <a class="collapse-item" id="nav-check-available-room" asp-controller="BookingRoom" asp-action="CheckAvailableRoom" hidden>Phòng trống</a>
+                        <a class="collapse-item" id="nav-deposit" asp-controller="BookingRoom" asp-action="Deposit" hidden>Tiền cọc</a>
+                        <a class="collapse-item" id="nav-invoices" asp-controller="Invoice" asp-action="Invoices" hidden>Hóa đơn</a>
+                        <a class="collapse-item" id="nav-payments" asp-controller="Payment" asp-action="Payments" hidden>Thanh toán</a>
+                        <a class="collapse-item" id="nav-payment-qr" asp-controller="Payment" asp-action="PaymentQr" hidden>QR thanh toán</a>
                     </div>
                 </div>
             </li>
 
-            <li class="nav-item">
+            <li class="nav-item" id="nav-room-service-group" hidden>
                 <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseUtilities"
                    aria-expanded="true" aria-controls="collapseUtilities">
                     <i class="fas fa-fw fa-bed"></i>
@@ -76,26 +76,26 @@
                      data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
                         <h6 class="collapse-header">Room APIs</h6>
-                        <a class="collapse-item disabled" href="#" tabindex="-1" aria-disabled="true">Danh sách phòng</a>
-                        <a class="collapse-item disabled" href="#" tabindex="-1" aria-disabled="true">Loại phòng</a>
-                        <a class="collapse-item disabled" href="#" tabindex="-1" aria-disabled="true">Trạng thái phòng</a>
+                        <a class="collapse-item" id="nav-rooms" asp-controller="Room" asp-action="Rooms" hidden>Danh sách phòng</a>
+                        <a class="collapse-item" id="nav-room-types" asp-controller="Room" asp-action="RoomTypes" hidden>Loại phòng</a>
+                        <a class="collapse-item" id="nav-room-statuses" asp-controller="Room" asp-action="RoomStatuses" hidden>Trạng thái phòng</a>
                         <div class="collapse-divider"></div>
                         <h6 class="collapse-header">Service APIs</h6>
-                        <a class="collapse-item disabled" href="#" tabindex="-1" aria-disabled="true">Dịch vụ</a>
-                        <a class="collapse-item disabled" href="#" tabindex="-1" aria-disabled="true">Loại dịch vụ</a>
+                        <a class="collapse-item" id="nav-services" asp-controller="Other" asp-action="Services" hidden>Dịch vụ</a>
+                        <a class="collapse-item" id="nav-service-types" asp-controller="Other" asp-action="ServiceTypes" hidden>Loại dịch vụ</a>
                     </div>
                 </div>
             </li>
 
             <!-- Divider -->
-            <hr class="sidebar-divider">
+            <hr class="sidebar-divider" id="nav-divider-management" hidden>
 
             <!-- Heading -->
-            <div class="sidebar-heading">
+            <div class="sidebar-heading" id="nav-heading-management" hidden>
                 Quản lý
             </div>
 
-            <li class="nav-item">
+            <li class="nav-item" id="nav-customer-group" hidden>
                 <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseCustomer"
                    aria-expanded="true" aria-controls="collapseCustomer">
                     <i class="fas fa-fw fa-users"></i>
@@ -104,13 +104,14 @@
                 <div id="collapseCustomer" class="collapse" aria-labelledby="headingCustomer" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
                         <h6 class="collapse-header">Customer APIs</h6>
-                        <a class="collapse-item disabled" href="#" tabindex="-1" aria-disabled="true">Danh sách khách hàng</a>
-                        <a class="collapse-item disabled" href="#" tabindex="-1" aria-disabled="true">Loại khách hàng</a>
+                        <a class="collapse-item" id="nav-customer-list" asp-controller="Customer" asp-action="Customers" hidden>Danh sách khách hàng</a>
+                        <a class="collapse-item" id="nav-customer-types" asp-controller="Customer" asp-action="CustomerTypes" hidden>Loại khách hàng</a>
+                        <a class="collapse-item" id="nav-customer-reviews" asp-controller="Review" asp-action="Reviews" hidden>Review khách hàng</a>
                     </div>
                 </div>
             </li>
 
-            <li class="nav-item">
+            <li class="nav-item" id="nav-staff-group" hidden>
                 <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseStaff"
                    aria-expanded="true" aria-controls="collapseStaff">
                     <i class="fas fa-fw fa-user-shield"></i>
@@ -119,21 +120,20 @@
                 <div id="collapseStaff" class="collapse" aria-labelledby="headingStaff" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
                         <h6 class="collapse-header">Staff APIs</h6>
-                        <a class="collapse-item disabled" href="#" tabindex="-1" aria-disabled="true">Nhân viên</a>
-                        <a class="collapse-item disabled" href="#" tabindex="-1" aria-disabled="true">Quyền</a>
-                        <a class="collapse-item disabled" href="#" tabindex="-1" aria-disabled="true">Vai trò</a>
+                        <a class="collapse-item" id="nav-employees" asp-controller="Employee" asp-action="Employees" hidden>Nhân viên</a>
+                        <a class="collapse-item" id="nav-roles" asp-controller="Role" asp-action="Roles" hidden>Vai trò</a>
                     </div>
                 </div>
             </li>
 
-            <li class="nav-item">
+            <li class="nav-item" id="nav-revenue-report" hidden>
                 <a class="nav-link" asp-controller="Home" asp-action="Index">
                     <i class="fas fa-fw fa-file-invoice-dollar"></i>
                     <span>Báo cáo doanh thu</span>
                 </a>
             </li>
             <!-- Divider -->
-            <hr class="sidebar-divider d-none d-md-block">
+            <hr class="sidebar-divider d-none d-md-block" id="nav-divider-bottom" hidden>
 
             <!-- Sidebar Toggler (Sidebar) -->
             <div class="text-center d-none d-md-inline">
@@ -207,7 +207,7 @@
                                     <div>
                                         <div class="small text-gray-500">December 12, 2019</div>
                                         <span class="font-weight-bold">A new monthly report is ready to download!</span>
-                                    </div>
+     https://localhost:7051/Home/Index#                               </div>
                                 </a>
                                 <a class="dropdown-item d-flex align-items-center" href="#">
                                     <div class="mr-3">
@@ -318,20 +318,20 @@
                                  aria-labelledby="userDropdown">
                                 <a class="dropdown-item" href="#">
                                     <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
-                                    Profile
+                                    Hồ sơ
                                 </a>
-                                <a class="dropdown-item" href="#">
+                                <a class="dropdown-item" href="/UserSystem/ChangePassword">
                                     <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
-                                    Settings
+                                    Mật khẩu
                                 </a>
-                                <a class="dropdown-item" href="#">
+                                <a class="dropdown-item" href="/Message/Messages">
                                     <i class="fas fa-list fa-sm fa-fw mr-2 text-gray-400"></i>
-                                    Activity Log
+                                    Tư vấn
                                 </a>
                                 <div class="dropdown-divider"></div>
                                 <a class="dropdown-item" href="#" data-toggle="modal" data-target="#logoutModal">
                                     <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
-                                    Logout
+                                    Đăng xuất
                                 </a>
                             </div>
                         </li>
@@ -396,46 +396,7 @@
     <script src="~/custom/notification.js" asp-append-version="true"></script>
     <script src="~/custom/api-admin.js" asp-append-version="true"></script>
     <script src="~/custom/auth/logout.js" asp-append-version="true"></script>
+    <script src="~/custom/layout/navbar-privileges.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
-    <script>
-        (function () {
-            function getCurrentUser() {
-                console.log(123);
-                var rawValue = localStorage.getItem("currentUser") || sessionStorage.getItem("currentUser");
-                if (!rawValue) {
-                    return null;
-                }
-
-                try {
-                    return JSON.parse(rawValue);
-                } catch (error) {
-                    return null;
-                }
-            }
-
-            function bindUserLogin() {
-                var userLoginElement = document.getElementById("userLogin");
-                if (!userLoginElement) {
-                    return;
-                }
-
-                var currentUser = getCurrentUser();
-                var displayName = currentUser?.fullName || currentUser?.username || currentUser?.userName || "";
-
-                if (!displayName) {
-                    return;
-                }
-
-                userLoginElement.textContent = displayName;
-            }
-
-            bindUserLogin();
-            window.addEventListener("load", bindUserLogin);
-            window.addEventListener("pageshow", bindUserLogin);
-            document.addEventListener("DOMContentLoaded", bindUserLogin);
-        })();
-    </script>
-
 </body>
 </html>
-

@@ -1,10 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 
 namespace DoAnWebQuanLyKhachSan.WebAppAdmin.Controllers
 {
     public class RoleController : Controller
     {
-        public IActionResult Index()
+        public IActionResult Roles()
         {
             return View();
         }

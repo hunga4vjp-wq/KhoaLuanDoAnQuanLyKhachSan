@@ -77,6 +77,87 @@
         storage.setItem("currentUser", JSON.stringify(currentUser));
     }
 
+    function buildPrivilegeSet(privileges) {
+        return new Set((Array.isArray(privileges) ? privileges : [])
+            .filter(Boolean)
+            .map(privilege => String(privilege).trim()));
+    }
+
+    function hasAnyPrivilege(privilegeSet, privileges) {
+        return privileges.some(privilege => privilegeSet.has(privilege));
+    }
+
+    function hasPrivilegeGroup(privilegeSet, groups) {
+        return groups.every(group => hasAnyPrivilege(privilegeSet, group));
+    }
+
+    function resolveDefaultAdminPath(authPayload) {
+        const privilegeSet = buildPrivilegeSet(authPayload?.privileges);
+        const routes = [
+            {
+                path: "/Home/Index",
+                any: ["ViewDashboard", "ViewReport", "ViewRevenueReport"]
+            },
+            {
+                path: "/BookingRoom/BookingRoom",
+                all: [
+                    ["ViewBooking", "ManageBooking"],
+                    ["ViewRoom", "ManageRoom"]
+                ]
+            },
+            {
+                path: "/BookingRoom/CheckAvailableRoom",
+                any: ["ViewRoom", "ManageRoom"]
+            },
+            {
+                path: "/BookingRoom/Deposit",
+                any: ["ManageBooking"]
+            },
+            {
+                path: "/Invoice/Invoices",
+                any: ["ViewInvoice", "ManageInvoice", "CreateInvoice"]
+            },
+            {
+                path: "/Payment/Payments",
+                any: ["ViewPayment", "ManagePayment"]
+            },
+            {
+                path: "/Payment/PaymentQr",
+                any: ["ViewPayment", "ManagePayment"]
+            },
+            {
+                path: "/Room/Rooms",
+                any: ["ViewRoom", "ManageRoom"]
+            },
+            {
+                path: "/Room/RoomTypes",
+                any: ["ViewRoom", "ManageRoom"]
+            },
+            {
+                path: "/Room/RoomStatuses",
+                any: ["ViewRoom", "ManageRoom"]
+            },
+            {
+                path: "/Other/Services",
+                any: ["ViewService", "ManageService"]
+            },
+            {
+                path: "/Other/ServiceTypes",
+                any: ["ViewService", "ManageService"]
+            }
+        ];
+
+        const matchedRoute = routes.find(route => {
+            if (Array.isArray(route.all)) {
+                return hasPrivilegeGroup(privilegeSet, route.all);
+            }
+
+            return hasAnyPrivilege(privilegeSet, route.any || []);
+        });
+
+        return matchedRoute?.path || "/Auth/Login";
+    }
+
     async function login(event) {
         event.preventDefault();
 
@@ -107,7 +188,7 @@
                     persistAuthSession(authPayload, !rememberMeInput.checked);
                 }
 
-                notifier?.redirectWithNotification("/Home/Index", "Chào mừng " + authPayload.username + " đã quay trở lại với hệ thống", "success");
+                notifier?.redirectWithNotification(resolveDefaultAdminPath(authPayload), "Chào mừng " + authPayload.username + " đã quay trở lại với hệ thống", "success");
                 return;
             }
 

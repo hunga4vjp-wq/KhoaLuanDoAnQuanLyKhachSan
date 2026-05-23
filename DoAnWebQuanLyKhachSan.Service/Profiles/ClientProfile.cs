@@ -25,10 +25,6 @@ namespace DoAnWebQuanLyKhachSan.Service.Profiles
 
 			CreateMap<ClientBookingHistoryView, ClientBookingHistoryDto>();
 			CreateMap<ClientOnlinePaymentResultView, ClientOnlinePaymentResultDto>();
-			CreateMap<BookingHistory, ClientReviewResultDto>()
-				.ForMember(dest => dest.BookingHistoryId, opt => opt.MapFrom(src => src.id))
-				.ForMember(dest => dest.BookingId, opt => opt.MapFrom(src => src.booking_id ?? 0))
-				.ForMember(dest => dest.Feedback, opt => opt.MapFrom(src => src.feedback ?? string.Empty));
 		}
 	}
 }

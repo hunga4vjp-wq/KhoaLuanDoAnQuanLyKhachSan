@@ -93,6 +93,8 @@ namespace DoAnWebQuanLyKhachSan.API
 			services.AddScoped<RoomService>();
 			services.AddScoped<InvoiceService>();
 			services.AddScoped<PaymentService>();
+			services.AddScoped<ReviewService>();
+			services.AddScoped<MessageService>();
 			services.AddScoped<OtherService>();
 			services.AddScoped<DashboardService>();
 			services.AddScoped<BookingRoomService>();

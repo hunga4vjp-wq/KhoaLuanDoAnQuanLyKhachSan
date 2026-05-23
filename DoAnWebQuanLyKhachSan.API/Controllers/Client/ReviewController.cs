@@ -19,7 +19,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 		[HttpPost]
 		public async Task<ApiResult<ClientReviewResultDto>> SubmitReview([FromBody] ClientReviewCreateDto model)
 		{
-			if (!ModelState.IsValid || model.BookingId <= 0 || string.IsNullOrWhiteSpace(model.Feedback))
+			if (!ModelState.IsValid || model.BookingId <= 0 || model.Rating < 1 || model.Rating > 5 || string.IsNullOrWhiteSpace(model.Feedback))
 			{
 				return Failure<ClientReviewResultDto>(400, "Du lieu danh gia khong hop le.");
 			}

@@ -4,7 +4,17 @@ namespace DoAnWebQuanLyKhachSan.WebAppAdmin.Controllers
 {
     public class OtherController : Controller
     {
-        public IActionResult Index()
+        public IActionResult Services()
+        {
+            return View();
+        }
+
+        public IActionResult CreateService()
+        {
+            return View();
+        }
+
+        public IActionResult ServiceTypes()
         {
             return View();
         }

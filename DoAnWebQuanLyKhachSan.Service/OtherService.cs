@@ -10,14 +10,6 @@ namespace DoAnWebQuanLyKhachSan.Service
 {
 	public class OtherService
 	{
-		private static readonly string[] DefaultServiceTypes = new[]
-		{
-			"An uong",
-			"Giat la",
-			"Spa",
-			"Minibar"
-		};
-
 		private readonly HotelManagementRepository _repository;
 		private readonly BaseService _baseService;
 
@@ -29,20 +21,16 @@ namespace DoAnWebQuanLyKhachSan.Service
 
 		public async Task<PagingResult<ServiceGridDto>> GetServices(ServiceGridPagingDto pagingModel)
 		{
-			await EnsureDefaultServiceTypesAsync();
 			return await _baseService.FilterPagedAsync<ServiceGridView, ServiceGridDto>(pagingModel);
 		}
 
 		public async Task<ServiceDetailDto?> GetServiceById(int id)
 		{
-			await EnsureDefaultServiceTypesAsync();
 			return await _baseService.FindAsync<ServiceGridView, ServiceDetailDto>(x => x.Id == id);
 		}
 
 		public async Task<int?> CreateService(ServiceCreateDto model)
 		{
-			await EnsureDefaultServiceTypesAsync();
-
 			var serviceTypeId = await ResolveServiceTypeIdAsync(model.ServiceTypeId);
 			if (model.ServiceTypeId.HasValue && serviceTypeId == null)
 			{
@@ -71,8 +59,6 @@ namespace DoAnWebQuanLyKhachSan.Service
 			{
 				return null;
 			}
-
-			await EnsureDefaultServiceTypesAsync();
 
 			var serviceTypeId = await ResolveServiceTypeIdAsync(model.ServiceTypeId);
 			if (model.ServiceTypeId.HasValue && serviceTypeId == null)
@@ -115,7 +101,6 @@ namespace DoAnWebQuanLyKhachSan.Service
 
 		public async Task<List<ServiceTypeDto>> GetServiceTypes()
 		{
-			await EnsureDefaultServiceTypesAsync();
 			return await _baseService.All<ServiceType, ServiceTypeDto>()
 				.OrderBy(x => x.Id)
 				.ToListAsync();
@@ -124,27 +109,6 @@ namespace DoAnWebQuanLyKhachSan.Service
 		private HotelManagementContext GetDbContext()
 		{
 			return _repository.GetDbContext<HotelManagementContext>();
-		}
-
-		private async Task EnsureDefaultServiceTypesAsync()
-		{
-			var existingNames = await GetDbContext().ServiceTypes
-				.AsNoTracking()
-				.Select(x => x.details ?? string.Empty)
-				.ToListAsync();
-
-			var missing = DefaultServiceTypes
-				.Where(x => !existingNames.Any(y => y.Equals(x, StringComparison.OrdinalIgnoreCase)))
-				.Select(x => new ServiceType { details = x })
-				.ToList();
-
-			if (missing.Count == 0)
-			{
-				return;
-			}
-
-			GetDbContext().ServiceTypes.AddRange(missing);
-			await GetDbContext().SaveChangesAsync();
 		}
 
 		private async Task<int?> ResolveServiceTypeIdAsync(int? serviceTypeId)

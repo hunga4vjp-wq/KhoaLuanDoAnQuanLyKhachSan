@@ -36,8 +36,10 @@ namespace DoAnWebQuanLyKhachSan.Data
         public virtual DbSet<InvoiceGridView> InvoiceGridViews { get; set; }
         public virtual DbSet<InvoiceDetail> InvoiceDetails { get; set; }
         public virtual DbSet<LostItem> LostItems { get; set; }
+        public virtual DbSet<Message> Messages { get; set; }
         public virtual DbSet<Payment> Payments { get; set; }
         public virtual DbSet<PaymentGridView> PaymentGridViews { get; set; }
+        public virtual DbSet<Review> Reviews { get; set; }
         public virtual DbSet<Privilege> Privileges { get; set; }
         public virtual DbSet<Role> Roles { get; set; }
         public virtual DbSet<RolePrivilege> RolePrivileges { get; set; }
@@ -140,6 +142,27 @@ namespace DoAnWebQuanLyKhachSan.Data
             {
                 entity.HasNoKey();
                 entity.ToView("vw_PaymentGrid");
+            });
+
+            modelBuilder.Entity<Review>(entity =>
+            {
+                entity.HasIndex(e => e.booking_id)
+                    .IsUnique();
+            });
+
+            modelBuilder.Entity<Message>(entity =>
+            {
+                entity.Property(e => e.customerName)
+                    .IsRequired();
+
+                entity.Property(e => e.createDate)
+                    .HasColumnType("datetime");
+
+                entity.Property(e => e.content)
+                    .IsRequired();
+
+                entity.Property(e => e.seen)
+                    .HasColumnType("bit");
             });
 
             modelBuilder.Entity<RoomGridView>(entity =>

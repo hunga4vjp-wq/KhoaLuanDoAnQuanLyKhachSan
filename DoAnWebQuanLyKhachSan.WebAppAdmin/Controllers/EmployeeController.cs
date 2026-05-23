@@ -1,10 +1,15 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 
 namespace DoAnWebQuanLyKhachSan.WebAppAdmin.Controllers
 {
     public class EmployeeController : Controller
     {
-        public IActionResult Index()
+        public IActionResult Employees()
+        {
+            return View();
+        }
+
+        public IActionResult CreateEmployee()
         {
             return View();
         }

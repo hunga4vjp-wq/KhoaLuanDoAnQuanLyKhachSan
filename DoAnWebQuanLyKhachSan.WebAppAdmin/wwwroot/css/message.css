@@ -1,0 +1,199 @@
+.message-page .card-body {
+    min-height: 0;
+}
+
+.message-thread-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    max-height: 74vh;
+    overflow-y: auto;
+    padding-right: 0.2rem;
+}
+
+.message-thread-item {
+    border: 1px solid #dbe3f1;
+    border-radius: 1rem;
+    background: #fff;
+    padding: 0.95rem 1rem;
+    cursor: pointer;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.message-thread-item:hover {
+    border-color: #9fb4ea;
+    box-shadow: 0 8px 20px rgba(78, 115, 223, 0.08);
+    transform: translateY(-1px);
+}
+
+.message-thread-item.is-active {
+    border-color: #4e73df;
+    box-shadow: 0 12px 24px rgba(78, 115, 223, 0.16);
+}
+
+.message-thread-item.is-priority {
+    border-color: #8ea9ef;
+    background: linear-gradient(180deg, #ffffff 0%, #f4f7ff 100%);
+    box-shadow: 0 10px 24px rgba(78, 115, 223, 0.12);
+}
+
+.message-thread-item.is-priority .message-thread-preview {
+    font-weight: 700;
+    color: #2e3a59;
+}
+
+.message-thread-item.is-normal .message-thread-preview {
+    color: #98a2b3;
+}
+
+.message-thread-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.message-thread-name {
+    color: #2e3a59;
+    font-weight: 700;
+}
+
+.message-thread-date {
+    font-size: 0.8rem;
+    color: #98a2b3;
+    white-space: nowrap;
+}
+
+.message-thread-preview {
+    margin-top: 0.4rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
+.message-thread-meta {
+    margin-top: 0.55rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    color: #98a2b3;
+}
+
+.message-priority-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.8rem;
+    height: 1.5rem;
+    padding: 0 0.6rem;
+    border-radius: 999px;
+    background: #4e73df;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.75rem;
+}
+
+.message-chat-history {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    min-height: 420px;
+    max-height: 64vh;
+    overflow-y: auto;
+    padding-right: 0.2rem;
+}
+
+.message-bubble {
+    max-width: 92%;
+    border-radius: 1rem;
+    border: 1px solid #dde5f4;
+    background: #fff;
+    padding: 0.95rem 1rem;
+}
+
+.message-bubble.is-unread {
+    background: linear-gradient(180deg, #ffffff 0%, #f5f8ff 100%);
+    border-color: #b7c8f2;
+}
+
+.message-bubble.is-read {
+    background: #fafbff;
+    opacity: 0.78;
+}
+
+.message-bubble-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: flex-start;
+    margin-bottom: 0.55rem;
+}
+
+.message-bubble-author {
+    color: #2e3a59;
+    font-weight: 700;
+    font-size: 0.95rem;
+}
+
+.message-bubble-status {
+    font-size: 0.8rem;
+    color: #7c8aa5;
+}
+
+.message-bubble-text {
+    color: #475467;
+    white-space: pre-wrap;
+    line-height: 1.6;
+}
+
+.message-bubble-image {
+    margin-top: 0.75rem;
+}
+
+.message-bubble-image img {
+    max-width: 100%;
+    border-radius: 0.85rem;
+    border: 1px solid #dbe3f1;
+}
+
+.message-attachment-preview {
+    margin-bottom: 0.85rem;
+    border: 1px dashed #b6c6ea;
+    border-radius: 1rem;
+    background: #f8faff;
+    padding: 0.9rem 1rem;
+}
+
+.message-attachment-preview-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    color: #475467;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.message-attachment-preview img {
+    max-width: 220px;
+    border-radius: 0.75rem;
+    border: 1px solid #dbe3f1;
+}
+
+.message-composer {
+    border-top: 1px solid #e8edf7;
+    padding-top: 1rem;
+}
+
+@media (max-width: 991.98px) {
+    .message-thread-stack,
+    .message-chat-history {
+        max-height: none;
+    }
+
+    .message-bubble {
+        max-width: 100%;
+    }
+}

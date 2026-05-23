@@ -4,7 +4,7 @@ namespace DoAnWebQuanLyKhachSan.WebAppAdmin.Controllers
 {
     public class UserSystemController : Controller
     {
-        public IActionResult Index()
+        public IActionResult ChangePassword()
         {
             return View();
         }

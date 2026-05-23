@@ -1,0 +1,90 @@
+@{
+    ViewData["Title"] = "Create Employee";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<link href="~/css/employee.css" rel="stylesheet" asp-append-version="true" />
+
+<div class="container-fluid employee-page">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-1 text-gray-800">Tạo nhân viên</h1>
+            <p class="mb-0 text-muted">Tạo mới tài khoản nhân viên và gán vai trò ngay từ đầu theo đúng quyền của API admin.</p>
+        </div>
+        <a class="btn btn-outline-secondary shadow-sm" asp-controller="Employee" asp-action="Employees">
+            <i class="fas fa-arrow-left fa-sm mr-1"></i> Quay lại danh sách
+        </a>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-xl-9 col-lg-10">
+            <div class="employee-form-panel">
+                <div class="employee-form-panel-title">Thông tin nhân viên mới</div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="employeeCreateUserName">Tên đăng nhập</label>
+                            <input type="text" class="form-control" id="employeeCreateUserName" placeholder="Ví dụ: receptionist01">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="employeeCreateFullName">Họ tên</label>
+                            <input type="text" class="form-control" id="employeeCreateFullName" placeholder="Ví dụ: Nguyễn Văn A">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="employeeCreateEmail">Email</label>
+                            <input type="email" class="form-control" id="employeeCreateEmail" placeholder="staff@hotel.com">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="employeeCreatePhoneNumber">Số điện thoại</label>
+                            <input type="text" class="form-control" id="employeeCreatePhoneNumber" placeholder="0901234567">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="employeeCreatePassword">Mật khẩu</label>
+                            <input type="password" class="form-control" id="employeeCreatePassword" placeholder="Nhập mật khẩu">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="employeeCreateBackgroundImage">Ảnh đại diện</label>
+                            <input type="text" class="form-control" id="employeeCreateBackgroundImage" placeholder="avartar/user.png hoặc URL ảnh">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="employeeCreateAddress">Địa chỉ</label>
+                    <textarea class="form-control" id="employeeCreateAddress" rows="2" placeholder="Địa chỉ liên hệ"></textarea>
+                </div>
+                <div class="form-group mb-0">
+                    <label for="employeeCreateRoleIds">Vai trò</label>
+                    <select class="form-control" id="employeeCreateRoleIds" multiple size="7"></select>
+                    <small class="form-text text-muted">Bắt buộc chọn ít nhất 1 vai trò. Role Customer sẽ được tự loại bỏ khỏi danh sách.</small>
+                </div>
+                <div class="employee-helper-box mt-3 mb-4">
+                    <div class="font-weight-bold text-gray-800 mb-1">Lưu ý</div>
+                    <div class="small text-muted mb-0">API sẽ tự xác định `IsAdministrator` dựa trên role được chọn. Nếu để trống ảnh đại diện, hệ thống sẽ dùng `avartar/user.png`.</div>
+                </div>
+                <div class="text-right">
+                    <button type="button" class="btn btn-primary" id="employeeCreateSubmitButton">
+                        <i class="fas fa-save fa-sm mr-1"></i> Lưu nhân viên mới
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/custom/employee/employee-create.js" asp-append-version="true"></script>
+}

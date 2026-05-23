@@ -5,6 +5,7 @@ namespace DoAnWebQuanLyKhachSan.Service.Dtos.Client.Reviews
 		public int BookingId { get; set; }
 		public int? CustomerId { get; set; }
 		public string? Phone { get; set; }
+		public int Rating { get; set; }
 		public string Feedback { get; set; } = string.Empty;
 	}
 }

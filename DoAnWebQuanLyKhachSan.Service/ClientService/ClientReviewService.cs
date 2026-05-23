@@ -47,32 +47,35 @@ namespace DoAnWebQuanLyKhachSan.Service
                 }
             }
 
-            var history = await GetDbContext().BookingHistories.FirstOrDefaultAsync(x => x.booking_id == model.BookingId);
-            if (history == null)
+            var review = await GetDbContext().Reviews.FirstOrDefaultAsync(x => x.booking_id == model.BookingId);
+            if (review == null)
             {
-                history = new BookingHistory
+                review = new Review
                 {
                     booking_id = booking.BookingId,
-                    date_start = booking.DateStart,
-                    date_end = booking.DateEnd,
-                    total_payment = booking.TotalAmount,
-                    feedback = model.Feedback.Trim()
+                    customer_id = booking.CustomerId,
+                    rating = model.Rating,
+                    feedback = model.Feedback.Trim(),
+                    created_at = DateTime.UtcNow
                 };
 
-                GetDbContext().BookingHistories.Add(history);
+                GetDbContext().Reviews.Add(review);
             }
             else
             {
-                history.feedback = model.Feedback.Trim();
+                review.customer_id = booking.CustomerId;
+                review.rating = model.Rating;
+                review.feedback = model.Feedback.Trim();
+                review.updated_at = DateTime.UtcNow;
             }
 
             await GetDbContext().SaveChangesAsync();
-            return history.id;
+            return review.id;
         }
 
-        public async Task<ClientReviewResultDto?> GetReviewResult(int bookingHistoryId)
+        public async Task<ClientReviewResultDto?> GetReviewResult(int reviewId)
         {
-            return await _baseService.FindAsync<BookingHistory, ClientReviewResultDto>(x => x.BookingHistoryId == bookingHistoryId);
+            return await _baseService.FindAsync<Review, ClientReviewResultDto>(x => x.ReviewId == reviewId);
         }
 
         private HotelManagementContext GetDbContext()

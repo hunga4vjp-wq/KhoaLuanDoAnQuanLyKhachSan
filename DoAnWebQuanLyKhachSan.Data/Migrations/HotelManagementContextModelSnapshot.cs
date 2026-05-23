@@ -685,6 +685,36 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
                     b.ToTable("LostItems");
                 });
 
+            modelBuilder.Entity("DoAnWebQuanLyKhachSan.Data.Entities.Message", b =>
+                {
+                    b.Property<int>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("id"));
+
+                    b.Property<string>("content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("createDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("customerName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("seen")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("userid")
+                        .HasColumnType("int");
+
+                    b.HasKey("id");
+
+                    b.ToTable("Messages");
+                });
+
             modelBuilder.Entity("DoAnWebQuanLyKhachSan.Data.Entities.Payment", b =>
                 {
                     b.Property<int>("id")
@@ -736,6 +766,41 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
                     b.HasNoKey();
 
                     b.ToView("vw_PaymentGrid", (string)null);
+                });
+
+            modelBuilder.Entity("DoAnWebQuanLyKhachSan.Data.Entities.Review", b =>
+                {
+                    b.Property<int>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("id"));
+
+                    b.Property<int>("booking_id")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("created_at")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("customer_id")
+                        .HasColumnType("int");
+
+                    b.Property<string>("feedback")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("rating")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("updated_at")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("id");
+
+                    b.HasIndex("booking_id")
+                        .IsUnique();
+
+                    b.ToTable("Reviews");
                 });
 
             modelBuilder.Entity("DoAnWebQuanLyKhachSan.Data.Entities.Privilege", b =>
