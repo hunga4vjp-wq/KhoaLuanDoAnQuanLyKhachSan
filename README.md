@@ -1,120 +1,226 @@
 # DoAnWebQuanLyKhachSan
 
-Hệ thống quản lý khách sạn viết bằng `.NET 8`, tổ chức theo mô hình nhiều project để tách API, nghiệp vụ, truy cập dữ liệu và web app.
+Hệ thống quản lý khách sạn viết bằng `.NET 8`, tách thành nhiều project cho API, nghiệp vụ, dữ liệu và 2 web app riêng cho admin và client.
 
 ## Công nghệ chính
 
 - `.NET 8`
 - `ASP.NET Core Web API`
+- `ASP.NET Core MVC`
 - `Entity Framework Core`
 - `SQL Server`
 - `ASP.NET Core Identity`
 - `JWT Authentication`
-- `Swagger`
 - `SignalR`
+- `Swagger`
 
 ## Cấu trúc solution
 
-Solution: [DoAnWebQuanLyKhachSan.sln](D:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.sln:1)
+Solution: [DoAnWebQuanLyKhachSan.sln](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.sln)
 
-- `DoAnWebQuanLyKhachSan.API`: backend API chính
-- `DoAnWebQuanLyKhachSan.Service`: tầng nghiệp vụ, DTO, AutoMapper
-- `DoAnWebQuanLyKhachSan.Data`: `DbContext`, entity, migration, seed
-- `DoAnWebQuanLyKhachSan.Utils.Repository`: repository và transaction helper
+- `DoAnWebQuanLyKhachSan.API`: API admin, client, auth, SignalR hub
+- `DoAnWebQuanLyKhachSan.Service`: service nghiệp vụ, DTO, AutoMapper profile
+- `DoAnWebQuanLyKhachSan.Data`: entity, `DbContext`, migration, seed
+- `DoAnWebQuanLyKhachSan.Utils.Repository`: repository, transaction helper
 - `DoAnWebQuanLyKhachSan.Utils.Service`: base service, paging, filter
 - `DoAnWebQuanLyKhachSan.Common`: helper dùng chung
-- `DoAnWebQuanLyKhachSan.WebAppAdmin`: web app admin
-- `DoAnWebQuanLyKhachSan.WebAppClient`: web app client
+- `DoAnWebQuanLyKhachSan.WebAppAdmin`: giao diện quản trị
+- `DoAnWebQuanLyKhachSan.WebAppClient`: giao diện client
+- `DoAnWebQuanLyKhachSan.Model`: model phụ trợ của solution
 
-## Luồng kiến trúc
+## Kiến trúc tổng quát
 
 ```text
-Client / Admin WebApp
-        |
-        v
-       API
-        |
-        v
-     Service
-        |
-        v
- Utils.Service
-        |
-        v
-Utils.Repository
-        |
-        v
-       Data
-        |
-        v
-    SQL Server
+WebAppAdmin / WebAppClient
+            |
+            v
+           API
+            |
+            v
+         Service
+            |
+            v
+     Utils.Service
+            |
+            v
+   Utils.Repository
+            |
+            v
+           Data
+            |
+            v
+        SQL Server
 ```
 
-## Chức năng hiện có
+## Các module chính đang có
 
-- Quản lý phòng, loại phòng, trạng thái phòng
-- Quản lý khách hàng và loại khách hàng
-- Đặt phòng
-- Thanh toán
-- Hóa đơn và dịch vụ sử dụng kèm
-- Phân quyền người dùng
-- API admin và client tách riêng theo controller
+### Admin API
 
-## Các thay đổi nghiệp vụ gần đây
+Thư mục: [DoAnWebQuanLyKhachSan.API/Controllers/Admin](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.API/Controllers/Admin)
 
-- `RoomStatus.id` đã đổi từ `int` sang `string`
-- `RoomType.id` đã đổi từ `int` sang `string`
-- Đã thêm CRUD cho `RoomType`
-- Đã thêm `vw_CustomerLookup` để lấy list/detail khách hàng
-- Đã bật seed dữ liệu khi app khởi động cho:
-  - `RoomType`
-  - `RoomStatus`
-  - `CustomerType`
-  - `Customer`
-  - `Room`
-  - `ServiceType`
-  - `ServiceDetail`
-  - `Voucher`
-  - `Booking`
-  - `Payment`
-  - `Invoice`
-  - `InvoiceDetail`
+- `DashboardController`
+- `BookingRoomController`
+- `InvoiceController`
+- `PaymentController`
+- `RoomController`
+- `OtherController`
+- `CustomerController`
+- `ReviewController`
+- `EmployeeController`
+- `RoleController`
+- `MessageController`
+- `UserSystemController`
 
-## Seed dữ liệu khi chạy app
+### Client API
 
-File seed chính: [DbInitializer.cs](D:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.Data/DbInitializer.cs:1)
+Thư mục: [DoAnWebQuanLyKhachSan.API/Controllers/Client](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.API/Controllers/Client)
 
-Seed được gọi tại: [Startup.cs](D:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.API/Startup.cs:164)
+- `BookingController`
+- `BookingHistoryController`
+- `PaymentController`
+- `ReviewController`
+- `RoomController`
 
-Khi API chạy:
+### WebAppAdmin hiện có
 
-1. `Database.Migrate()` sẽ chạy trước
-2. Dữ liệu nền sẽ được insert nếu chưa có
-3. Seed hiện có sẵn dữ liệu mẫu cho `Booking` và `Invoice`
+Thư mục: [DoAnWebQuanLyKhachSan.WebAppAdmin/Views](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.WebAppAdmin/Views)
 
-Seed mặc định tạo:
+- Đăng nhập / đăng ký
+- Dashboard
+- Đặt phòng, phòng trống, tiền cọc
+- Hóa đơn
+- Thanh toán, QR thanh toán
+- Phòng, loại phòng, trạng thái phòng
+- Dịch vụ, loại dịch vụ
+- Khách hàng
+- Loại khách hàng
+- Review khách hàng
+- Nhân viên
+- Vai trò
+- Tư vấn / tin nhắn
+- Đổi mật khẩu
 
-- `RoomType`: `STANDARD`, `DELUXE`, `VIP`
-- `RoomStatus`: `AVAILABLE`, `OCCUPIED`, `MAINTENANCE`
-- 2 booking mẫu
-- 2 invoice mẫu
-- một số dịch vụ như `NUOC_SUOI`, `MI_LY`, `GIAT_UI`
-- voucher `BOOKING10`, `SERVICE5`
+## Những phần admin đã được dựng gần đây
 
-## Cấu hình API
+### Khách hàng
 
-File cấu hình: [appsettings.json](D:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.API/appsettings.json:1)
+- Danh sách khách hàng ở navbar đã nối API và có:
+  - tìm kiếm, lọc, phân trang
+  - modal `Detail` có nút `Save`
+  - modal cập nhật loại khách hàng
+  - modal xóa
+- Trang tạo riêng:
+  - [Views/Customer/CreateCustomer.cshtml](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.WebAppAdmin/Views/Customer/CreateCustomer.cshtml)
+- JS tách riêng trong:
+  - [wwwroot/custom/customer](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.WebAppAdmin/wwwroot/custom/customer)
 
-Những phần cần chú ý:
+### Review khách hàng
 
-- `ConnectionStrings:HM`: kết nối SQL Server
-- `Audience`: cấu hình JWT
-- `EmailConfiguration`: cấu hình SMTP
+- Trang:
+  - [Views/Review/Reviews.cshtml](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.WebAppAdmin/Views/Review/Reviews.cshtml)
+- Layout dạng 2 cột:
+  - trái: danh sách khách hàng
+  - phải: lịch sử review
 
-Lưu ý:
+### Nhân viên
 
-- Repo hiện đang chứa trực tiếp connection string và thông tin SMTP trong `appsettings.json`
-- Nên chuyển các giá trị này sang `appsettings.Development.json`, user secrets hoặc biến môi trường trước khi deploy
+- Trang danh sách:
+  - [Views/Employee/Employees.cshtml](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.WebAppAdmin/Views/Employee/Employees.cshtml)
+- Trang tạo riêng:
+  - [Views/Employee/CreateEmployee.cshtml](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.WebAppAdmin/Views/Employee/CreateEmployee.cshtml)
+- Chức năng:
+  - list, filter, phân trang
+  - modal chi tiết để cập nhật
+  - modal xóa
+  - gọi lookup role từ API
+
+### Vai trò
+
+- Trang:
+  - [Views/Role/Roles.cshtml](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.WebAppAdmin/Views/Role/Roles.cshtml)
+- Chức năng:
+  - danh sách role
+  - modal tạo
+  - modal cập nhật
+  - modal phân quyền qua `PUT /api/admin/role/{id}/saveroles`
+  - modal xóa
+
+### Tư vấn / tin nhắn
+
+- Trang:
+  - [Views/Message/Messages.cshtml](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.WebAppAdmin/Views/Message/Messages.cshtml)
+- Bố cục:
+  - trái: danh sách hội thoại
+  - phải: khung chat
+- Có:
+  - sort theo `createDate`
+  - phân biệt `seen`
+  - gọi API cập nhật trạng thái đã xem
+  - hỗ trợ đính kèm hình ảnh ở mức UI
+
+## Module dữ liệu mới
+
+### Bảng `Messages`
+
+Entity:
+- [Data/Entities/Message.cs](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.Data/Entities/Message.cs)
+
+Các cột hiện có:
+- `id int identity`
+- `customerName`
+- `userid`
+- `createDate`
+- `content`
+- `seen bit not null`
+
+API admin:
+- [API/Controllers/Admin/MessageController.cs](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.API/Controllers/Admin/MessageController.cs)
+
+Service:
+- [Service/MessageService.cs](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.Service/MessageService.cs)
+
+Migrations liên quan:
+- [20260523134500_AddMessageTable.cs](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.Data/Migrations/20260523134500_AddMessageTable.cs)
+- [20260523152000_AddSeenToMessage.cs](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.Data/Migrations/20260523152000_AddSeenToMessage.cs)
+
+Seed SQL:
+- [Seed/seed-messages.sql](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.Data/Seed/seed-messages.sql)
+- [Seed/seed-reviews.sql](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.Data/Seed/seed-reviews.sql)
+
+## Seed và khởi tạo dữ liệu
+
+File khởi tạo chính:
+- [DbInitializer.cs](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.Data/DbInitializer.cs)
+
+Seed được gọi trong:
+- [Startup.cs](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.API/Startup.cs)
+
+Repo hiện có 2 kiểu seed:
+
+- seed C# trong `DbInitializer`
+- seed SQL bổ sung cho một số dữ liệu test như `Messages`, `Reviews`
+
+## Cấu hình quan trọng
+
+### API
+
+File:
+- [DoAnWebQuanLyKhachSan.API/appsettings.json](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.API/appsettings.json)
+- [DoAnWebQuanLyKhachSan.API/appsettings.Development.json](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.API/appsettings.Development.json)
+
+Cần chú ý:
+- `ConnectionStrings`
+- `Audience` cho JWT
+- `EmailConfiguration`
+
+### WebAppAdmin
+
+File:
+- [DoAnWebQuanLyKhachSan.WebAppAdmin/appsettings.json](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.WebAppAdmin/appsettings.json)
+
+JS nền dùng chung:
+- [wwwroot/custom/api-admin.js](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.WebAppAdmin/wwwroot/custom/api-admin.js)
+- [wwwroot/custom/layout/navbar-privileges.js](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.WebAppAdmin/wwwroot/custom/layout/navbar-privileges.js)
 
 ## Chạy dự án
 
@@ -122,18 +228,16 @@ Lưu ý:
 
 - `Visual Studio 2022` hoặc `dotnet SDK 8`
 - `SQL Server`
-- Database tên `HotelManagement`
+- database `HotelManagement`
 
-### Chạy bằng CLI
+### Chạy API
 
 ```powershell
 dotnet restore
 dotnet run --project .\DoAnWebQuanLyKhachSan.API\DoAnWebQuanLyKhachSan.API.csproj
 ```
 
-### URL local mặc định của API
-
-Theo [launchSettings.json](D:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.API/Properties/launchSettings.json:1):
+Theo [launchSettings.json](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.API/Properties/launchSettings.json):
 
 - `http://localhost:5010`
 - `https://localhost:7003`
@@ -143,43 +247,48 @@ Swagger:
 - `http://localhost:5010/swagger`
 - `https://localhost:7003/swagger`
 
+### Chạy WebAppAdmin
+
+```powershell
+dotnet run --project .\DoAnWebQuanLyKhachSan.WebAppAdmin\DoAnWebQuanLyKhachSan.WebAppAdmin.csproj
+```
+
 ## Migration
 
-Migration nằm trong thư mục:
+Migration nằm trong:
+- [DoAnWebQuanLyKhachSan.Data/Migrations](/d:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.Data/Migrations)
 
-- [DoAnWebQuanLyKhachSan.Data/Migrations](D:/DoAnWebQuanLyKhachSan/DoAnWebQuanLyKhachSan.Data/Migrations:1)
-
-Thông thường có thể chạy:
+Lệnh thường dùng:
 
 ```powershell
 dotnet ef database update --project .\DoAnWebQuanLyKhachSan.Data\DoAnWebQuanLyKhachSan.Data.csproj --startup-project .\DoAnWebQuanLyKhachSan.API\DoAnWebQuanLyKhachSan.API.csproj
 ```
 
-Tuy nhiên trong môi trường làm việc gần đây, `dotnet build` và `dotnet ef` có lúc fail sớm ở bước restore/build mà không in lỗi chi tiết. Nếu gặp trường hợp đó, cần kiểm tra lại SDK, workload resolver và môi trường máy.
+Lưu ý:
+
+- trong môi trường làm việc này, `dotnet ef` có lúc lỗi restore/build sớm
+- một số migration gần đây đã được tạo thủ công theo format của repo rồi apply trực tiếp vào SQL Server
 
 ## Postman
 
-Thư mục collection:
+Thư mục:
+- [postman](/d:/DoAnWebQuanLyKhachSan/postman)
 
-- [postman](D:/DoAnWebQuanLyKhachSan/postman:1)
+Collection hiện có:
+- [AdminControllers.postman_collection.json](/d:/DoAnWebQuanLyKhachSan/postman/AdminControllers.postman_collection.json)
+- [RoomStatusController.postman_collection.json](/d:/DoAnWebQuanLyKhachSan/postman/RoomStatusController.postman_collection.json)
+- [RoomTypeController.postman_collection.json](/d:/DoAnWebQuanLyKhachSan/postman/RoomTypeController.postman_collection.json)
 
-Các collection riêng hiện có:
+## Lưu ý kỹ thuật hiện tại
 
-- [RoomTypeController.postman_collection.json](D:/DoAnWebQuanLyKhachSan/postman/RoomTypeController.postman_collection.json:1)
-- [RoomStatusController.postman_collection.json](D:/DoAnWebQuanLyKhachSan/postman/RoomStatusController.postman_collection.json:1)
-- [AdminControllers.postman_collection.json](D:/DoAnWebQuanLyKhachSan/postman/AdminControllers.postman_collection.json:1)
+- repo vẫn đang chứa trực tiếp một số cấu hình nhạy cảm trong `appsettings`
+- có các file backup `*.csproj` trong repo, không thuộc flow runtime chính
+- một số màn admin mới dùng JS thuần tách file theo chức năng trong `wwwroot/custom/*`
+- màn `Role` hiện lấy danh sách quyền gốc từ mã nguồn front-end để gọi endpoint lưu phân quyền
 
-## Một số lưu ý kỹ thuật hiện tại
+## Hướng dọn repo tiếp theo
 
-- `Invoice` hiện chưa lưu snapshot tổng tiền vào DB, tổng đang được tính khi đọc dữ liệu
-- `InvoiceDetail` hiện chủ yếu lưu danh sách dịch vụ đã dùng
-- `RoomType` và `RoomStatus` đang dùng ID dạng `string`, nên dữ liệu/request cũ dùng `int` sẽ không còn phù hợp
-- Có một số file backup `*.csproj` trong repo, không nằm trong flow runtime chính
-
-## Gợi ý dọn repo tiếp theo
-
-- Đưa secret ra khỏi source
-- Rà lại các migration đã apply thực tế vào SQL
-- Tách seed nghiệp vụ lớn ra service riêng
-- Xem lại phần hóa đơn nếu muốn lưu cố định `RoomCharge`, `ServiceCharge`, `TotalAmount`
-
+- đưa secret ra khỏi source
+- gom lại tài liệu migration đã apply thực tế vào SQL Server
+- tối ưu API/list ở một số màn admin đang gọi thêm request phụ để lấy thống kê
+- bổ sung tài liệu cấu hình chạy `WebAppClient`

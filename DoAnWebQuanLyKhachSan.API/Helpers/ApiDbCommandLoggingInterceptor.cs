@@ -8,6 +8,7 @@ namespace DoAnWebQuanLyKhachSan.API.Helpers
 {
     public class ApiDbCommandLoggingInterceptor : DbCommandInterceptor
     {
+        private const double SlowQueryThresholdMs = 300;
         private readonly ILogger<ApiDbCommandLoggingInterceptor> _logger;
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly ConcurrentDictionary<Guid, long> _startedCommands = new();
@@ -157,15 +158,21 @@ namespace DoAnWebQuanLyKhachSan.API.Helpers
                 return;
             }
 
+            var durationMs = ResolveDurationMs(eventData);
+            if (durationMs < SlowQueryThresholdMs)
+            {
+                return;
+            }
+
             var context = GetRequestContext();
             _logger.LogInformation(
-                "DB {Operation} succeeded. UserId={UserId}; Username={Username}; Request={Method} {Path}; DurationMs={DurationMs}; Sql={Sql}",
+                "Slow DB {Operation}. UserId={UserId}; Username={Username}; Request={Method} {Path}; DurationMs={DurationMs}; Sql={Sql}",
                 operation,
                 context.UserId,
                 context.Username,
                 context.Method,
                 context.Path,
-                ResolveDurationMs(eventData),
+                durationMs,
                 CompactSql(command.CommandText));
         }
 
