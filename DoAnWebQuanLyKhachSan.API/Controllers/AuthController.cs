@@ -27,7 +27,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers
             ApiResult<int> result = new ApiResult<int>();
 
             newUser.IsAdministrator = await _authorizationService.HasAdministratorRoleAsync(newUser.RoleIds);
-            newUser.backgroundImage = string.IsNullOrWhiteSpace(newUser.backgroundImage) ? "avartar/user.png" : newUser.backgroundImage;
+            newUser.backgroundImage = string.IsNullOrWhiteSpace(newUser.backgroundImage) ? "user.png" : newUser.backgroundImage;
             var id = await _authorizationService.CreateUser(newUser);
             if (id > 0)
             {
