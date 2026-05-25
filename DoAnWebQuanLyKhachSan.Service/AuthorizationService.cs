@@ -1,13 +1,18 @@
 using AutoMapper;
 using DoAnWebQuanLyKhachSan.Data;
 using DoAnWebQuanLyKhachSan.Data.Entities;
+using DoAnWebQuanLyKhachSan.Service.Dtos.Authorization;
 using DoAnWebQuanLyKhachSan.Service.Helpers;
 using DoAnWebQuanLyKhachSan.Utils.Common;
 using DoAnWebQuanLyKhachSan.Utils.Repository.Audit;
 using DoAnWebQuanLyKhachSan.Utils.Service;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using System.Security.Cryptography;
+using System.Security.Claims;
+using System.IdentityModel.Tokens.Jwt;
+using System.Text;
 using System.Linq.Dynamic.Core;
 
 namespace DoAnWebQuanLyKhachSan.Service
@@ -235,6 +240,59 @@ namespace DoAnWebQuanLyKhachSan.Service
 			rngCryptoServiceProvider.GetBytes(randomBytes);
 			// convert random bytes to hex string
 			return BitConverter.ToString(randomBytes).Replace("_", "^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:.[a-zA-Z0-9-]+)*$");
+		}
+
+		public async Task<bool> HasAdministratorRoleAsync(IEnumerable<int>? roleIds)
+		{
+			var normalizedRoleIds = roleIds?.Distinct().ToList() ?? new List<int>();
+			if (normalizedRoleIds.Count == 0)
+			{
+				return false;
+			}
+
+			var db = _repository.GetDbContext<HotelManagementContext>();
+			return await db.Roles
+				.AsNoTracking()
+				.AnyAsync(x => normalizedRoleIds.Contains(x.Id) && x.Name == AdministratorRoleName);
+		}
+
+		public async Task<AuthActionResultDto> LoginAsync(
+			string grantType,
+			string clientId,
+			string clientSecret,
+			string? username,
+			string? password,
+			string? refreshToken,
+			string secret,
+			string issuer,
+			string audience)
+		{
+			var client = await GetDbContext().IdentityClients
+				.AsNoTracking()
+				.SingleOrDefaultAsync(x => x.IdentityClientId == clientId && x.SecretKey == clientSecret);
+
+			if (client == null)
+			{
+				return new AuthActionResultDto
+				{
+					StatusCode = 400,
+					Message = "Unauthorized client.",
+					ResultObj = "Unauthorized client."
+				};
+			}
+
+			return grantType switch
+			{
+				"password" => await DoPasswordLoginAsync(clientId, password, username, client, secret, issuer, audience),
+				"refresh_token" => await DoRefreshTokenAsync(clientId, refreshToken, client, secret, issuer, audience),
+				"invalidate_token" => await DoInvalidateTokenAsync(refreshToken),
+				_ => new AuthActionResultDto
+				{
+					StatusCode = 400,
+					Message = "Invalid grant type.",
+					ResultObj = "Invalid grant type."
+				}
+			};
 		}
 
 		#region Role
@@ -530,6 +588,219 @@ namespace DoAnWebQuanLyKhachSan.Service
 				.Include(x => x.UserRoles)
 				.ThenInclude(x => x.Role)
 				.Where(x => x.DeletedDate == null && (x.IsAdministrator || x.UserRoles.Any(y => y.Role.Name != CustomerRoleName)));
+		}
+
+		private HotelManagementContext GetDbContext()
+		{
+			return _repository.GetDbContext<HotelManagementContext>();
+		}
+
+		private async Task<AuthActionResultDto> DoInvalidateTokenAsync(string? refreshToken)
+		{
+			var token = await GetDbContext().IdentityRefreshTokens.FirstOrDefaultAsync(x => x.RefreshToken == refreshToken);
+
+			if (token == null)
+			{
+				return new AuthActionResultDto
+				{
+					StatusCode = 200,
+					Message = string.Empty,
+					ResultObj = string.Empty
+				};
+			}
+
+			GetDbContext().Remove(token);
+			await GetDbContext().SaveChangesAsync();
+
+			return new AuthActionResultDto
+			{
+				StatusCode = 200,
+				Message = string.Empty,
+				ResultObj = string.Empty
+			};
+		}
+
+		private async Task<AuthActionResultDto> DoPasswordLoginAsync(
+			string clientId,
+			string? password,
+			string? username,
+			IdentityClient client,
+			string secret,
+			string issuer,
+			string audience)
+		{
+			var user = await GetUserForAuthenticationAsync(username);
+
+			if (user == null)
+			{
+				return InvalidUserInformationResult();
+			}
+
+			var passwordHasher = new PasswordHasher<User>();
+			var passwordVerificationResult = passwordHasher.VerifyHashedPassword(user, user.PasswordHash!, password ?? string.Empty);
+
+			if (passwordVerificationResult == PasswordVerificationResult.Failed)
+			{
+				return InvalidUserInformationResult();
+			}
+
+			var newRefreshToken = Guid.NewGuid().ToString().Replace("-", "");
+			GetDbContext().IdentityRefreshTokens.Add(new IdentityRefreshToken
+			{
+				ClientId = clientId,
+				RefreshToken = newRefreshToken,
+				IdentityRefreshTokenId = Guid.NewGuid().ToString(),
+				IssuedUtc = DateTime.UtcNow,
+				ExpiresUtc = DateTime.UtcNow.AddDays(client.RefreshTokenLifetime),
+				Identity = username!
+			});
+
+			await GetDbContext().SaveChangesAsync();
+
+			return new AuthActionResultDto
+			{
+				StatusCode = 200,
+				Message = string.Empty,
+				ResultObj = BuildJwtResponse(clientId, newRefreshToken, user, secret, issuer, audience)
+			};
+		}
+
+		private async Task<AuthActionResultDto> DoRefreshTokenAsync(
+			string clientId,
+			string? refreshToken,
+			IdentityClient client,
+			string secret,
+			string issuer,
+			string audience)
+		{
+			var token = await GetDbContext().IdentityRefreshTokens.FirstOrDefaultAsync(x => x.RefreshToken == refreshToken);
+
+			if (token == null)
+			{
+				return new AuthActionResultDto
+				{
+					StatusCode = 400,
+					Message = "Token not found.",
+					ResultObj = "Token not found."
+				};
+			}
+
+			if (token.IsExpired)
+			{
+				GetDbContext().IdentityRefreshTokens.Remove(token);
+				await GetDbContext().SaveChangesAsync();
+
+				return new AuthActionResultDto
+				{
+					StatusCode = 400,
+					Message = "Token has expired.",
+					ResultObj = "Token has expired."
+				};
+			}
+
+			var newRefreshToken = Guid.NewGuid().ToString().Replace("-", "");
+			GetDbContext().IdentityRefreshTokens.Remove(token);
+			GetDbContext().IdentityRefreshTokens.Add(new IdentityRefreshToken
+			{
+				ClientId = clientId,
+				RefreshToken = newRefreshToken,
+				IdentityRefreshTokenId = Guid.NewGuid().ToString(),
+				IssuedUtc = DateTime.Now,
+				ExpiresUtc = DateTime.Now.AddDays(client.RefreshTokenLifetime),
+				Identity = token.Identity
+			});
+
+			await GetDbContext().SaveChangesAsync();
+
+			var user = await GetUserForAuthenticationAsync(token.Identity);
+			if (user == null)
+			{
+				return new AuthActionResultDto
+				{
+					StatusCode = 400,
+					Message = "User not found.",
+					ResultObj = "User not found."
+				};
+			}
+
+			return new AuthActionResultDto
+			{
+				StatusCode = 200,
+				Message = string.Empty,
+				ResultObj = BuildJwtResponse(clientId, newRefreshToken, user, secret, issuer, audience)
+			};
+		}
+
+		private async Task<User?> GetUserForAuthenticationAsync(string? username)
+		{
+			return await GetDbContext().Users
+				.Include(x => x.UserPrivileges)
+				.Include(x => x.UserRoles)
+				.ThenInclude(x => x.Role)
+				.ThenInclude(x => x.RolePrivileges)
+				.FirstOrDefaultAsync(x => x.UserName == username);
+		}
+
+		private static AuthActionResultDto InvalidUserInformationResult()
+		{
+			return new AuthActionResultDto
+			{
+				StatusCode = 400,
+				Message = "Invalid user infomation.",
+				ResultObj = "Invalid user infomation."
+			};
+		}
+
+		private static AuthTokenResponseDto BuildJwtResponse(
+			string clientId,
+			string refreshToken,
+			User user,
+			string secret,
+			string issuer,
+			string audience)
+		{
+			var privileges = user.UserPrivileges.Select(x => x.PrivilegeId)
+				.Union(user.UserRoles.SelectMany(x => x.Role.RolePrivileges.Select(y => y.PrivilegeId)))
+				.Distinct()
+				.ToList();
+
+			var claims = new Claim[]
+			{
+				new Claim("client_id", clientId),
+				new Claim("user_id", user.Id.ToString()),
+				new Claim(ClaimTypes.GivenName, user.FullName, ClaimValueTypes.String),
+				new Claim(ClaimTypes.NameIdentifier, user.UserName, ClaimValueTypes.String),
+				new Claim("is_administrator", user.IsAdministrator.ToString()),
+				new Claim("privileges", string.Join(",", privileges)),
+			};
+
+			var keyByteArray = Encoding.ASCII.GetBytes(secret);
+			var signingKey = new SymmetricSecurityKey(keyByteArray);
+			var expires = DateTime.Now.AddMinutes(60);
+			var jwt = new JwtSecurityToken(
+				issuer: issuer,
+				audience: audience,
+				claims: claims,
+				notBefore: DateTime.Now,
+				expires: expires,
+				signingCredentials: new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256));
+
+			return new AuthTokenResponseDto
+			{
+				UserId = user.Id,
+				AccessToken = new JwtSecurityTokenHandler().WriteToken(jwt),
+				Expires = expires,
+				ExpiresString = expires.ToString("yyyy-MM-dd HH:MM:ss"),
+				RefreshToken = refreshToken,
+				FullName = user.FullName,
+				Username = user.UserName,
+				Claims = claims.Select(x => new AuthClaimDto
+				{
+					Type = x.Type,
+					Value = x.Value
+				}).ToList(),
+				Privileges = privileges
+			};
 		}
 
 	}
