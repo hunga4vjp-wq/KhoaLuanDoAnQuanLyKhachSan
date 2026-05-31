@@ -248,8 +248,8 @@ namespace DoAnWebQuanLyKhachSan.Service
 				return null;
 			}
 
-			var customer = booking.customer_id.HasValue
-				? await GetDbContext().Customers.AsNoTracking().FirstOrDefaultAsync(x => x.id == booking.customer_id.Value)
+			var customer = booking.user_id.HasValue
+				? await GetDbContext().Customers.AsNoTracking().FirstOrDefaultAsync(x => x.userid == booking.user_id.Value)
 				: null;
 
 			var nights = CalculateNights(booking.date_start, booking.date_end);

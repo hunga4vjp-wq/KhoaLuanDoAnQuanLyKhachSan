@@ -116,6 +116,24 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 			return Success(rooms, "Kiem tra phong trong thanh cong.");
 		}
 
+		[HttpGet("available-rooms-paged")]
+		[CustomAuthorize(PrivilegeList.ViewBooking, PrivilegeList.ManageBooking, PrivilegeList.ViewRoom)]
+		public async Task<ApiResult<PagingResult<AvailableRoomDto>>> CheckAvailableRoomsPaged([FromQuery] AvailableRoomPagingDto pagingModel)
+		{
+			if (pagingModel.DateEnd.Date < pagingModel.DateStart.Date)
+			{
+				return Failure<PagingResult<AvailableRoomDto>>(400, "Khoang thoi gian kiem tra phong khong hop le.");
+			}
+
+			var rooms = await _bookingRoomService.CheckAvailableRoomsPaged(pagingModel);
+			if (rooms == null)
+			{
+				return Failure<PagingResult<AvailableRoomDto>>(400, "Khoang thoi gian kiem tra phong khong hop le.");
+			}
+
+			return Success(rooms, "Kiem tra phong trong thanh cong.");
+		}
+
 		/// <summary>
 		/// Cập nhật tiền đặt cọc cho booking.
 		/// </summary>

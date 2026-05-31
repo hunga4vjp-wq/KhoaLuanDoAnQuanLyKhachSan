@@ -2,12 +2,15 @@ using DoAnWebQuanLyKhachSan.API.Commons;
 using DoAnWebQuanLyKhachSan.API.Helpers;
 using DoAnWebQuanLyKhachSan.Service;
 using DoAnWebQuanLyKhachSan.Service.Dtos.Client.Reviews;
+using DoAnWebQuanLyKhachSan.Service.Dtos.Reviews;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 {
     [Route("api/client/review")]
-	public class ReviewController : BaseController
+    [Authorize]
+    public class ReviewController : BaseController
 	{
 		private readonly ClientReviewService _clientReviewService;
 
@@ -16,10 +19,22 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 			_clientReviewService = clientReviewService;
 		}
 
+        [HttpGet("room/{roomId:int}")]
+		[AllowAnonymous]
+        public async Task<ApiResult<List<ReviewGridDto>>> GetReviewsByRoom(int roomId, [FromQuery] int take = 10)
+        {
+            if (roomId <= 0)
+            {
+                return Failure<List<ReviewGridDto>>(400, "Ma phong khong hop le.");
+            }
+
+            return Success(await _clientReviewService.GetReviewsByRoom(roomId, take), "Lay review theo phong thanh cong.");
+        }
+
 		[HttpPost]
 		public async Task<ApiResult<ClientReviewResultDto>> SubmitReview([FromBody] ClientReviewCreateDto model)
 		{
-			if (!ModelState.IsValid || model.BookingId <= 0 || model.Rating < 1 || model.Rating > 5 || string.IsNullOrWhiteSpace(model.Feedback))
+			if (!ModelState.IsValid || model.BookingId <= 0 || model.Rating < 1m || model.Rating > 5m || string.IsNullOrWhiteSpace(model.Feedback))
 			{
 				return Failure<ClientReviewResultDto>(400, "Du lieu danh gia khong hop le.");
 			}

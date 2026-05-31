@@ -31,6 +31,30 @@ namespace DoAnWebQuanLyKhachSan.Service
 			await SendEmail(options);
 		}
 
+		public async Task SendForgotPasswordEmail(string toEmail, string userName, string newPassword)
+		{
+			var options = new UserEmailOptions
+			{
+				ToEmails = toEmail,
+				Subject = "Khoi phuc mat khau tai khoan Sona Hotel",
+				Body = BuildForgotPasswordHtml(toEmail, userName, newPassword)
+			};
+
+			await SendEmail(options);
+		}
+
+		public async Task SendGuestChatVerificationEmail(string toEmail, string guestName, string verificationCode)
+		{
+			var options = new UserEmailOptions
+			{
+				ToEmails = toEmail,
+				Subject = "Ma xac minh chat khach vang lai",
+				Body = BuildGuestChatVerificationHtml(toEmail, guestName, verificationCode)
+			};
+
+			await SendEmail(options);
+		}
+
 		public async Task SendTestEmail(UserEmailOptions userEmailOptions, string newPass)
 		{
 			userEmailOptions.Subject = UpdatePlaceHolders("Hello " + userEmailOptions.ToEmails.Split("@")[0] + " , This is mail to send password of you", userEmailOptions.PlaceHolders);
@@ -226,6 +250,79 @@ namespace DoAnWebQuanLyKhachSan.Service
 									Nếu cần thay đổi thông tin. Vui lòng liên hệ bộ phận lễ tân để được hỗ trợ sớm nhất.
                                     (If you need to change the information, please contact the reception for the earliest support.)
 								</p>
+							</div>
+						</div>
+					</body>
+					</html>";
+		}
+
+		private static string BuildForgotPasswordHtml(string toEmail, string userName, string newPassword)
+		{
+			var safeEmail = WebUtility.HtmlEncode(toEmail);
+			var safeUserName = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(userName) ? toEmail.Split('@')[0] : userName);
+			var safePassword = WebUtility.HtmlEncode(newPassword);
+
+			return $@"
+					<!DOCTYPE html>
+					<html lang='vi'>
+					<head>
+						<meta charset='utf-8' />
+						<title>Khoi phuc mat khau</title>
+					</head>
+					<body style='margin:0;padding:0;background:#f4f7fb;font-family:Arial,Helvetica,sans-serif;color:#24324a;'>
+						<div style='max-width:680px;margin:24px auto;padding:0 16px;'>
+							<div style='background:linear-gradient(135deg,#dfa974,#c58a54);border-radius:20px 20px 0 0;padding:28px 32px;color:#ffffff;'>
+								<div style='font-size:12px;letter-spacing:1.4px;text-transform:uppercase;opacity:.85;'>Sona Hotel</div>
+								<h2 style='margin:10px 0 0;font-size:28px;line-height:1.2;'>Khoi phuc mat khau thanh cong</h2>
+								<p style='margin:10px 0 0;font-size:15px;line-height:1.6;opacity:.92;'>Xin chao {safeUserName}, he thong da tao mat khau moi cho tai khoan cua ban.</p>
+							</div>
+							<div style='background:#ffffff;border-radius:0 0 20px 20px;padding:28px 32px;box-shadow:0 16px 40px rgba(15,23,42,.08);'>
+								<p style='margin:0 0 18px;font-size:15px;line-height:1.7;color:#5b667a;'>Ban da yeu cau khoi phuc mat khau. Vui long dang nhap bang thong tin ben duoi va doi mat khau ngay sau khi vao he thong.</p>
+								<div style='margin-bottom:20px;padding:18px 20px;border:1px solid #dbe6f5;border-radius:16px;background:#f8fbff;'>
+									<div style='font-size:13px;color:#6b7a90;margin-bottom:6px;'>Email dang nhap</div>
+									<div style='font-size:18px;font-weight:700;color:#1849a9;word-break:break-word;'>{safeEmail}</div>
+								</div>
+								<div style='margin-bottom:20px;padding:18px 20px;border:1px solid #f3d7b8;border-radius:16px;background:#fff8f1;'>
+									<div style='font-size:13px;color:#9a6b3f;margin-bottom:6px;'>Mat khau moi</div>
+									<div style='font-size:32px;font-weight:700;letter-spacing:4px;color:#c58a54;'>{safePassword}</div>
+								</div>
+								<p style='margin:24px 0 0;font-size:14px;line-height:1.7;color:#5b667a;'>Neu ban khong thuc hien yeu cau nay, vui long lien he quan tri he thong hoac bo phan le tan de duoc ho tro ngay.</p>
+							</div>
+						</div>
+					</body>
+					</html>";
+		}
+
+		private static string BuildGuestChatVerificationHtml(string toEmail, string guestName, string verificationCode)
+		{
+			var safeEmail = WebUtility.HtmlEncode(toEmail);
+			var safeGuestName = WebUtility.HtmlEncode(string.IsNullOrWhiteSpace(guestName) ? "Khach hang" : guestName);
+			var safeCode = WebUtility.HtmlEncode(verificationCode);
+
+			return $@"
+					<!DOCTYPE html>
+					<html lang='vi'>
+					<head>
+						<meta charset='utf-8' />
+						<title>Xac minh email chat</title>
+					</head>
+					<body style='margin:0;padding:0;background:#f4f7fb;font-family:Arial,Helvetica,sans-serif;color:#24324a;'>
+						<div style='max-width:680px;margin:24px auto;padding:0 16px;'>
+							<div style='background:linear-gradient(135deg,#2f6fed,#1849a9);border-radius:20px 20px 0 0;padding:28px 32px;color:#ffffff;'>
+								<div style='font-size:12px;letter-spacing:1.4px;text-transform:uppercase;opacity:.85;'>Sona Hotel Chat</div>
+								<h2 style='margin:10px 0 0;font-size:28px;line-height:1.2;'>Xac minh email khach vang lai</h2>
+								<p style='margin:10px 0 0;font-size:15px;line-height:1.6;opacity:.92;'>Xin chao {safeGuestName}, vui long dung ma ben duoi de xac minh email cho cuoc hoi thoai voi le tan.</p>
+							</div>
+							<div style='background:#ffffff;border-radius:0 0 20px 20px;padding:28px 32px;box-shadow:0 16px 40px rgba(15,23,42,.08);'>
+								<div style='margin-bottom:20px;padding:18px 20px;border:1px solid #dbe6f5;border-radius:16px;background:#f8fbff;'>
+									<div style='font-size:13px;color:#6b7a90;margin-bottom:6px;'>Email</div>
+									<div style='font-size:18px;font-weight:700;color:#1849a9;word-break:break-word;'>{safeEmail}</div>
+								</div>
+								<div style='margin-bottom:20px;padding:18px 20px;border:1px solid #dbe6f5;border-radius:16px;background:#f8fbff;'>
+									<div style='font-size:13px;color:#6b7a90;margin-bottom:6px;'>Ma xac minh</div>
+									<div style='font-size:32px;font-weight:700;letter-spacing:4px;color:#1849a9;'>{safeCode}</div>
+								</div>
+								<p style='margin:24px 0 0;font-size:14px;line-height:1.7;color:#5b667a;'>Ma co hieu luc trong 10 phut. Neu ban khong yeu cau, vui long bo qua email nay.</p>
 							</div>
 						</div>
 					</body>

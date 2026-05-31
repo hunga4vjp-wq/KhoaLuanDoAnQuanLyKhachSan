@@ -1,8 +1,8 @@
-﻿(() => {
+(() => {
     "use strict";
 
     const page = {
-        customerApiUrl: "https://localhost:7003/api/admin/customer",
+        roomApiUrl: "https://localhost:7003/api/admin/room",
         reviewApiUrl: "https://localhost:7003/api/admin/review",
         notifier: window.appNotifier,
         elements: {
@@ -24,13 +24,13 @@
         },
         state: {
             page: 1,
-            itemsPerPage: Number(document.getElementById("reviewCustomerItemsPerPage")?.value) || 8,
+            itemsPerPage: Number(document.getElementById("reviewCustomerItemsPerPage")?.value) || 5,
             keyword: "",
-            customerTypeId: "",
+            roomTypeId: "",
             totalRows: 0,
-            customerTypes: [],
-            customers: [],
-            selectedCustomer: null
+            roomTypes: [],
+            rooms: [],
+            selectedRoom: null
         }
     };
 
@@ -78,20 +78,20 @@
         selectElement.innerHTML = `${prefix}${items.map(item => `<option value="${item.id}">${item.name}</option>`).join("")}`;
     };
 
-    page.loadCustomerTypes = async function loadCustomerTypes() {
-        const response = await apiClient.Get(`${page.customerApiUrl}/types`, { showLoading: false });
-        page.state.customerTypes = (page.getResultObject(response) || []).map(item => ({
+    page.loadRoomTypes = async function loadRoomTypes() {
+        const response = await apiClient.Get(`${page.roomApiUrl}/types`, { showLoading: false });
+        page.state.roomTypes = (page.getResultObject(response) || []).map(item => ({
             id: item?.id ?? item?.Id ?? "",
-            name: item?.name ?? item?.Name ?? ""
+            name: item?.details ?? item?.Details ?? item?.name ?? item?.Name ?? ""
         }));
 
-        page.renderOptions(page.elements.typeFilter, page.state.customerTypes, "Tat ca");
+        page.renderOptions(page.elements.typeFilter, page.state.roomTypes, "Tat ca");
     };
 
     page.syncStateFromFilters = function syncStateFromFilters(resetPage) {
         page.state.keyword = page.elements.keyword.value.trim();
-        page.state.customerTypeId = page.elements.typeFilter.value || "";
-        page.state.itemsPerPage = Number(page.elements.itemsPerPage.value) || 8;
+        page.state.roomTypeId = page.elements.typeFilter.value || "";
+        page.state.itemsPerPage = Number(page.elements.itemsPerPage.value) || 5;
 
         if (resetPage) {
             page.state.page = 1;
@@ -103,8 +103,8 @@
             page: String(page.state.page),
             itemsPerPage: String(page.state.itemsPerPage),
             keyword: page.state.keyword,
-            customerTypeId: page.state.customerTypeId,
-            sortBy: "fullName",
+            roomTypeId: page.state.roomTypeId,
+            sortBy: "roomName",
             sortDesc: "false"
         }).toString();
     };
@@ -126,8 +126,8 @@
         const startItem = page.state.totalRows === 0 ? 0 : ((page.state.page - 1) * page.state.itemsPerPage) + 1;
         const endItem = page.state.totalRows === 0 ? 0 : Math.min(page.state.page * page.state.itemsPerPage, page.state.totalRows);
 
-        page.elements.paginationInfo.textContent = `Hiển thị ${startItem}-${endItem} trên ${page.state.totalRows}`;
-        page.elements.summary.textContent = `Tổng ${page.state.totalRows} khách hàng`;
+        page.elements.paginationInfo.textContent = `Hien thi ${startItem}-${endItem} tren ${page.state.totalRows}`;
+        page.elements.summary.textContent = `Tong ${page.state.totalRows} phong`;
 
         const items = [page.createPaginationItem("Prev", page.state.page - 1, page.state.page <= 1, false)];
         const maxVisiblePages = 5;
@@ -146,31 +146,30 @@
         page.elements.pagination.innerHTML = items.join("");
     };
 
-    page.renderCustomerRows = function renderCustomerRows(items) {
-        page.state.customers = Array.isArray(items) ? items : [];
+    page.renderRoomRows = function renderRoomRows(items) {
+        page.state.rooms = Array.isArray(items) ? items : [];
 
         if (!Array.isArray(items) || items.length === 0) {
-            page.elements.customerList.innerHTML = `<div class="text-center text-muted py-5">Khong co khach hang phu hop.</div>`;
+            page.elements.customerList.innerHTML = `<div class="text-center text-muted py-5">Khong co phong phu hop.</div>`;
             return;
         }
 
         page.elements.customerList.innerHTML = items.map(item => {
             const id = item?.id ?? item?.Id ?? "";
-            const fullName = item?.fullName ?? item?.FullName ?? "";
-            const phone = item?.phone ?? item?.Phone ?? "";
-            const mail = item?.mail ?? item?.Mail ?? "";
-            const typeName = item?.customerTypeName ?? item?.CustomerTypeName ?? "";
-            const isActive = Number(page.state.selectedCustomer?.id ?? page.state.selectedCustomer?.Id) === Number(id);
+            const roomName = item?.roomName ?? item?.RoomName ?? "";
+            const roomTypeName = item?.roomTypeName ?? item?.RoomTypeName ?? item?.roomTypeId ?? item?.RoomTypeId ?? "";
+            const roomStatusName = item?.roomStatusName ?? item?.RoomStatusName ?? item?.roomStatusId ?? item?.RoomStatusId ?? "";
+            const isActive = Number(page.state.selectedRoom?.id ?? page.state.selectedRoom?.Id) === Number(id);
 
             return `
                 <div class="customer-list-item${isActive ? " is-active" : ""}" data-customer-id="${id}">
                     <div class="customer-list-item-main">
                         <div>
-                            <div class="customer-list-item-title">${page.formatValue(fullName)}</div>
+                            <div class="customer-list-item-title">${page.formatValue(roomName)}</div>
                             <div class="customer-list-item-meta">
-                                <div>SDT: ${page.formatValue(phone)}</div>
-                                <div>Email: ${page.formatValue(mail)}</div>
-                                <div>Loai: ${page.formatValue(typeName)}</div>
+                                <div>Ma phong: #${page.formatValue(id)}</div>
+                                <div>Loai: ${page.formatValue(roomTypeName)}</div>
+                                <div>Trang thai: ${page.formatValue(roomStatusName)}</div>
                             </div>
                         </div>
                         <div class="customer-list-item-action">
@@ -182,12 +181,12 @@
     };
 
     page.renderLoading = function renderLoading() {
-        page.elements.customerList.innerHTML = `<div class="text-center text-muted py-5">Dang tai du lieu...</div>`;
+        page.elements.customerList.innerHTML = `<div class="text-center text-muted py-5">Dang tai danh sach phong...</div>`;
         page.elements.summary.textContent = "Dang tai du lieu...";
         page.elements.paginationInfo.textContent = "Dang tai du lieu...";
     };
 
-    page.loadCustomers = async function loadCustomers() {
+    page.loadRooms = async function loadRooms() {
         if (!page.ensureAuthenticated()) {
             return;
         }
@@ -195,56 +194,56 @@
         page.renderLoading();
 
         try {
-            const response = await apiClient.Get(`${page.customerApiUrl}?${page.buildQueryString()}`);
+            const response = await apiClient.Get(`${page.roomApiUrl}?${page.buildQueryString()}`);
             const result = page.getResultObject(response);
             const items = result?.data ?? result?.Data ?? [];
             const totalRows = result?.totalRows ?? result?.TotalRows ?? items.length;
-            page.renderCustomerRows(items);
+            page.renderRoomRows(items);
             page.renderPagination(totalRows);
 
-            if (page.state.selectedCustomer) {
-                const matched = items.find(item => Number(item?.id ?? item?.Id) === Number(page.state.selectedCustomer?.id ?? page.state.selectedCustomer?.Id));
+            if (page.state.selectedRoom) {
+                const matched = items.find(item => Number(item?.id ?? item?.Id) === Number(page.state.selectedRoom?.id ?? page.state.selectedRoom?.Id));
                 if (matched) {
-                    page.state.selectedCustomer = matched;
-                    page.renderCustomerRows(items);
+                    page.state.selectedRoom = matched;
+                    page.renderRoomRows(items);
                 }
             }
         } catch (error) {
-            console.error("Load review customers failed:", error);
-            page.elements.customerList.innerHTML = `<div class="text-center text-danger py-5">Khong the tai danh sach khach hang.</div>`;
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai danh sach khach hang.");
+            console.error("Load review rooms failed:", error);
+            page.elements.customerList.innerHTML = `<div class="text-center text-danger py-5">Khong the tai danh sach phong.</div>`;
+            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai danh sach phong.");
         }
     };
 
-    page.setSelectedCustomer = function setSelectedCustomer(customer) {
-        page.state.selectedCustomer = customer;
+    page.setSelectedRoom = function setSelectedRoom(room) {
+        page.state.selectedRoom = room;
 
-        if (!customer) {
-            page.elements.selectedName.textContent = "Chua chon khach hang";
-            page.elements.selectedMeta.textContent = "Chon mot khach hang tu danh sach ben trai de tai lich su binh luan.";
+        if (!room) {
+            page.elements.selectedName.textContent = "Chua chon phong";
+            page.elements.selectedMeta.textContent = "Chon mot phong tu danh sach ben trai de tai lich su binh luan.";
             return;
         }
 
-        const phone = customer?.phone ?? customer?.Phone ?? "";
-        const mail = customer?.mail ?? customer?.Mail ?? "";
-        const typeName = customer?.customerTypeName ?? customer?.CustomerTypeName ?? "";
-        page.elements.selectedName.textContent = customer?.fullName ?? customer?.FullName ?? "-";
-        page.elements.selectedMeta.textContent = `SDT: ${page.formatValue(phone)} | Email: ${page.formatValue(mail)} | Loai: ${page.formatValue(typeName)}`;
-        page.renderCustomerRows(page.state.customers);
+        const roomId = room?.id ?? room?.Id ?? "";
+        const roomTypeName = room?.roomTypeName ?? room?.RoomTypeName ?? room?.roomTypeId ?? room?.RoomTypeId ?? "";
+        const roomStatusName = room?.roomStatusName ?? room?.RoomStatusName ?? room?.roomStatusId ?? room?.RoomStatusId ?? "";
+        page.elements.selectedName.textContent = room?.roomName ?? room?.RoomName ?? "-";
+        page.elements.selectedMeta.textContent = `Ma phong: #${page.formatValue(roomId)} | Loai: ${page.formatValue(roomTypeName)} | Trang thai: ${page.formatValue(roomStatusName)}`;
+        page.renderRoomRows(page.state.rooms);
     };
 
     page.resetFilters = function resetFilters() {
         page.elements.keyword.value = "";
         page.elements.typeFilter.value = "";
-        page.elements.itemsPerPage.value = "8";
+        page.elements.itemsPerPage.value = "5";
         page.syncStateFromFilters(true);
-        page.loadCustomers();
+        page.loadRooms();
     };
 
     page.bindEvents = function bindEvents() {
         page.elements.searchButton.addEventListener("click", () => {
             page.syncStateFromFilters(true);
-            page.loadCustomers();
+            page.loadRooms();
         });
 
         page.elements.resetButton.addEventListener("click", page.resetFilters);
@@ -252,7 +251,7 @@
         [page.elements.typeFilter, page.elements.itemsPerPage].forEach(element => {
             element.addEventListener("change", () => {
                 page.syncStateFromFilters(true);
-                page.loadCustomers();
+                page.loadRooms();
             });
         });
 
@@ -260,7 +259,7 @@
             if (event.key === "Enter") {
                 event.preventDefault();
                 page.syncStateFromFilters(true);
-                page.loadCustomers();
+                page.loadRooms();
             }
         });
 
@@ -277,25 +276,25 @@
             }
 
             page.state.page = targetPage;
-            page.loadCustomers();
+            page.loadRooms();
         });
 
         page.elements.customerList.addEventListener("click", event => {
             const button = event.target.closest("[data-action='select']");
             const itemElement = event.target.closest("[data-customer-id]");
-            const customerId = Number(button?.dataset.id || itemElement?.dataset.customerId);
-            if (!customerId) {
+            const roomId = Number(button?.dataset.id || itemElement?.dataset.customerId);
+            if (!roomId) {
                 return;
             }
 
-            const customer = page.state.customers.find(item => Number(item?.id ?? item?.Id) === customerId);
-            if (!customer) {
+            const room = page.state.rooms.find(item => Number(item?.id ?? item?.Id) === roomId);
+            if (!room) {
                 return;
             }
 
-            page.setSelectedCustomer(customer);
+            page.setSelectedRoom(room);
             if (typeof page.loadReviewHistory === "function") {
-                page.loadReviewHistory(customerId);
+                page.loadReviewHistory(roomId);
             }
         });
     };
@@ -308,10 +307,10 @@
         }
 
         try {
-            await page.loadCustomerTypes();
+            await page.loadRoomTypes();
             page.bindEvents();
             page.syncStateFromFilters(true);
-            await page.loadCustomers();
+            await page.loadRooms();
         } catch (error) {
             console.error("Review page initialization failed:", error);
             page.notifier?.error(error?.data?.message || error?.message || "Khong the khoi tao man hinh review.");

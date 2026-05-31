@@ -1,0 +1,362 @@
+﻿
+@{
+    ViewData["Title"] = "Dat phong";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .booking-room-shell {
+        background: linear-gradient(180deg, #fbf7f2 0%, #ffffff 42%);
+        padding: 48px 0 72px;
+    }
+
+    .booking-room-hero {
+        margin-bottom: 28px;
+    }
+
+    .booking-room-kicker {
+        display: inline-block;
+        margin-bottom: 12px;
+        color: #dfa974;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+    }
+
+    .booking-room-hero h1 {
+        margin-bottom: 14px;
+        font-size: 42px;
+    }
+
+    .booking-room-hero p {
+        max-width: 680px;
+        color: #6b7280;
+        line-height: 1.8;
+    }
+
+    .booking-room-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.7fr);
+        gap: 28px;
+        align-items: start;
+    }
+
+    .booking-room-card {
+        background: #ffffff;
+        border: 1px solid #f0e7dc;
+        border-radius: 22px;
+        box-shadow: 0 18px 40px rgba(23, 23, 37, 0.07);
+    }
+
+    .booking-room-form-card {
+        padding: 30px;
+    }
+
+    .booking-room-summary-card {
+        padding: 24px;
+        position: sticky;
+        top: 24px;
+    }
+
+    .booking-room-section-title {
+        margin-bottom: 8px;
+        font-size: 28px;
+        color: #19191a;
+    }
+
+    .booking-room-section-copy {
+        margin-bottom: 24px;
+        color: #707079;
+        line-height: 1.7;
+    }
+
+    .booking-room-auth-actions {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+    }
+
+    .booking-room-auth-note {
+        margin-bottom: 20px;
+        color: #707079;
+        font-size: 14px;
+    }
+
+    .booking-room-fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 16px;
+    }
+
+    .booking-room-field {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .booking-room-field--full {
+        grid-column: 1 / -1;
+    }
+
+    .booking-room-field label {
+        margin: 0;
+        color: #19191a;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .booking-room-field input {
+        height: 50px;
+        border: 1px solid #e7dfd5;
+        border-radius: 14px;
+        padding: 0 16px;
+        color: #19191a;
+        font-size: 15px;
+        background: #fffdfa;
+    }
+
+    .booking-room-field input[readonly] {
+        background: #f8f4ee;
+        color: #575762;
+    }
+
+    .booking-room-actions {
+        display: flex;
+        gap: 14px;
+        flex-wrap: wrap;
+        margin-top: 28px;
+        align-items: center;
+    }
+
+    .booking-room-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 50px;
+        padding: 0 22px;
+        border: 1px solid #d8c7b6;
+        border-radius: 999px;
+        color: #8b6b4a;
+        background: #fff;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .booking-room-secondary:hover,
+    .booking-room-secondary:focus {
+        color: #19191a;
+        text-decoration: none;
+        background: #fff8ef;
+    }
+
+    .booking-room-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 50px;
+        padding: 0 24px;
+        border: 0;
+        border-radius: 999px;
+        background: #dfa974;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: 0 16px 30px rgba(223, 169, 116, 0.24);
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .booking-room-primary:hover,
+    .booking-room-primary:focus {
+        color: #ffffff;
+        background: #c89260;
+        transform: translateY(-1px);
+    }
+
+    .booking-room-primary:disabled {
+        opacity: 0.7;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    .booking-room-state {
+        margin-top: 18px;
+        color: #707079;
+    }
+
+    .booking-room-summary-card img {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        border-radius: 18px;
+        margin-bottom: 18px;
+    }
+
+    .booking-room-summary-name {
+        margin-bottom: 8px;
+        font-size: 30px;
+        color: #19191a;
+    }
+
+    .booking-room-summary-price {
+        margin-bottom: 18px;
+        color: #dfa974;
+        font-size: 34px;
+        font-weight: 700;
+    }
+
+    .booking-room-summary-price span {
+        font-size: 16px;
+        color: #707079;
+        font-weight: 400;
+    }
+
+    .booking-room-summary-list {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 22px;
+    }
+
+    .booking-room-summary-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding-bottom: 12px;
+        border-bottom: 1px solid #f2e9df;
+    }
+
+    .booking-room-summary-item span {
+        color: #8a8d97;
+    }
+
+    .booking-room-summary-item strong {
+        color: #19191a;
+        text-align: right;
+    }
+
+    @@media (max-width: 991px) {
+        .booking-room-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .booking-room-summary-card {
+            position: static;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .booking-room-form-card {
+            padding: 22px;
+        }
+
+        .booking-room-fields {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+<main class="booking-room-shell">
+    <div class="container">
+        <section class="booking-room-hero">
+            <span class="booking-room-kicker">Booking Room</span>
+            <h1>Hoàn tất thông tin đặt phòng</h1>
+            <p>
+                Xác nhận phòng bạn đã chọn, điền thông tin lưu trú và gửi yêu cầu đặt phòng ngay trên một màn hình duy nhất.
+            </p>
+        </section>
+
+        <div class="booking-room-grid">
+            <section class="booking-room-card booking-room-form-card">
+                <h2 class="booking-room-section-title">Thông tin khách đặt</h2>
+                <p class="booking-room-section-copy">
+                    Nếu bạn đã đăng nhập, có thể dùng nhanh dữ liệu tài khoản. Nếu chưa, nhập thủ công để tiếp tục.
+                </p>
+
+                <div class="booking-room-auth-actions">
+                    <button type="button" class="booking-room-secondary" id="bookingRoomUseSessionButton" style="display:none;">Sử dụng dữ liệu đăng nhập</button>
+                    <a href="/Auth/Login" class="booking-room-secondary" id="bookingRoomLoginLink">Đăng nhập</a>
+                </div>
+                <div class="booking-room-auth-note" id="bookingRoomAuthNote">Đang kiểm tra phiên đăng nhập...</div>
+
+                <form id="bookingRoomForm">
+                    <div class="booking-room-fields">
+                        <div class="booking-room-field">
+                            <label for="bookingRoomFullName">Họ và tên</label>
+                            <input type="text" id="bookingRoomFullName" placeholder="Nguyen Van A">
+                        </div>
+                        <div class="booking-room-field">
+                            <label for="bookingRoomIdentify">CCCD / Hộ chiếu</label>
+                            <input type="text" id="bookingRoomIdentify" placeholder="0123456789">
+                        </div>
+                        <div class="booking-room-field">
+                            <label for="bookingRoomPhone">Số điện thoại</label>
+                            <input type="text" id="bookingRoomPhone" placeholder="0901234567">
+                        </div>
+                        <div class="booking-room-field">
+                            <label for="bookingRoomMail">Email</label>
+                            <input type="email" id="bookingRoomMail" placeholder="email@example.com">
+                        </div>
+                        <div class="booking-room-field">
+                            <label for="bookingRoomDob">Ngày sinh</label>
+                            <input type="date" id="bookingRoomDob">
+                        </div>
+                        <div class="booking-room-field">
+                            <label for="bookingRoomDeposit">Tiền cọc</label>
+                            <input type="number" id="bookingRoomDeposit" min="0" step="1000" placeholder="0">
+                        </div>
+                        <div class="booking-room-field">
+                            <label for="bookingRoomDateStart">Ngày nhận phòng</label>
+                            <input type="date" id="bookingRoomDateStart">
+                        </div>
+                        <div class="booking-room-field">
+                            <label for="bookingRoomDateEnd">Ngày trả phòng</label>
+                            <input type="date" id="bookingRoomDateEnd">
+                        </div>
+                        <div class="booking-room-field booking-room-field--full">
+                            <label for="bookingRoomVoucherId">Voucher ID</label>
+                            <input type="number" id="bookingRoomVoucherId" min="1" step="1" placeholder="Tùy chọn">
+                        </div>
+                    </div>
+
+                    <div class="booking-room-actions">
+                        <button type="submit" class="booking-room-primary" id="bookingRoomSubmitButton">Gui yeu cau dat phong</button>
+                        <a href="/BookingRoom/AvailableRooms" class="booking-room-secondary">Quay lại danh sách phòng</a>
+                    </div>
+                    <div class="booking-room-state" id="bookingRoomState"></div>
+                </form>
+            </section>
+
+            <aside class="booking-room-card booking-room-summary-card">
+                <img id="bookingRoomImage" src="/images/room/room-1.jpg" alt="Room preview">
+                <h3 class="booking-room-summary-name" id="bookingRoomSummaryName">Đang tải thông tin phòng...</h3>
+                <div class="booking-room-summary-price" id="bookingRoomSummaryPrice">Liên hệ<span>/đêm</span></div>
+                <div class="booking-room-summary-list">
+                    <div class="booking-room-summary-item">
+                        <span>Mã phòng</span>
+                        <strong id="bookingRoomSummaryId">#--</strong>
+                    </div>
+                    <div class="booking-room-summary-item">
+                        <span>Loại phòng</span>
+                        <strong id="bookingRoomSummaryType">--</strong>
+                    </div>
+                    <div class="booking-room-summary-item">
+                        <span>Ngày lưu trú</span>
+                        <strong id="bookingRoomSummaryDates">--</strong>
+                    </div>
+                    <div class="booking-room-summary-item">
+                        <span>Trạng thái</span>
+                        <strong id="bookingRoomSummaryStatus">--</strong>
+                    </div>
+                </div>
+                <p id="bookingRoomSummaryDescription" class="booking-room-section-copy" style="margin-bottom:0;">
+                    Màn hình này sẽ dùng dữ liệu phòng từ API để bạn xác nhận trước khi gửi yêu cầu đặt phòng.
+                </p>
+            </aside>
+        </div>
+    </div>
+</main>
+

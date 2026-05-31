@@ -1,0 +1,441 @@
+﻿
+@{
+    ViewData["Title"] = "Detail";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .room-details-item {
+        display: grid;
+        gap: 28px;
+    }
+
+    .room-details-item > img {
+        width: 100%;
+        max-width: 720px;
+        height: auto;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        object-position: center;
+        border-radius: 24px;
+        box-shadow: 0 24px 50px rgba(24, 28, 49, 0.12);
+        justify-self: start;
+    }
+
+    .rd-text {
+        background: #ffffff;
+        border: 1px solid #f1e7dd;
+        border-radius: 24px;
+        padding: 30px 32px 26px;
+        box-shadow: 0 18px 40px rgba(24, 28, 49, 0.07);
+    }
+
+    .rd-title {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 14px;
+    }
+
+    .rd-title h3 {
+        margin-bottom: 0;
+        font-size: 42px;
+        line-height: 1.1;
+    }
+
+    .rdt-right {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+
+    .rdt-right .rating {
+        color: #f5b917;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        font-size: 18px;
+    }
+
+    .rdt-right a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 52px;
+        padding: 0 26px;
+        border-radius: 14px;
+        background: #dfa974;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-decoration: none;
+        box-shadow: 0 16px 30px rgba(223, 169, 116, 0.24);
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .rdt-right a:hover,
+    .rdt-right a:focus {
+        color: #ffffff;
+        background: #c89260;
+        text-decoration: none;
+        transform: translateY(-1px);
+    }
+
+    .rd-text h2 {
+        margin-bottom: 22px;
+        font-size: 52px;
+        line-height: 1;
+    }
+
+    .rd-text table {
+        margin-bottom: 22px;
+    }
+
+    .rd-text table td {
+        padding: 10px 0;
+        vertical-align: top;
+    }
+
+    .rd-text .r-o {
+        width: 140px;
+        color: #8a8d97;
+    }
+
+    .rd-text .f-para {
+        margin-bottom: 12px;
+    }
+
+    .room-quick-info {
+        background: #ffffff;
+        border: 1px solid #f1e7dd;
+        border-radius: 18px;
+        padding: 28px 24px;
+        box-shadow: 0 18px 45px rgba(24, 28, 49, 0.08);
+    }
+
+    .room-quick-info__eyebrow {
+        display: inline-block;
+        margin-bottom: 10px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: #dfa974;
+    }
+
+    .room-quick-info h3 {
+        margin-bottom: 18px;
+    }
+
+    .room-quick-info__lead {
+        margin-bottom: 22px;
+        color: #6b7280;
+        line-height: 1.7;
+    }
+
+    .room-quick-info__list {
+        display: grid;
+        gap: 14px;
+        margin-bottom: 24px;
+    }
+
+    .room-quick-info__item {
+        padding: 15px 16px;
+        border: 1px solid #eee4da;
+        border-radius: 14px;
+        background: linear-gradient(180deg, #fffdfb 0%, #fff7f0 100%);
+    }
+
+    .room-quick-info__label {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #a0a8b0;
+    }
+
+    .room-quick-info__value {
+        display: block;
+        color: #19191a;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+
+    .room-quick-info__cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-height: 54px;
+        margin-top: 8px;
+        padding: 0 20px;
+        text-align: center;
+        border: 0;
+        border-radius: 14px;
+        background: #dfa974;
+        color: #ffffff;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        text-decoration: none;
+        box-shadow: 0 16px 32px rgba(223, 169, 116, 0.28);
+        transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .room-quick-info__cta:hover,
+    .room-quick-info__cta:focus {
+        color: #ffffff;
+        background: #c89260;
+        text-decoration: none;
+        transform: translateY(-1px);
+    }
+
+    .review-rating-row {
+        display: flex;
+        align-items: baseline;
+        gap: 18px;
+        flex-wrap: wrap;
+        margin: 14px 0 18px;
+    }
+
+    .review-rating-head {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+    }
+
+    .review-rating-head h5 {
+        margin-bottom: 0;
+        font-size: 24px;
+        color: #19191a;
+    }
+
+    .review-rating-head .rating {
+        color: #f5b917;
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        font-size: 18px;
+    }
+
+    .review-rating-input {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 0;
+    }
+
+    .review-rating-input label {
+        margin-bottom: 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: #9a7d60;
+        white-space: nowrap;
+    }
+
+    .review-rating-input input {
+        width: 78px;
+        height: 38px;
+        border: 1px solid #e6ddd2;
+        border-radius: 10px;
+        padding: 0 12px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #19191a;
+        background: #ffffff;
+    }
+
+    .review-rating-live {
+        display: flex;
+        align-items: center;
+        margin: 0;
+    }
+
+    .review-rating-live__value {
+        font-size: 16px;
+        font-weight: 600;
+        color: #19191a;
+    }
+
+    @@media (max-width: 991px) {
+        .rd-title {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .rdt-right {
+            justify-content: flex-start;
+        }
+    }
+
+    @@media (max-width: 767px) {
+        .room-details-item > img {
+            max-width: 100%;
+            aspect-ratio: 16 / 11;
+            border-radius: 18px;
+        }
+
+        .rd-text {
+            padding: 22px 20px;
+            border-radius: 18px;
+        }
+
+        .rd-title h3 {
+            font-size: 34px;
+        }
+
+        .rd-text h2 {
+            font-size: 40px;
+        }
+    }
+</style>
+
+<!-- Breadcrumb Section Begin -->
+<div class="breadcrumb-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="breadcrumb-text">
+                    <h2 id="roomDetailBreadcrumbTitle">Room Detail</h2>
+                    <div class="bt-option">
+                        <a href="/Home/Index">Home</a>
+                        <a href="/Room/Rooms">Rooms</a>
+                        <span id="roomDetailBreadcrumbCurrent">Detail</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Breadcrumb Section End -->
+<!-- Room Details Section Begin -->
+<section class="room-details-section spad">
+    <div class="container">
+        <div id="roomDetailState" class="text-center">Dang tai chi tiet phong...</div>
+        <div class="row">
+            <div class="col-lg-8" id="roomDetailContent" hidden>
+                <div class="room-details-item">
+                    <img id="roomDetailImage" src="/images/room/room-details.jpg" alt="Room detail image">
+                    <div class="rd-text">
+                        <div class="rd-title">
+                            <h3 id="roomDetailName">Room detail</h3>
+                            <div class="rdt-right">
+                                <div class="rating">
+                                    <i class="icon_star"></i>
+                                    <i class="icon_star"></i>
+                                    <i class="icon_star"></i>
+                                    <i class="icon_star"></i>
+                                    <i class="icon_star-half_alt"></i>
+                                </div>
+                                <a id="roomDetailBookingAction" href="/Room/Rooms">Booking Now</a>
+                            </div>
+                        </div>
+                        <h2 id="roomDetailPrice">Lien he<span>/Pernight</span></h2>
+                        <table>
+                            <tbody>
+                                <tr>
+                                    <td class="r-o">Room ID:</td>
+                                    <td id="roomDetailId">#--</td>
+                                </tr>
+                                <tr>
+                                    <td class="r-o">Type:</td>
+                                    <td id="roomDetailType">Dang cap nhat</td>
+                                </tr>
+                                <tr>
+                                    <td class="r-o">Status:</td>
+                                    <td id="roomDetailStatus">Dang cap nhat</td>
+                                </tr>
+                                <tr>
+                                    <td class="r-o">Availability:</td>
+                                    <td id="roomDetailAvailability">Dang cap nhat</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p class="f-para" id="roomDetailSummary">
+                            Khong gian phong duoc chuan bi de mang lai trai nghiem nghi duong gon gang, thoai mai va phu hop voi nhu cau luu tru ngan ngay hoac dai ngay.
+                        </p>
+                        <p id="roomDetailDescription">
+                            Thong tin chi tiet ve tien ich mo rong cua phong hien chua duoc cung cap tu API client. Ban co the xem nhanh loai phong, gia, trang thai va tinh kha dung ngay tai day.
+                        </p>
+                    </div>
+                </div>
+                <div class="rd-reviews" id="roomDetailReviewSection">
+                    <h4>Reviews</h4>
+                    <div id="roomDetailReviewsState" class="text-muted">Dang tai review...</div>
+                    <div id="roomDetailReviewsList"></div>
+                </div>
+                <div class="review-add" id="roomDetailReviewForm">
+                    <h4>Add Review</h4>
+                    <form action="#" class="ra-form" id="roomDetailSubmitReviewForm">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <input type="text" id="roomDetailReviewerName" placeholder="Name*">
+                            </div>
+                            <div class="col-lg-6">
+                                <input type="text" id="roomDetailReviewerEmail" placeholder="Email*">
+                            </div>
+                            <div class="col-lg-12">
+                                <div class="review-rating-row">
+                                    <div class="review-rating-head">
+                                        <h5>You Rating:</h5>
+                                        <div class="rating" id="roomDetailReviewRatingStars">
+                                            <i class="icon_star"></i>
+                                            <i class="icon_star"></i>
+                                            <i class="icon_star"></i>
+                                            <i class="icon_star"></i>
+                                            <i class="icon_star-half_alt"></i>
+                                        </div>
+                                    </div>
+                                    <div class="review-rating-input">
+                                        <input type="number" id="roomDetailReviewRatingInput" min="1" max="5" step="0.5" value="4.5" placeholder="4.5">
+                                    </div>
+                                </div>
+                                <textarea id="roomDetailReviewFeedback" placeholder="Your Review"></textarea>
+                                <button type="submit" id="roomDetailSubmitReviewButton">Submit Now</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-4" id="roomDetailSidebar" hidden>
+                <div class="room-quick-info">
+                    <span class="room-quick-info__eyebrow">Overview</span>
+                    <h3>Thong tin nhanh</h3>
+                    <p class="room-quick-info__lead">
+                        Tom tat nhanh cac thong tin quan trong de ban danh gia phong truoc khi xem them chi tiet.
+                    </p>
+                    <div class="room-quick-info__list">
+                        <div class="room-quick-info__item">
+                            <span class="room-quick-info__label">Loai phong</span>
+                            <span class="room-quick-info__value" id="roomDetailSidebarType">Dang cap nhat</span>
+                        </div>
+                        <div class="room-quick-info__item">
+                            <span class="room-quick-info__label">Trang thai</span>
+                            <span class="room-quick-info__value" id="roomDetailSidebarStatus">Dang cap nhat</span>
+                        </div>
+                        <div class="room-quick-info__item">
+                            <span class="room-quick-info__label">Kha dung</span>
+                            <span class="room-quick-info__value" id="roomDetailSidebarAvailability">Dang cap nhat</span>
+                        </div>
+                        <div class="room-quick-info__item">
+                            <span class="room-quick-info__label">Gia phong</span>
+                            <span class="room-quick-info__value" id="roomDetailSidebarPrice">Dang cap nhat</span>
+                        </div>
+                    </div>
+                    <a id="roomDetailSidebarAction" class="room-quick-info__cta" href="/Room/Rooms">Dat phong ngay</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Room Details Section End -->

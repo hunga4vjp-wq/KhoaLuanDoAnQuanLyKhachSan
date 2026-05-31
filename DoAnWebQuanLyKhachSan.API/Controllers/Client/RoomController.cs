@@ -1,29 +1,34 @@
-using DoAnWebQuanLyKhachSan.API.Commons;
+﻿using DoAnWebQuanLyKhachSan.API.Commons;
 using DoAnWebQuanLyKhachSan.API.Helpers;
 using DoAnWebQuanLyKhachSan.Service;
+using DoAnWebQuanLyKhachSan.Service.Dtos.Bookings;
 using DoAnWebQuanLyKhachSan.Service.Dtos.Client.Rooms;
 using DoAnWebQuanLyKhachSan.Service.Dtos.Rooms;
+using DoAnWebQuanLyKhachSan.Utils.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 {
     [Route("api/client/room")]
-	public class RoomController : BaseController
+    public class RoomController : BaseController
 	{
 		private readonly ClientRoomService _clientRoomService;
+        private readonly BookingRoomService _bookingRoomService;
 
-		public RoomController(ClientRoomService clientRoomService)
+        public RoomController(ClientRoomService clientRoomService, BookingRoomService bookingRoomService)
 		{
 			_clientRoomService = clientRoomService;
+			_bookingRoomService = bookingRoomService;
 		}
 
 		[HttpGet]
-		public async Task<ApiResult<List<ClientRoomDto>>> GetRooms([FromQuery] ClientRoomQueryDto query)
+		public async Task<ApiResult<PagingResult<ClientRoomDto>>> GetRooms([FromQuery] ClientRoomPagingDto pagingModel)
 		{
-			var rooms = await _clientRoomService.GetRooms(query);
+			var rooms = await _clientRoomService.GetRooms(pagingModel);
 			if (rooms == null)
 			{
-				return Failure<List<ClientRoomDto>>(400, "Khoang thoi gian tim phong khong hop le.");
+				return Failure<PagingResult<ClientRoomDto>>(400, "Khoang thoi gian tim phong khong hop le.");
 			}
 
 			return Success(rooms, "Lay danh sach phong thanh cong.");
@@ -46,5 +51,32 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 		{
 			return Success(await _clientRoomService.GetRoomTypes(), "Lay danh sach loai phong thanh cong.");
 		}
-	}
+
+		[HttpGet("featured-by-type")]
+		public async Task<ApiResult<List<ClientRoomTypeGroupDto>>> GetFeaturedRoomsByType([FromQuery] int roomsPerType = 4)
+		{
+			return Success(await _clientRoomService.GetFeaturedRoomsByType(roomsPerType), "Lay danh sach phong noi bat theo loai thanh cong.");
+		}
+
+
+        /// <summary>
+        /// Kiểm tra danh sách phòng trống trong khoảng thời gian yêu cầu.
+        /// </summary>
+        [HttpGet("available-rooms")]
+        public async Task<ApiResult<PagingResult<AvailableRoomDto>>> CheckAvailableRooms([FromQuery] AvailableRoomPagingDto pagingModel)
+        {
+            if (pagingModel.DateEnd.Date < pagingModel.DateStart.Date)
+            {
+                return Failure<PagingResult<AvailableRoomDto>>(400, "Khoang thoi gian kiem tra phong khong hop le.");
+            }
+
+            var rooms = await _bookingRoomService.CheckAvailableRoomsPaged(pagingModel);
+            if (rooms == null)
+            {
+                return Failure<PagingResult<AvailableRoomDto>>(400, "Khoang thoi gian kiem tra phong khong hop le.");
+            }
+
+            return Success(rooms, "Kiem tra phong trong thanh cong.");
+        }
+    }
 }

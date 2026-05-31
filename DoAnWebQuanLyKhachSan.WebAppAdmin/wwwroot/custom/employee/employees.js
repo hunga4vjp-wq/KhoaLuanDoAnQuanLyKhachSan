@@ -109,14 +109,19 @@
     page.resolveImageUrl = function resolveImageUrl(path) {
         const rawValue = String(path || "").trim();
         if (!rawValue) {
-            return "/avartar/user.png";
+            return "/images/user.png";
         }
 
-        if (/^https?:\/\//i.test(rawValue) || rawValue.startsWith("/")) {
+        if (/^https?:\/\//i.test(rawValue) || rawValue.startsWith("data:") || rawValue.startsWith("/")) {
             return rawValue;
         }
 
-        return `/${rawValue.replace(/^\/+/, "")}`;
+        const normalizedValue = rawValue.replace(/^\/+/, "").replace(/\\/g, "/");
+        if (normalizedValue.includes("/")) {
+            return `/${normalizedValue}`;
+        }
+
+        return `/images/${normalizedValue}`;
     };
 
     page.formatDate = function formatDate(value) {

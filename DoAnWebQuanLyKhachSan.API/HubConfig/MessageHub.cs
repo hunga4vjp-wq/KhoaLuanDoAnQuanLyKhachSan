@@ -1,61 +1,151 @@
-using DoAnWebQuanLyKhachSan.Data;
+using DoAnWebQuanLyKhachSan.API.Helpers;
 using DoAnWebQuanLyKhachSan.Service;
+using DoAnWebQuanLyKhachSan.Service.Dtos.Chat;
 using Microsoft.AspNetCore.SignalR;
-using System.Globalization;
 
 namespace DoAnWebQuanLyKhachSan.API.HubConfig
 {
-	public class MessageHub : Hub
-	{
-		//private MessageService _messageService;
-		private Data.HotelManagementContext _context;
-		//public static System.Collections.Generic.List<Message> messages;
-		//public MessageHub(MessageService messageService, HotelManagementContext context)
-		//{
-		//	_context = context;
-		//}
+    public class MessageHub : Hub
+    {
+        private readonly ChatService _chatService;
 
-		public async void SendMessage(string userName, string messageSend, int user_id, int isAdmin, int clientId)
-		{
-			var strDate = DateTime.Now.ToString("dd/M/yyyy", CultureInfo.InvariantCulture);
-			//message m = new message();
-			//m.username = userName;
-			//m.user_id = user_id;
-			//m.isAdmin = isAdmin;
-			//m.createdDate = DateTime.Now;
-			//m.content = messageSend;
-			//m.clientId = clientId;
-			//await _context.message.AddAsync(m);
-			//_context.SaveChanges();
-			//await Clients.All.SendAsync("SendMessage", userName, messageSend, user_id, strDate, isAdmin, clientId);
-			// await _messageService.SaveMessage(messageDto);
-		}
+        public MessageHub(ChatService chatService)
+        {
+            _chatService = chatService;
+        }
 
-		public void NewUser(string userName, string connectionId)
-		{
-			//var messages = from d in _context.message where d.isAdmin != 1
-			//               group d by d.username into g
-			//               select new { Name = g.Key, MaxDate = g.Max(s => s.createdDate) };
-			//List<message> m = new List<message>();
-			//var data = (from d in _context.message select d).ToList();
-			//foreach (var item in messages.ToList())
-			//{
-			//    var i = data.Where(x => x.username.ToLower() == item.Name.ToLower() && x.createdDate == item.MaxDate).FirstOrDefault();
-			//    m.Add(i);
-			//}
+        public override async Task OnConnectedAsync()
+        {
+            var userIdentity = new UserIdentity(Context.User);
+            var userId = userIdentity.UserId;
+            var guestToken = ResolveGuestToken();
+            if (userId > 0)
+            {
+                await Groups.AddToGroupAsync(Context.ConnectionId, BuildUserGroup(userId));
+                if (userIdentity.IsAdministrator)
+                {
+                    await Groups.AddToGroupAsync(Context.ConnectionId, BuildAdminGroup(userId));
+                    await Groups.AddToGroupAsync(Context.ConnectionId, "admins");
+                }
 
-			//Clients.Client(connectionId).SendAsync("PreviousMessage", data);
-			//Clients.All.SendAsync("NewUser", userName);
-		}
-	}
+                var customerId = await _chatService.ResolveCustomerIdByUserIdAsync(userId);
+                if (customerId.HasValue && customerId.Value > 0)
+                {
+                    await Groups.AddToGroupAsync(Context.ConnectionId, BuildConversationGroup(BuildCustomerGroup(customerId.Value)));
+                }
+            }
+            else if (!string.IsNullOrWhiteSpace(guestToken))
+            {
+                await Groups.AddToGroupAsync(Context.ConnectionId, BuildConversationGroup(BuildGuestGroup(guestToken)));
+            }
 
-	public class Message
-	{
-		public int UserId { get; set; }
-		public string UserName { get; set; }
-		public string Text { get; set; }
-		public string createDateStr { get; set; }
-		public int isAdmin { get; set; }
-		public int clientId { get; set; }
-	}
+            await base.OnConnectedAsync();
+        }
+
+        public async Task JoinConversation(string conversationKey)
+        {
+            if (string.IsNullOrWhiteSpace(conversationKey))
+            {
+                return;
+            }
+
+            await Groups.AddToGroupAsync(Context.ConnectionId, BuildConversationGroup(conversationKey.Trim()));
+        }
+
+        public async Task<ChatMessageDto?> SendCustomerMessage(string content, string? guestToken = null)
+        {
+            var userId = ResolveUserId();
+            var resolvedGuestToken = userId > 0 ? null : (string.IsNullOrWhiteSpace(guestToken) ? ResolveGuestToken() : guestToken);
+            if ((userId <= 0 && string.IsNullOrWhiteSpace(resolvedGuestToken)) || string.IsNullOrWhiteSpace(content))
+            {
+                return null;
+            }
+
+            var message = await _chatService.SendCustomerMessageAsync(userId > 0 ? userId : null, resolvedGuestToken, content);
+            if (message == null)
+            {
+                return null;
+            }
+
+            await BroadcastConversationAsync(message);
+            return message;
+        }
+
+        public async Task<ChatMessageDto?> SendAdminMessage(string conversationKey, string content)
+        {
+            var adminUserId = ResolveUserId();
+            if (adminUserId <= 0 || string.IsNullOrWhiteSpace(conversationKey) || string.IsNullOrWhiteSpace(content))
+            {
+                return null;
+            }
+
+            var message = await _chatService.SendAdminMessageAsync(adminUserId, conversationKey, content);
+            if (message == null)
+            {
+                return null;
+            }
+
+            await BroadcastConversationAsync(message);
+            return message;
+        }
+
+        public async Task BroadcastThreadUpdatedAsync(string conversationKey)
+        {
+            var thread = await _chatService.GetAdminThreadByConversationKeyAsync(conversationKey);
+            if (thread == null)
+            {
+                return;
+            }
+
+            await Clients.Group("admins").SendAsync("ChatThreadUpdated", thread);
+        }
+
+        private async Task BroadcastConversationAsync(ChatMessageDto message)
+        {
+            await Clients.Group(BuildConversationGroup(message.ConversationKey)).SendAsync("ChatMessageReceived", message);
+            await Clients.Group("admins").SendAsync("ChatMessageReceived", message);
+            await BroadcastThreadUpdatedAsync(message.ConversationKey);
+
+            if (message.AssignedAdminUserId.HasValue && message.AssignedAdminUserId.Value > 0)
+            {
+                await Clients.Group(BuildAdminGroup(message.AssignedAdminUserId.Value)).SendAsync("ChatMessageReceived", message);
+            }
+        }
+
+        private int ResolveUserId()
+        {
+            var userIdentity = new UserIdentity(Context.User);
+            return userIdentity.UserId;
+        }
+
+        private static string BuildUserGroup(int userId)
+        {
+            return $"user:{userId}";
+        }
+
+        private static string BuildAdminGroup(int adminUserId)
+        {
+            return $"admin:{adminUserId}";
+        }
+
+        private static string BuildCustomerGroup(int customerId)
+        {
+            return $"customer:{customerId}";
+        }
+
+        private static string BuildGuestGroup(string guestToken)
+        {
+            return $"guest:{guestToken.Trim()}";
+        }
+
+        private static string BuildConversationGroup(string conversationKey)
+        {
+            return $"conversation:{conversationKey}";
+        }
+
+        private string? ResolveGuestToken()
+        {
+            return Context.GetHttpContext()?.Request.Query["guestToken"].FirstOrDefault();
+        }
+    }
 }

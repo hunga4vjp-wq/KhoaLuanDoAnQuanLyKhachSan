@@ -9,10 +9,10 @@ Hệ thống quản lý khách sạn viết bằng `.NET 8`, tách thành nhiề
 - `ASP.NET Core MVC`
 - `Entity Framework Core`
 - `SQL Server`
-- `ASP.NET Core Identity`
-- `JWT Authentication`
-- `SignalR`
-- `Swagger`
+- `ASP.NET Core Identity` sử dụng để login
+- `JWT Authentication` xác thực người dùng
+- `SignalR` realtime
+- `Swagger` giao diện để chạy api
 
 ## Cấu trúc solution
 

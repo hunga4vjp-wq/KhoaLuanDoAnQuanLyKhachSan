@@ -33,7 +33,7 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("id"));
 
-                    b.Property<int?>("customer_id")
+                    b.Property<int?>("user_id")
                         .HasColumnType("int");
 
                     b.Property<DateTime?>("date_booking")
@@ -244,6 +244,9 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
                     b.Property<decimal>("TotalAmount")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
                     b.HasNoKey();
 
                     b.ToView("vw_ClientBookingHistory", (string)null);
@@ -306,6 +309,9 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
 
                     b.Property<string>("phone")
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("userid")
+                        .HasColumnType("int");
 
                     b.HasKey("id");
 
@@ -685,6 +691,85 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
                     b.ToTable("LostItems");
                 });
 
+            modelBuilder.Entity("DoAnWebQuanLyKhachSan.Data.Entities.ChatConversation", b =>
+                {
+                    b.Property<int>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("id"));
+
+                    b.Property<int?>("assignedAdminUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("conversationKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime>("createdDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<int?>("customerId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("guestDisplayName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("guestEmail")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("guestPhone")
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<string>("guestSessionToken")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<DateTime?>("lastMessageDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("lastMessagePreview")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("verificationCode")
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)");
+
+                    b.Property<DateTime?>("verificationCodeExpiresAt")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("verificationStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
+
+                    b.Property<DateTime?>("verifiedAt")
+                        .HasColumnType("datetime");
+
+                    b.HasIndex("assignedAdminUserId");
+
+                    b.HasIndex("conversationKey")
+                        .IsUnique();
+
+                    b.HasIndex("customerId")
+                        .IsUnique()
+                        .HasFilter("[customerId] IS NOT NULL");
+
+                    b.HasIndex("guestSessionToken")
+                        .IsUnique()
+                        .HasFilter("[guestSessionToken] IS NOT NULL");
+
+                    b.HasIndex("verificationStatus");
+
+                    b.HasKey("id");
+
+                    b.ToTable("ChatConversations");
+                });
+
             modelBuilder.Entity("DoAnWebQuanLyKhachSan.Data.Entities.Message", b =>
                 {
                     b.Property<int>("id")
@@ -697,18 +782,57 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("assignedAdminUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("conversationId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("conversationKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
                     b.Property<DateTime>("createDate")
                         .HasColumnType("datetime");
+
+                    b.Property<int?>("customerId")
+                        .HasColumnType("int");
 
                     b.Property<string>("customerName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("guestToken")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
                     b.Property<bool>("seen")
                         .HasColumnType("bit");
 
+                    b.Property<DateTime?>("seenDate")
+                        .HasColumnType("datetime");
+
+                    b.Property<string>("senderRole")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int?>("senderUserId")
+                        .HasColumnType("int");
+
                     b.Property<int>("userid")
                         .HasColumnType("int");
+
+                    b.HasIndex("assignedAdminUserId");
+
+                    b.HasIndex("conversationId");
+
+                    b.HasIndex("conversationKey");
+
+                    b.HasIndex("customerId");
+
+                    b.HasIndex("guestToken");
 
                     b.HasKey("id");
 
@@ -782,15 +906,15 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
                     b.Property<DateTime>("created_at")
                         .HasColumnType("datetime2");
 
-                    b.Property<int?>("customer_id")
+                    b.Property<int?>("user_id")
                         .HasColumnType("int");
 
                     b.Property<string>("feedback")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("rating")
-                        .HasColumnType("int");
+                    b.Property<decimal>("rating")
+                        .HasColumnType("decimal(3,1)");
 
                     b.Property<DateTime?>("updated_at")
                         .HasColumnType("datetime2");
@@ -1266,6 +1390,17 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
                     b.Navigation("Role");
                 });
 
+            modelBuilder.Entity("DoAnWebQuanLyKhachSan.Data.Entities.Message", b =>
+                {
+                    b.HasOne("DoAnWebQuanLyKhachSan.Data.Entities.ChatConversation", "Conversation")
+                        .WithMany("Messages")
+                        .HasForeignKey("conversationId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Conversation");
+                });
+
             modelBuilder.Entity("DoAnWebQuanLyKhachSan.Data.Entities.User", b =>
                 {
                     b.HasOne("DoAnWebQuanLyKhachSan.Data.Entities.User", "DeletedUser")
@@ -1325,6 +1460,11 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
                     b.Navigation("RolePrivileges");
 
                     b.Navigation("UserRoles");
+                });
+
+            modelBuilder.Entity("DoAnWebQuanLyKhachSan.Data.Entities.ChatConversation", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("DoAnWebQuanLyKhachSan.Data.Entities.User", b =>

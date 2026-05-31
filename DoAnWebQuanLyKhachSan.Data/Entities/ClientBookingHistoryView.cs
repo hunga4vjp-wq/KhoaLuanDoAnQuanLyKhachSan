@@ -7,6 +7,7 @@ namespace DoAnWebQuanLyKhachSan.Data.Entities
         public int? BookingHistoryId { get; set; }
         public int BookingId { get; set; }
         public int? InvoiceId { get; set; }
+        public int? UserId { get; set; }
         public int? CustomerId { get; set; }
         public string CustomerName { get; set; } = string.Empty;
         public string CustomerPhone { get; set; } = string.Empty;

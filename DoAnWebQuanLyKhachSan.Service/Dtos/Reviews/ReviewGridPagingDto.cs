@@ -7,8 +7,9 @@ namespace DoAnWebQuanLyKhachSan.Service.Dtos.Reviews
     {
         public string? Keyword { get; set; }
         public int? BookingId { get; set; }
+        public int? RoomId { get; set; }
         public int? CustomerId { get; set; }
-        public int? Rating { get; set; }
+        public decimal? Rating { get; set; }
 
         public override List<Expression<Func<ReviewGridDto, bool>>> GetPredicates()
         {
@@ -18,6 +19,12 @@ namespace DoAnWebQuanLyKhachSan.Service.Dtos.Reviews
             {
                 var bookingId = BookingId.Value;
                 predicates.Add(x => x.BookingId == bookingId);
+            }
+
+            if (RoomId.HasValue && RoomId.Value > 0)
+            {
+                var roomId = RoomId.Value;
+                predicates.Add(x => x.RoomId == roomId);
             }
 
             if (CustomerId.HasValue && CustomerId.Value > 0)

@@ -79,7 +79,7 @@ namespace DoAnWebQuanLyKhachSan.Service
             var db = GetDbContext();
             return from review in db.Reviews.AsNoTracking()
                    join booking in db.Bookings.AsNoTracking() on review.booking_id equals booking.id
-                   join customerJoin in db.Customers.AsNoTracking() on booking.customer_id equals customerJoin.id into customerGroup
+                   join customerJoin in db.Customers.AsNoTracking() on booking.user_id equals customerJoin.userid into customerGroup
                    from customer in customerGroup.DefaultIfEmpty()
                    join roomJoin in db.Rooms.AsNoTracking() on booking.room_id equals roomJoin.id into roomGroup
                    from room in roomGroup.DefaultIfEmpty()
@@ -87,6 +87,7 @@ namespace DoAnWebQuanLyKhachSan.Service
                    {
                        Id = review.id,
                        BookingId = review.booking_id,
+                       RoomId = booking.room_id ?? 0,
                        CustomerId = review.customer_id,
                        CustomerName = customer != null ? customer.fullname : string.Empty,
                        CustomerPhone = customer != null ? customer.phone ?? string.Empty : string.Empty,
@@ -103,7 +104,7 @@ namespace DoAnWebQuanLyKhachSan.Service
             var db = GetDbContext();
             return from review in db.Reviews.AsNoTracking()
                    join booking in db.Bookings.AsNoTracking() on review.booking_id equals booking.id
-                   join customerJoin in db.Customers.AsNoTracking() on booking.customer_id equals customerJoin.id into customerGroup
+                   join customerJoin in db.Customers.AsNoTracking() on booking.user_id equals customerJoin.userid into customerGroup
                    from customer in customerGroup.DefaultIfEmpty()
                    join roomJoin in db.Rooms.AsNoTracking() on booking.room_id equals roomJoin.id into roomGroup
                    from room in roomGroup.DefaultIfEmpty()

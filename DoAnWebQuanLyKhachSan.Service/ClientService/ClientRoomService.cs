@@ -21,9 +21,9 @@ namespace DoAnWebQuanLyKhachSan.Service
 			_mapper = mapper;
 		}
 
-		public async Task<List<ClientRoomDto>?> GetRooms(ClientRoomQueryDto query)
+		public async Task<PagingResult<ClientRoomDto>?> GetRooms(ClientRoomPagingDto query)
 		{
-			query ??= new ClientRoomQueryDto();
+			query ??= new ClientRoomPagingDto();
 
 			if (query.DateStart.HasValue && query.DateEnd.HasValue && query.DateEnd.Value.Date < query.DateStart.Value.Date)
 			{
@@ -74,16 +74,39 @@ namespace DoAnWebQuanLyKhachSan.Service
 			var results = items.Select(x =>
 			{
 				var dto = _mapper.Map<ClientRoomDto>(x);
-				dto.IsAvailable = !bookedRoomIds.Contains(x.Id);
+				dto.IsAvailable = string.Equals(x.RoomStatusId, "AVAILABLE", StringComparison.OrdinalIgnoreCase)
+					&& !bookedRoomIds.Contains(x.Id);
 				return dto;
 			}).ToList();
 
-			if (query.DateStart.HasValue && query.DateEnd.HasValue && query.OnlyAvailable)
+			var predicates = query.GetPredicates();
+			if (predicates.Count > 0)
 			{
-				results = results.Where(x => x.IsAvailable).ToList();
+				var filteredQuery = results.AsQueryable();
+				foreach (var predicate in predicates)
+				{
+					filteredQuery = filteredQuery.Where(predicate);
+				}
+
+				results = filteredQuery.ToList();
 			}
 
-			return results;
+			var page = query.Page <= 0 ? 1 : query.Page;
+			var itemsPerPage = query.ItemsPerPage <= 0 ? 9 : query.ItemsPerPage;
+			var totalRows = results.Count;
+			var totalPages = totalRows > 0 ? (int)Math.Ceiling(totalRows / (double)itemsPerPage) : 1;
+			page = Math.Min(page, totalPages);
+
+			return new PagingResult<ClientRoomDto>
+			{
+				CurrentPage = page,
+				PageSize = itemsPerPage,
+				TotalRows = totalRows,
+				Data = results
+					.Skip((page - 1) * itemsPerPage)
+					.Take(itemsPerPage)
+					.ToList()
+			};
 		}
 
 		public async Task<ClientRoomDto?> GetRoomById(int id)
@@ -94,13 +117,44 @@ namespace DoAnWebQuanLyKhachSan.Service
 				return null;
 			}
 
-			room.IsAvailable = true;
+			room.IsAvailable = string.Equals(room.RoomStatusId, "AVAILABLE", StringComparison.OrdinalIgnoreCase);
 			return room;
 		}
 
 		public async Task<List<RoomTypeDto>> GetRoomTypes()
 		{
 			return await _baseService.All<RoomType, RoomTypeDto>().OrderBy(x => x.Name).ToListAsync();
+		}
+
+		public async Task<List<ClientRoomTypeGroupDto>> GetFeaturedRoomsByType(int roomsPerType)
+		{
+			var takeCount = roomsPerType <= 0 ? 4 : roomsPerType;
+
+			var rooms = await GetDbContext().RoomGridViews
+				.AsNoTracking()
+				.OrderBy(x => x.RoomTypeName)
+				.ThenBy(x => x.RoomName)
+				.ToListAsync();
+
+			return rooms
+				.GroupBy(x => new { x.RoomTypeId, x.RoomTypeName })
+				.OrderBy(x => x.Key.RoomTypeName)
+				.Select(group => new ClientRoomTypeGroupDto
+				{
+					RoomTypeId = group.Key.RoomTypeId,
+					RoomTypeName = group.Key.RoomTypeName,
+					Rooms = group
+						.Take(takeCount)
+						.Select(room =>
+						{
+							var dto = _mapper.Map<ClientRoomDto>(room);
+							dto.IsAvailable = string.Equals(room.RoomStatusId, "AVAILABLE", StringComparison.OrdinalIgnoreCase);
+							return dto;
+						})
+						.ToList()
+				})
+				.Where(x => x.Rooms.Count > 0)
+				.ToList();
 		}
 
 		private HotelManagementContext GetDbContext()

@@ -11,7 +11,7 @@ namespace DoAnWebQuanLyKhachSan.Service.Profiles
 		{
 			CreateMap<BookingCreateDto, Booking>()
 				.ForMember(dest => dest.id, mo => mo.Ignore())
-				.ForMember(dest => dest.customer_id, mo => mo.MapFrom(src => src.CustomerId))
+				.ForMember(dest => dest.user_id, mo => mo.Ignore())
 				.ForMember(dest => dest.room_id, mo => mo.MapFrom(src => src.RoomId))
 				.ForMember(dest => dest.date_start, mo => mo.MapFrom(src => src.DateStart))
 				.ForMember(dest => dest.date_end, mo => mo.MapFrom(src => src.DateEnd))

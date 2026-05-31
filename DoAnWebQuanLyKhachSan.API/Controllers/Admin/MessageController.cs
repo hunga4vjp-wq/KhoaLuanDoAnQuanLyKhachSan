@@ -54,9 +54,9 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
                 return Failure<int>(400, "Ten khach hang khong duoc de trong.");
             }
 
-            if (model.UserId <= 0)
+            if (model.CustomerId.GetValueOrDefault() <= 0 && string.IsNullOrWhiteSpace(model.GuestToken))
             {
-                return Failure<int>(400, "UserId khong hop le.");
+                return Failure<int>(400, "Can cung cap CustomerId hoac GuestToken de xac dinh hoi thoai.");
             }
 
             if (string.IsNullOrWhiteSpace(model.Content))
@@ -82,9 +82,9 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
                 return Failure<bool>(400, "Ten khach hang khong duoc de trong.");
             }
 
-            if (model.UserId <= 0)
+            if (model.CustomerId.GetValueOrDefault() <= 0 && string.IsNullOrWhiteSpace(model.GuestToken))
             {
-                return Failure<bool>(400, "UserId khong hop le.");
+                return Failure<bool>(400, "Can cung cap CustomerId hoac GuestToken de xac dinh hoi thoai.");
             }
 
             if (string.IsNullOrWhiteSpace(model.Content))

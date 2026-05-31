@@ -5,9 +5,11 @@ namespace DoAnWebQuanLyKhachSan.Service.Dtos.Client.BookingHistories
 		public int? BookingHistoryId { get; set; }
 		public int BookingId { get; set; }
 		public int? InvoiceId { get; set; }
+		public int? UserId { get; set; }
 		public int? CustomerId { get; set; }
 		public string CustomerName { get; set; } = string.Empty;
 		public string CustomerPhone { get; set; } = string.Empty;
+		public string CustomerMail { get; set; } = string.Empty;
 		public int? RoomId { get; set; }
 		public string RoomName { get; set; } = string.Empty;
 		public DateTime? DateBooking { get; set; }

@@ -4,8 +4,33 @@ namespace DoAnWebQuanLyKhachSan.Service.Common
 	{
 		public static string HandleImage(string fileName, string folder)
 		{
-			string result = "http://localhost:1938/" + folder + "/" + fileName;
-			return result;
+			var normalizedFolder = (folder ?? string.Empty).Trim().Trim('/');
+			var normalizedFileName = (fileName ?? string.Empty).Trim();
+
+			if (string.IsNullOrWhiteSpace(normalizedFileName))
+			{
+				return string.IsNullOrWhiteSpace(normalizedFolder)
+					? string.Empty
+					: $"/{normalizedFolder}/";
+			}
+
+			if (normalizedFileName.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+				|| normalizedFileName.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+				|| normalizedFileName.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+			{
+				return normalizedFileName;
+			}
+
+			normalizedFileName = normalizedFileName.Replace("\\", "/").TrimStart('/');
+			if (!string.IsNullOrWhiteSpace(normalizedFolder)
+				&& normalizedFileName.StartsWith($"{normalizedFolder}/", StringComparison.OrdinalIgnoreCase))
+			{
+				return $"/{normalizedFileName}";
+			}
+
+			return string.IsNullOrWhiteSpace(normalizedFolder)
+				? $"/{normalizedFileName}"
+				: $"/{normalizedFolder}/{normalizedFileName}";
 		}
 	}
 }

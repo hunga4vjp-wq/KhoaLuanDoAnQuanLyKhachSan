@@ -13,7 +13,7 @@ namespace DoAnWebQuanLyKhachSan.Service.Dtos.Reviews
         public string RoomName { get; set; } = string.Empty;
         public DateTime? DateStart { get; set; }
         public DateTime? DateEnd { get; set; }
-        public int Rating { get; set; }
+        public decimal Rating { get; set; }
         public string Feedback { get; set; } = string.Empty;
         public DateTime CreatedAt { get; set; }
         public DateTime? UpdatedAt { get; set; }

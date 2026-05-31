@@ -20,8 +20,10 @@ namespace DoAnWebQuanLyKhachSan.Service
 	public class AuthorizationService
 	{
 		private const string CustomerRoleName = "Customer";
+		private const string CustomerRoleDescription = "Customer";
 		private const string AdministratorRoleName = "Administrator";
-		private const string DefaultAvatar = "avartar/user.png";
+		private const string NormalCustomerTypeName = "Thuong";
+		private const string DefaultAvatar = "user.png";
 		private BaseService _baseService;
 		private IMapper _mapper;
 		private HotelManagementRepository _repository;
@@ -209,8 +211,15 @@ namespace DoAnWebQuanLyKhachSan.Service
 				user.PasswordVerificationToken = randomTokenString();
 				user.DateValidateToken = DateTime.Now;
 				await _userManager.UpdateAsync(user);
-				//sendverificationemailpassword(entityuser, origin, model);
 				var result = await _userManager.ResetPasswordAsync(user, token, model.newPassword);
+
+				if (!result.Succeeded)
+				{
+					var errors = string.Join(".", result.Errors.Select(x => x.Description));
+					resultInt[0] = "0";
+					resultInt[1] = string.IsNullOrWhiteSpace(errors) ? "Khong the dat lai mat khau." : errors;
+					return resultInt;
+				}
 
 				resultInt[0] = "1";
 				resultInt[1] = model.newPassword;
@@ -235,11 +244,18 @@ namespace DoAnWebQuanLyKhachSan.Service
 
 		private string randomPassString()
 		{
-			var rngCryptoServiceProvider = new RNGCryptoServiceProvider();
-			var randomBytes = new byte[3];
+			const string allowedChars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+			var passwordChars = new char[6];
+			var randomBytes = new byte[passwordChars.Length];
+			using var rngCryptoServiceProvider = new RNGCryptoServiceProvider();
 			rngCryptoServiceProvider.GetBytes(randomBytes);
-			// convert random bytes to hex string
-			return BitConverter.ToString(randomBytes).Replace("_", "^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:.[a-zA-Z0-9-]+)*$");
+
+			for (var i = 0; i < passwordChars.Length; i++)
+			{
+				passwordChars[i] = allowedChars[randomBytes[i] % allowedChars.Length];
+			}
+
+			return new string(passwordChars);
 		}
 
 		public async Task<bool> HasAdministratorRoleAsync(IEnumerable<int>? roleIds)
@@ -352,6 +368,12 @@ namespace DoAnWebQuanLyKhachSan.Service
 				else
 				{
 					await SaveUserRoles(entityUser.Id, newUser.RoleIds);
+
+					if (await HasCustomerRegistrationRoleAsync(newUser.RoleIds))
+					{
+						await EnsureCustomerRecordAsync(entityUser.Id, entityUser.FullName, entityUser.Email, entityUser.PhoneNumber);
+						await GetDbContext().SaveChangesAsync();
+					}
 				}
 
 				ts.Commit();
@@ -661,7 +683,7 @@ namespace DoAnWebQuanLyKhachSan.Service
 			{
 				StatusCode = 200,
 				Message = string.Empty,
-				ResultObj = BuildJwtResponse(clientId, newRefreshToken, user, secret, issuer, audience)
+				ResultObj = await BuildJwtResponseAsync(clientId, newRefreshToken, user, secret, issuer, audience)
 			};
 		}
 
@@ -727,7 +749,7 @@ namespace DoAnWebQuanLyKhachSan.Service
 			{
 				StatusCode = 200,
 				Message = string.Empty,
-				ResultObj = BuildJwtResponse(clientId, newRefreshToken, user, secret, issuer, audience)
+				ResultObj = await BuildJwtResponseAsync(clientId, newRefreshToken, user, secret, issuer, audience)
 			};
 		}
 
@@ -751,7 +773,107 @@ namespace DoAnWebQuanLyKhachSan.Service
 			};
 		}
 
-		private static AuthTokenResponseDto BuildJwtResponse(
+		private async Task<bool> HasCustomerRegistrationRoleAsync(IEnumerable<int>? roleIds)
+		{
+			var normalizedRoleIds = roleIds?.Distinct().ToList() ?? new List<int>();
+			if (!normalizedRoleIds.Any())
+			{
+				return false;
+			}
+
+			var isExisting = await GetDbContext().Roles.AnyAsync(x =>
+				normalizedRoleIds.Contains(x.Id) &&
+				x.Name == CustomerRoleDescription);
+
+			return isExisting;
+		}
+
+		private async Task EnsureCustomerRecordAsync(int userId, string? fullName, string? email, string? phoneNumber)
+		{
+			var db = GetDbContext();
+			var normalizedEmail = Normalize(email);
+			var normalizedPhone = Normalize(phoneNumber);
+
+			var customer = await db.Customers.FirstOrDefaultAsync(x =>
+				x.userid == userId ||
+				(!string.IsNullOrWhiteSpace(normalizedEmail) && x.mail == normalizedEmail) ||
+				(!string.IsNullOrWhiteSpace(normalizedPhone) && x.phone == normalizedPhone));
+
+			if (customer != null)
+			{
+				customer.userid = userId;
+				if (!string.IsNullOrWhiteSpace(fullName))
+				{
+					customer.fullname = fullName.Trim();
+				}
+
+				if (!string.IsNullOrWhiteSpace(normalizedEmail))
+				{
+					customer.mail = normalizedEmail;
+				}
+
+				if (!string.IsNullOrWhiteSpace(normalizedPhone))
+				{
+					customer.phone = normalizedPhone;
+				}
+				return;
+			}
+
+			var customerTypeId = await EnsureAndResolveNormalCustomerTypeIdAsync();
+
+			db.Customers.Add(new Customer
+			{
+				userid = userId,
+				fullname = string.IsNullOrWhiteSpace(fullName) ? await BuildDefaultCustomerNameAsync() : fullName.Trim(),
+				phone = normalizedPhone,
+				mail = normalizedEmail,
+				dob = DateTime.Today,
+				customer_type = customerTypeId
+			});
+		}
+
+		private async Task<int?> EnsureAndResolveNormalCustomerTypeIdAsync()
+		{
+			var db = GetDbContext();
+			var customerTypeId = await db.CustomerTypes
+				.AsNoTracking()
+				.Where(x => x.summary == NormalCustomerTypeName)
+				.Select(x => (int?)x.id)
+				.FirstOrDefaultAsync();
+
+			if (customerTypeId.HasValue)
+			{
+				return customerTypeId;
+			}
+
+			var customerType = new CustomerType
+			{
+				summary = NormalCustomerTypeName
+			};
+
+			db.CustomerTypes.Add(customerType);
+			await db.SaveChangesAsync();
+			return customerType.id;
+		}
+
+		private static string? Normalize(string? value)
+		{
+			return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+		}
+
+		private async Task<string> BuildDefaultCustomerNameAsync()
+		{
+			var lastCustomerId = await GetDbContext().Customers
+				.AsNoTracking()
+				.OrderByDescending(x => x.id)
+				.Select(x => (int?)x.id)
+				.FirstOrDefaultAsync();
+
+			var nextCustomerId = (lastCustomerId ?? 0) + 1;
+			return $"customer_{nextCustomerId}";
+		}
+
+		private async Task<AuthTokenResponseDto> BuildJwtResponseAsync(
 			string clientId,
 			string refreshToken,
 			User user,
@@ -785,15 +907,20 @@ namespace DoAnWebQuanLyKhachSan.Service
 				expires: expires,
 				signingCredentials: new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256));
 
+			var customerId = await ResolveCustomerIdAsync(user.Id, user.Email, user.PhoneNumber);
+
 			return new AuthTokenResponseDto
 			{
 				UserId = user.Id,
+				CustomerId = customerId,
 				AccessToken = new JwtSecurityTokenHandler().WriteToken(jwt),
 				Expires = expires,
 				ExpiresString = expires.ToString("yyyy-MM-dd HH:MM:ss"),
 				RefreshToken = refreshToken,
 				FullName = user.FullName,
 				Username = user.UserName,
+				Email = user.Email ?? string.Empty,
+				PhoneNumber = user.PhoneNumber ?? string.Empty,
 				Claims = claims.Select(x => new AuthClaimDto
 				{
 					Type = x.Type,
@@ -801,6 +928,24 @@ namespace DoAnWebQuanLyKhachSan.Service
 				}).ToList(),
 				Privileges = privileges
 			};
+		}
+
+		private async Task<int?> ResolveCustomerIdAsync(int userId, string? email, string? phoneNumber)
+		{
+			var normalizedEmail = Normalize(email);
+			var normalizedPhone = Normalize(phoneNumber);
+
+			var customer = await GetDbContext().Customers
+				.AsNoTracking()
+				.Where(x =>
+					x.userid == userId ||
+					(!string.IsNullOrWhiteSpace(normalizedEmail) && x.mail == normalizedEmail) ||
+					(!string.IsNullOrWhiteSpace(normalizedPhone) && x.phone == normalizedPhone))
+				.OrderBy(x => x.id)
+				.Select(x => new { x.id })
+				.FirstOrDefaultAsync();
+
+			return customer?.id;
 		}
 
 	}

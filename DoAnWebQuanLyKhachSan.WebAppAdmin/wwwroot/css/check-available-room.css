@@ -98,6 +98,31 @@
     margin-top: 1rem;
 }
 
+#checkAvailableRoomPaginationWrapper .pagination .page-link {
+    border-radius: 10px;
+    border-color: #dbe5f4;
+    color: #4e73df;
+    min-width: 38px;
+    text-align: center;
+    box-shadow: none;
+}
+
+#checkAvailableRoomPaginationWrapper .pagination .page-item:not(:last-child) {
+    margin-right: 0.35rem;
+}
+
+#checkAvailableRoomPaginationWrapper .pagination .page-item.active .page-link {
+    background: #4e73df;
+    border-color: #4e73df;
+    color: #fff;
+}
+
+#checkAvailableRoomPaginationWrapper .pagination .page-item.disabled .page-link {
+    color: #98a2b3;
+    background: #f8fafc;
+    border-color: #e5edf7;
+}
+
 .check-room-item {
     height: 100%;
     padding: 1.2rem;

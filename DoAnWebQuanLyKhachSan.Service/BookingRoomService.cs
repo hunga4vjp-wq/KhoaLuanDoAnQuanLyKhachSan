@@ -5,6 +5,7 @@ using DoAnWebQuanLyKhachSan.Service.Dtos.Bookings;
 using DoAnWebQuanLyKhachSan.Service.Helpers;
 using DoAnWebQuanLyKhachSan.Utils.Repository.Audit;
 using DoAnWebQuanLyKhachSan.Utils.Service;
+using System.Linq.Dynamic.Core;
 using Microsoft.EntityFrameworkCore;
 
 namespace DoAnWebQuanLyKhachSan.Service
@@ -37,13 +38,14 @@ namespace DoAnWebQuanLyKhachSan.Service
 
 		public async Task<int?> CreateBooking(BookingCreateDto model)
 		{
-			var customer = await GetDbContext().Customers.AsNoTracking().FirstOrDefaultAsync(x => x.id == model.CustomerId);
+			var db = GetDbContext();
+			var customer = await db.Customers.AsNoTracking().FirstOrDefaultAsync(x => x.id == model.CustomerId);
 			if (customer == null)
 			{
 				return null;
 			}
 
-			var room = await GetDbContext().Rooms.AsNoTracking().FirstOrDefaultAsync(x => x.id == model.RoomId);
+			var room = await db.Rooms.FirstOrDefaultAsync(x => x.id == model.RoomId);
 			if (room == null)
 			{
 				return -2;
@@ -52,7 +54,7 @@ namespace DoAnWebQuanLyKhachSan.Service
 			string? voucherCode = null;
 			if (model.VoucherId.HasValue)
 			{
-				var voucher = await GetDbContext().Vouchers.AsNoTracking().FirstOrDefaultAsync(x => x.id == model.VoucherId.Value);
+				var voucher = await db.Vouchers.AsNoTracking().FirstOrDefaultAsync(x => x.id == model.VoucherId.Value);
 				if (voucher == null || !IsVoucherActive(voucher, model.DateStart))
 				{
 					return -3;
@@ -67,7 +69,21 @@ namespace DoAnWebQuanLyKhachSan.Service
 				return -4;
 			}
 
-			await _baseService.CreateAsync<Booking, BookingCreateDto>(model);
+			var booking = new Booking
+			{
+				user_id = customer.userid,
+				room_id = model.RoomId,
+				date_booking = DateTime.Now,
+				date_start = model.DateStart,
+				date_end = model.DateEnd,
+				deposit = model.Deposit,
+				employee_id = _userIdentity.UserId,
+				voucher_id = model.VoucherId
+			};
+
+			db.Bookings.Add(booking);
+			room.room_status = "OCCUPIED";
+			await db.SaveChangesAsync();
 
 			if (!string.IsNullOrWhiteSpace(customer.mail))
 			{
@@ -76,7 +92,7 @@ namespace DoAnWebQuanLyKhachSan.Service
 					await _emailService.SendBookingCreatedEmail(
 						customer.mail,
 						customer.fullname ?? "Khách hàng",
-						model.id,
+						booking.id,
 						room.room_name ?? $"Phòng {room.id}",
 						room.price,
 					model.DateStart,
@@ -90,7 +106,7 @@ namespace DoAnWebQuanLyKhachSan.Service
 				}
 			}
 
-			return model.id;
+			return booking.id;
 		}
 
 		public async Task<List<AvailableRoomDto>?> CheckAvailableRooms(AvailableRoomQueryDto query)
@@ -137,6 +153,90 @@ namespace DoAnWebQuanLyKhachSan.Service
 					RoomTypeName = !string.IsNullOrWhiteSpace(x.roomtype_id) && roomTypeMap.ContainsKey(x.roomtype_id) ? roomTypeMap[x.roomtype_id] : string.Empty
 				})
 				.ToList();
+		}
+
+		public async Task<PagingResult<AvailableRoomDto>?> CheckAvailableRoomsPaged(AvailableRoomPagingDto query)
+		{
+			if (query.DateEnd.Date < query.DateStart.Date)
+			{
+				return null;
+			}
+
+			query.NormalizeSort();
+			var page = query.Page <= 0 ? 1 : query.Page;
+			var itemsPerPage = query.ItemsPerPage <= 0 ? 6 : query.ItemsPerPage;
+			var rooms = GetDbContext().Rooms
+				.AsNoTracking()
+				.Where(x => x.room_status == "AVAILABLE")
+				.AsQueryable();
+			if (!string.IsNullOrWhiteSpace(query.RoomTypeId))
+			{
+				rooms = rooms.Where(x => x.roomtype_id == query.RoomTypeId);
+			}
+
+			var roomList = await rooms
+				.OrderBy(x => x.id)
+				.ToListAsync();
+			var bookedRoomIds = await GetDbContext().Bookings
+				.AsNoTracking()
+				.Where(x =>
+					x.room_id.HasValue &&
+					x.date_start.HasValue &&
+					x.date_end.HasValue &&
+					x.date_start.Value.Date <= query.DateEnd.Date &&
+					query.DateStart.Date <= x.date_end.Value.Date)
+				.Select(x => x.room_id!.Value)
+				.Distinct()
+				.ToListAsync();
+
+			var roomTypeMap = await GetDbContext().RoomTypes
+				.AsNoTracking()
+				.ToDictionaryAsync(x => x.id, x => x.details ?? string.Empty);
+
+			var availableRooms = roomList
+				.Where(x => !bookedRoomIds.Contains(x.id))
+				.Select(x => new AvailableRoomDto
+				{
+					RoomId = x.id,
+					RoomName = x.room_name,
+					Price = x.price,
+					RoomTypeId = x.roomtype_id,
+					RoomTypeName = !string.IsNullOrWhiteSpace(x.roomtype_id) && roomTypeMap.ContainsKey(x.roomtype_id) ? roomTypeMap[x.roomtype_id] : string.Empty
+				})
+				.ToList();
+
+			var predicates = query.GetPredicates();
+			if (predicates.Count > 0)
+			{
+				var filteredQuery = availableRooms.AsQueryable();
+				foreach (var predicate in predicates)
+				{
+					filteredQuery = filteredQuery.Where(predicate);
+				}
+
+				availableRooms = filteredQuery.ToList();
+			}
+
+			availableRooms = availableRooms
+				.AsQueryable()
+				.OrderBy($"{query.SortExpression}, {nameof(AvailableRoomDto.RoomId)} asc")
+				.ToList();
+
+			var totalRows = availableRooms.Count;
+			var totalPages = totalRows > 0 ? (int)Math.Ceiling(totalRows / (double)itemsPerPage) : 1;
+			page = Math.Min(page, totalPages);
+			var pagedRooms = availableRooms
+				.Skip((page - 1) * itemsPerPage)
+				.Take(itemsPerPage)
+				.ToList();
+
+			return new PagingResult<AvailableRoomDto>
+			{
+				CurrentPage = page,
+				PageSize = itemsPerPage,
+				TotalRows = totalRows,
+				Data = pagedRooms
+			};
 		}
 
 		public async Task<bool?> UpdateDeposit(int id, decimal deposit)

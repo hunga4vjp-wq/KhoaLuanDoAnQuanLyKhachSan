@@ -24,6 +24,7 @@ namespace DoAnWebQuanLyKhachSan.Data
         public virtual DbSet<BookingHistory> BookingHistories { get; set; }
         public virtual DbSet<ClientBookingHistoryView> ClientBookingHistoryViews { get; set; }
         public virtual DbSet<ClientOnlinePaymentResultView> ClientOnlinePaymentResultViews { get; set; }
+        public virtual DbSet<ChatConversation> ChatConversations { get; set; }
         public virtual DbSet<Customer> Customers { get; set; }
         public virtual DbSet<CustomerLookupView> CustomerLookupViews { get; set; }
         public virtual DbSet<CustomerGroup> CustomerGroups { get; set; }
@@ -146,14 +147,33 @@ namespace DoAnWebQuanLyKhachSan.Data
 
             modelBuilder.Entity<Review>(entity =>
             {
+                entity.Property(e => e.rating)
+                    .HasColumnType("decimal(3,1)");
+
                 entity.HasIndex(e => e.booking_id)
                     .IsUnique();
             });
 
             modelBuilder.Entity<Message>(entity =>
             {
+                entity.HasOne(e => e.Conversation)
+                    .WithMany(e => e.Messages)
+                    .HasForeignKey(e => e.conversationId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
                 entity.Property(e => e.customerName)
                     .IsRequired();
+
+                entity.Property(e => e.guestToken)
+                    .HasMaxLength(128);
+
+                entity.Property(e => e.senderRole)
+                    .IsRequired()
+                    .HasMaxLength(20);
+
+                entity.Property(e => e.conversationKey)
+                    .IsRequired()
+                    .HasMaxLength(128);
 
                 entity.Property(e => e.createDate)
                     .HasColumnType("datetime");
@@ -163,6 +183,67 @@ namespace DoAnWebQuanLyKhachSan.Data
 
                 entity.Property(e => e.seen)
                     .HasColumnType("bit");
+
+                entity.Property(e => e.seenDate)
+                    .HasColumnType("datetime");
+
+                entity.HasIndex(e => e.conversationId);
+                entity.HasIndex(e => e.conversationKey);
+                entity.HasIndex(e => e.customerId);
+                entity.HasIndex(e => e.guestToken);
+                entity.HasIndex(e => e.assignedAdminUserId);
+            });
+
+            modelBuilder.Entity<ChatConversation>(entity =>
+            {
+                entity.Property(e => e.conversationKey)
+                    .IsRequired()
+                    .HasMaxLength(128);
+
+                entity.Property(e => e.guestSessionToken)
+                    .HasMaxLength(128);
+
+                entity.Property(e => e.guestDisplayName)
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.guestEmail)
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.guestPhone)
+                    .HasMaxLength(32);
+
+                entity.Property(e => e.verificationStatus)
+                    .IsRequired()
+                    .HasMaxLength(32);
+
+                entity.Property(e => e.verificationCode)
+                    .HasMaxLength(16);
+
+                entity.Property(e => e.createdDate)
+                    .HasColumnType("datetime");
+
+                entity.Property(e => e.lastMessageDate)
+                    .HasColumnType("datetime");
+
+                entity.Property(e => e.verificationCodeExpiresAt)
+                    .HasColumnType("datetime");
+
+                entity.Property(e => e.verifiedAt)
+                    .HasColumnType("datetime");
+
+                entity.HasIndex(e => e.conversationKey)
+                    .IsUnique();
+
+                entity.HasIndex(e => e.customerId)
+                    .IsUnique()
+                    .HasFilter("[customerId] IS NOT NULL");
+
+                entity.HasIndex(e => e.guestSessionToken)
+                    .IsUnique()
+                    .HasFilter("[guestSessionToken] IS NOT NULL");
+
+                entity.HasIndex(e => e.assignedAdminUserId);
+                entity.HasIndex(e => e.verificationStatus);
             });
 
             modelBuilder.Entity<RoomGridView>(entity =>

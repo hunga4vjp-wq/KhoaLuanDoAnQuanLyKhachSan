@@ -29,7 +29,7 @@
             address: addressInput.value.trim(),
             password: passwordInput.value,
             isAdministrator: false,
-            backgroundImage: "avatar.png",
+            backgroundImage: "user.png",
             roleIds: []
         };
     }

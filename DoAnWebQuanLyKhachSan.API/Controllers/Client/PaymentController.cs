@@ -3,12 +3,14 @@ using DoAnWebQuanLyKhachSan.API.Helpers;
 using DoAnWebQuanLyKhachSan.Service;
 using DoAnWebQuanLyKhachSan.Service.Dtos.Client.Payments;
 using DoAnWebQuanLyKhachSan.Service.Dtos.Payments;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 {
     [Route("api/client/payment")]
-	public class PaymentController : BaseController
+    [Authorize]
+    public class PaymentController : BaseController
 	{
 		private readonly ClientPaymentService _clientPaymentService;
 

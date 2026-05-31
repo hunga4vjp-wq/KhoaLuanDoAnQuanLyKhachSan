@@ -2,12 +2,15 @@ using DoAnWebQuanLyKhachSan.API.Commons;
 using DoAnWebQuanLyKhachSan.API.Helpers;
 using DoAnWebQuanLyKhachSan.Service;
 using DoAnWebQuanLyKhachSan.Service.Dtos.Client.BookingHistories;
+using DoAnWebQuanLyKhachSan.Utils.Service;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 {
     [Route("api/client/booking-history")]
-	public class BookingHistoryController : BaseController
+    [Authorize]
+    public class BookingHistoryController : BaseController
 	{
 		private readonly ClientBookingHistoryService _clientBookingHistoryService;
 
@@ -17,13 +20,11 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 		}
 
 		[HttpGet]
-		public async Task<ApiResult<List<ClientBookingHistoryDto>>> GetBookingHistories([FromQuery] ClientBookingHistoryQueryDto query)
+		public async Task<ApiResult<PagingResult<ClientBookingHistoryDto>>> GetBookingHistories([FromQuery] ClientBookingHistoryPagingDto query)
 		{
-			if (!query.CustomerId.HasValue
-				&& string.IsNullOrWhiteSpace(query.Phone)
-				&& string.IsNullOrWhiteSpace(query.Mail))
+			if (!query.UserId.HasValue || query.UserId.Value <= 0)
 			{
-				return Failure<List<ClientBookingHistoryDto>>(400, "Can cung cap customerId, phone hoac mail de xem lich su booking.");
+				return Failure<PagingResult<ClientBookingHistoryDto>>(400, "Can cung cap userId de xem lich su booking.");
 			}
 
 			return Success(await _clientBookingHistoryService.GetBookingHistories(query), "Lay lich su booking thanh cong.");

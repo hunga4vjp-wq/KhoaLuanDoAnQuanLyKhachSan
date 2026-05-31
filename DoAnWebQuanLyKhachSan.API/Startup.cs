@@ -95,6 +95,7 @@ namespace DoAnWebQuanLyKhachSan.API
 			services.AddScoped<PaymentService>();
 			services.AddScoped<ReviewService>();
 			services.AddScoped<MessageService>();
+			services.AddScoped<ChatService>();
 			services.AddScoped<OtherService>();
 			services.AddScoped<DashboardService>();
 			services.AddScoped<BookingRoomService>();
@@ -137,7 +138,11 @@ namespace DoAnWebQuanLyKhachSan.API
 			services.AddCors(options =>
 			{
 				options.AddPolicy("CorsPolicy", builder => builder
-					.WithOrigins("https://localhost:7051")
+					.WithOrigins(
+						"https://localhost:7051",
+						"http://localhost:5193",
+						"https://localhost:7158",
+						"http://localhost:5185")
 					.AllowAnyMethod()
 					.AllowAnyHeader()
 					.AllowCredentials());
@@ -160,11 +165,12 @@ namespace DoAnWebQuanLyKhachSan.API
 			});
 			app.UseCors("CorsPolicy");
 			app.UseRouting();
+			app.UseAuthentication();
+			app.UseAuthorization();
 			app.UseEndpoints(endpoints =>
 			{
 				endpoints.MapHub<MessageHub>("/chat");
 			});
-			app.UseAuthentication();
 			app.UseMiddleware(typeof(ErrorHandlingMiddleware));
 			app.UseDefaultFiles();
 			app.UseStaticFiles();
@@ -211,6 +217,21 @@ namespace DoAnWebQuanLyKhachSan.API
 				//o.Authority = "";
 				//o.Audience = "";
 				o.TokenValidationParameters = tokenValidationParameters;
+				o.Events = new JwtBearerEvents
+				{
+					OnMessageReceived = context =>
+					{
+						var accessToken = context.Request.Query["access_token"];
+						var path = context.HttpContext.Request.Path;
+
+						if (!string.IsNullOrWhiteSpace(accessToken) && path.StartsWithSegments("/chat"))
+						{
+							context.Token = accessToken;
+						}
+
+						return Task.CompletedTask;
+					}
+				};
 			});
 
 

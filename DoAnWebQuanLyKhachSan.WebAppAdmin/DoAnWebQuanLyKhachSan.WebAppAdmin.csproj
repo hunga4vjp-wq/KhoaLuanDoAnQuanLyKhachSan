@@ -13,7 +13,7 @@
   <ItemGroup>
     <Folder Include="Views\Room\" />
     <Folder Include="wwwroot\custom\other\" />
-    <Folder Include="wwwroot\img\img-message\" />
+    <Folder Include="wwwroot\images\img-message\" />
   </ItemGroup>
 
 </Project>

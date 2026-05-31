@@ -1,9 +1,7 @@
 using AutoMapper;
 using DoAnWebQuanLyKhachSan.Data.Entities;
 using DoAnWebQuanLyKhachSan.Service.Common;
-using DoAnWebQuanLyKhachSan.Service.Dtos.Users;
 using DoAnWebQuanLyKhachSan.Service.Helpers;
-using System.Linq;
 
 namespace DoAnWebQuanLyKhachSan.Service.Profiles
 {
@@ -19,7 +17,7 @@ namespace DoAnWebQuanLyKhachSan.Service.Profiles
 	public class EmployeeEntityToDto : Profile
 	{
 		private const string CustomerRoleName = "Customer";
-		private const string DefaultAvatar = "avartar/user.png";
+		private const string DefaultAvatar = "user.png";
 
 		public EmployeeEntityToDto()
 		{

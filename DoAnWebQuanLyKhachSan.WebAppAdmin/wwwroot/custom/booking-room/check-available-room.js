@@ -2,6 +2,7 @@
     "use strict";
 
     const bookingRoomApiUrl = "https://localhost:7003/api/admin/booking-room";
+    const bookingRoomPagedApiUrl = `${bookingRoomApiUrl}/available-rooms-paged`;
     const roomApiUrl = "https://localhost:7003/api/admin/room";
     const notifier = window.appNotifier;
 
@@ -13,6 +14,8 @@
     const helpTextElement = document.getElementById("checkAvailableRoomHelpText");
     const resultBadgeElement = document.getElementById("checkAvailableRoomResultBadge");
     const listElement = document.getElementById("checkAvailableRoomList");
+    const paginationWrapperElement = document.getElementById("checkAvailableRoomPaginationWrapper");
+    const paginationElement = document.getElementById("checkAvailableRoomPagination");
     const summaryDateElement = document.getElementById("checkAvailableRoomSummaryDate");
     const summaryTypeElement = document.getElementById("checkAvailableRoomSummaryType");
     const summaryCountElement = document.getElementById("checkAvailableRoomSummaryCount");
@@ -26,6 +29,8 @@
         || !helpTextElement
         || !resultBadgeElement
         || !listElement
+        || !paginationWrapperElement
+        || !paginationElement
         || !summaryDateElement
         || !summaryTypeElement
         || !summaryCountElement) {
@@ -34,7 +39,11 @@
 
     const state = {
         roomTypes: [],
-        rooms: []
+        rooms: [],
+        page: 1,
+        itemsPerPage: 4,
+        totalRows: 0,
+        totalPages: 1
     };
 
     function ensureAuthenticated() {
@@ -107,6 +116,8 @@
     }
 
     function renderEmptyState(title, description) {
+        paginationWrapperElement.hidden = true;
+        paginationElement.innerHTML = "";
         listElement.innerHTML = `
             <div class="col-12">
                 <div class="check-room-empty-state">
@@ -181,18 +192,46 @@
         }).join("");
     }
 
+    function createPaginationItem(label, page, disabled, active) {
+        return `
+            <li class="page-item${disabled ? " disabled" : ""}${active ? " active" : ""}">
+                <a class="page-link" href="#" data-page="${page}">${label}</a>
+            </li>`;
+    }
+
+    function renderPagination() {
+        if (state.totalPages <= 1) {
+            paginationWrapperElement.hidden = true;
+            paginationElement.innerHTML = "";
+            return;
+        }
+
+        const items = [
+            createPaginationItem("&laquo;", state.page - 1, state.page <= 1, false)
+        ];
+
+        for (let page = 1; page <= state.totalPages; page += 1) {
+            items.push(createPaginationItem(String(page), page, false, page === state.page));
+        }
+
+        items.push(createPaginationItem("&raquo;", state.page + 1, state.page >= state.totalPages, false));
+
+        paginationElement.innerHTML = items.join("");
+        paginationWrapperElement.hidden = false;
+    }
+
     function updateSummary() {
         const selectedRoomTypeText = roomTypeElement.options[roomTypeElement.selectedIndex]?.text || "Tất cả";
         const dateStart = dateStartElement.value;
         const dateEnd = dateEndElement.value;
 
         summaryTypeElement.textContent = selectedRoomTypeText;
-        summaryCountElement.textContent = String(state.rooms.length);
+        summaryCountElement.textContent = String(state.totalRows);
         summaryDateElement.textContent = dateStart && dateEnd
             ? `${formatDateTimeDisplay(dateStart)} - ${formatDateTimeDisplay(dateEnd)}`
             : "-";
 
-        resultBadgeElement.textContent = `${state.rooms.length} phòng`;
+        resultBadgeElement.textContent = `${state.totalRows} phòng`;
     }
 
     function validateFilters() {
@@ -236,27 +275,38 @@
         try {
             const query = new URLSearchParams({
                 dateStart: new Date(dateStartElement.value).toISOString(),
-                dateEnd: new Date(dateEndElement.value).toISOString()
+                dateEnd: new Date(dateEndElement.value).toISOString(),
+                page: String(state.page),
+                itemsPerPage: String(state.itemsPerPage)
             });
 
             if (roomTypeElement.value) {
                 query.set("roomTypeId", roomTypeElement.value);
             }
 
-            const response = await apiClient.Get(`${bookingRoomApiUrl}/available-rooms?${query.toString()}`);
-            const result = getResultObject(response);
-            state.rooms = Array.isArray(result) ? result : [];
+            const response = await apiClient.Get(`${bookingRoomPagedApiUrl}?${query.toString()}`);
+            const result = getResultObject(response) || {};
+            state.rooms = Array.isArray(result?.data) ? result.data : Array.isArray(result?.Data) ? result.Data : [];
+            state.totalRows = Number(result?.totalRows ?? result?.TotalRows ?? 0) || 0;
+            state.page = Number(result?.currentPage ?? result?.CurrentPage ?? state.page) || 1;
+            state.itemsPerPage = Number(result?.pageSize ?? result?.PageSize ?? state.itemsPerPage) || 6;
+            state.totalPages = state.itemsPerPage > 0
+                ? Math.max(1, Math.ceil(state.totalRows / state.itemsPerPage))
+                : 1;
 
             renderRooms(state.rooms);
+            renderPagination();
             updateSummary();
 
-            helpTextElement.textContent = state.rooms.length > 0
-                ? `Tìm thấy ${state.rooms.length} phòng trống phù hợp.`
+            helpTextElement.textContent = state.totalRows > 0
+                ? `Tìm thấy ${state.totalRows} phòng trống phù hợp.`
                 : "Không có phòng trống trong khoảng thời gian đã chọn.";
             statusTextElement.textContent = "Kiểm tra phòng trống thành công.";
         } catch (error) {
             console.error("Load available rooms failed:", error);
             state.rooms = [];
+            state.totalRows = 0;
+            state.totalPages = 1;
             renderEmptyState("Không thể tải dữ liệu", "Đã có lỗi khi gọi API kiểm tra phòng trống.");
             updateSummary();
             helpTextElement.textContent = "Không thể kiểm tra phòng trống.";
@@ -268,10 +318,32 @@
     }
 
     function bindEvents() {
-        searchButtonElement.addEventListener("click", loadAvailableRooms);
+        searchButtonElement.addEventListener("click", () => {
+            state.page = 1;
+            loadAvailableRooms();
+        });
+
+        paginationElement.addEventListener("click", event => {
+            const link = event.target.closest("[data-page]");
+            if (!link) {
+                return;
+            }
+
+            event.preventDefault();
+            const nextPage = Number(link.dataset.page);
+            if (!Number.isFinite(nextPage) || nextPage < 1 || nextPage > state.totalPages || nextPage === state.page) {
+                return;
+            }
+
+            state.page = nextPage;
+            loadAvailableRooms();
+        });
 
         [dateStartElement, dateEndElement, roomTypeElement].forEach(element => {
-            element.addEventListener("change", updateSummary);
+            element.addEventListener("change", () => {
+                state.page = 1;
+                updateSummary();
+            });
             element.addEventListener("input", updateSummary);
         });
     }

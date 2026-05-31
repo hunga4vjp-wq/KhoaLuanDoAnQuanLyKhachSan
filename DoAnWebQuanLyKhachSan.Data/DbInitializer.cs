@@ -693,8 +693,13 @@ namespace DoAnWebQuanLyKhachSan.Data
 			int employeeId,
 			int? voucherId)
 		{
+			var userId = context.Customers
+				.Where(x => x.id == customerId)
+				.Select(x => x.userid)
+				.FirstOrDefault();
+
 			var booking = context.Bookings.FirstOrDefault(x =>
-				x.customer_id == customerId &&
+				x.user_id == userId &&
 				x.room_id == roomId &&
 				x.date_start == dateStart &&
 				x.date_end == dateEnd);
@@ -711,7 +716,7 @@ namespace DoAnWebQuanLyKhachSan.Data
 
 			booking = new Booking
 			{
-				customer_id = customerId,
+				user_id = userId,
 				room_id = roomId,
 				date_booking = dateStart.AddDays(-2),
 				date_start = dateStart,

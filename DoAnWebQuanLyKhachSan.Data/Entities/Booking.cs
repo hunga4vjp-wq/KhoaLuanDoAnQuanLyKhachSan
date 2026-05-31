@@ -5,7 +5,7 @@ namespace DoAnWebQuanLyKhachSan.Data.Entities
     public partial class Booking
     {
         public int id { get; set; }
-        public int? customer_id { get; set; }
+        public int? user_id { get; set; }
         public int? room_id { get; set; }
         public DateTime? date_booking { get; set; }
         public DateTime? date_start { get; set; }

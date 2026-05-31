@@ -4,6 +4,7 @@ using DoAnWebQuanLyKhachSan.API.Helpers;
 using DoAnWebQuanLyKhachSan.API.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
+using System.Linq;
 
 namespace DoAnWebQuanLyKhachSan.API.Controllers
 {
@@ -46,7 +47,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers
         }
 
         [HttpPost("login")]
-        public async Task<ApiResult<object>> Login(TokenRequestParams parameters)
+        public async Task<ApiResult<object>> Login([FromBody] TokenRequestParams parameters)
         {
             if (!ModelState.IsValid)
             {
@@ -81,27 +82,20 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers
         public async Task<ApiResult<string>> forgotpassword(ForgotPasswordDto model)
         {
             ApiResult<string> result = new ApiResult<string>();
-            var a = await _authorizationService.forgotPassword(UserIdentity.Username, model);
+            var a = await _authorizationService.forgotPassword(string.Empty, model);
             if (a[0] == "1")
             {
-                UserEmailOptions options = new UserEmailOptions()
-                {
-                    ToEmails = model.Email,
-                    Subject = a[1]
-                };
+                var displayName = model.Email?.Split('@').FirstOrDefault() ?? "ban";
+                await _emailService.SendForgotPasswordEmail(model.Email, displayName, a[1]);
 
-                List<string> infor = new List<string>();
-                infor.Add("Success");
-                //await _emailService.SendMailConfirm(options, infor);
-
-                result.ResultObj = a[1];
-                result.Message = a[1];
+                result.ResultObj = string.Empty;
+                result.Message = "Mat khau moi da duoc gui vao email cua ban.";
                 result.statusCode = 200;
                 return result;
             }
             else
             {
-                result.ResultObj = a[1];
+                result.ResultObj = string.Empty;
                 result.Message = a[1];
                 result.statusCode = 404;
                 return result;

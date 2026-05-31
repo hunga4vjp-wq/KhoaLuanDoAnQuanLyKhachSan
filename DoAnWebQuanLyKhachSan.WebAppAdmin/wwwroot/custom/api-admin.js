@@ -12,21 +12,35 @@
     const loadingOverlayId = "app-global-api-loading";
     let pendingRequestCount = 0;
 
-    function getPrimaryStorage() {
-        return localStorage.getItem(accessTokenKey) || localStorage.getItem(legacyTokenKey)
-            ? localStorage
-            : sessionStorage;
+    function normalizePath(path) {
+        const normalized = String(path || "").toLowerCase().replace(/\/+$/, "");
+        return normalized || "/";
     }
 
-    function getAccessToken() {
-        return localStorage.getItem(accessTokenKey)
-            || localStorage.getItem(legacyTokenKey)
-            || sessionStorage.getItem(accessTokenKey)
-            || sessionStorage.getItem(legacyTokenKey)
-            || "";
+    function parseExpiryValue(currentUser) {
+        const rawValue = currentUser?.expiresString || currentUser?.expires || "";
+        if (!rawValue) {
+            return null;
+        }
+
+        const parsedDate = new Date(rawValue);
+        return Number.isNaN(parsedDate.getTime()) ? null : parsedDate;
     }
 
-    function getCurrentUser() {
+    function isCurrentUserExpired(currentUser) {
+        if (!currentUser) {
+            return false;
+        }
+
+        const expiryDate = parseExpiryValue(currentUser);
+        if (!expiryDate) {
+            return false;
+        }
+
+        return expiryDate.getTime() <= Date.now();
+    }
+
+    function getStoredCurrentUser() {
         const rawValue = localStorage.getItem(currentUserKey)
             || sessionStorage.getItem(currentUserKey);
 
@@ -39,6 +53,42 @@
         } catch (error) {
             return null;
         }
+    }
+
+    function getPrimaryStorage() {
+        return localStorage.getItem(accessTokenKey) || localStorage.getItem(legacyTokenKey)
+            ? localStorage
+            : sessionStorage;
+    }
+
+    function getAccessToken() {
+        const currentUser = getStoredCurrentUser();
+        if (isCurrentUserExpired(currentUser)) {
+            clearStorage(localStorage);
+            clearStorage(sessionStorage);
+            return "";
+        }
+
+        return localStorage.getItem(accessTokenKey)
+            || localStorage.getItem(legacyTokenKey)
+            || sessionStorage.getItem(accessTokenKey)
+            || sessionStorage.getItem(legacyTokenKey)
+            || "";
+    }
+
+    function getCurrentUser() {
+        const currentUser = getStoredCurrentUser();
+        if (!currentUser) {
+            return null;
+        }
+
+        if (isCurrentUserExpired(currentUser)) {
+            clearStorage(localStorage);
+            clearStorage(sessionStorage);
+            return null;
+        }
+
+        return currentUser;
     }
 
     function clearStorage(storage) {
@@ -101,6 +151,109 @@
 
         const normalizedUrl = (url || "").toLowerCase();
         return authExcludedPaths.some(path => normalizedUrl.includes(path));
+    }
+
+    function buildPrivilegeSet(privileges) {
+        return new Set((Array.isArray(privileges) ? privileges : [])
+            .filter(Boolean)
+            .map(privilege => String(privilege).trim()));
+    }
+
+    function hasAnyPrivilege(privilegeSet, privileges) {
+        return privileges.some(privilege => privilegeSet.has(privilege));
+    }
+
+    function hasPrivilegeGroup(privilegeSet, groups) {
+        return groups.every(group => hasAnyPrivilege(privilegeSet, group));
+    }
+
+    function resolveDefaultAdminPath(currentUser) {
+        const privilegeSet = buildPrivilegeSet(currentUser?.privileges);
+        const routes = [
+            {
+                path: "/Home/Index",
+                any: ["ViewDashboard", "ViewReport", "ViewRevenueReport"]
+            },
+            {
+                path: "/BookingRoom/BookingRoom",
+                all: [
+                    ["ViewBooking", "ManageBooking"],
+                    ["ViewRoom", "ManageRoom"]
+                ]
+            },
+            {
+                path: "/BookingRoom/CheckAvailableRoom",
+                any: ["ViewRoom", "ManageRoom"]
+            },
+            {
+                path: "/BookingRoom/Deposit",
+                any: ["ManageBooking"]
+            },
+            {
+                path: "/Invoice/Invoices",
+                any: ["ViewInvoice", "ManageInvoice", "CreateInvoice"]
+            },
+            {
+                path: "/Payment/Payments",
+                any: ["ViewPayment", "ManagePayment"]
+            },
+            {
+                path: "/Payment/PaymentQr",
+                any: ["ViewPayment", "ManagePayment"]
+            },
+            {
+                path: "/Room/Rooms",
+                any: ["ViewRoom", "ManageRoom"]
+            },
+            {
+                path: "/Room/RoomTypes",
+                any: ["ViewRoom", "ManageRoom"]
+            },
+            {
+                path: "/Room/RoomStatuses",
+                any: ["ViewRoom", "ManageRoom"]
+            },
+            {
+                path: "/Other/Services",
+                any: ["ViewService", "ManageService"]
+            },
+            {
+                path: "/Other/ServiceTypes",
+                any: ["ViewService", "ManageService"]
+            }
+        ];
+
+        const matchedRoute = routes.find(route => {
+            if (Array.isArray(route.all)) {
+                return hasPrivilegeGroup(privilegeSet, route.all);
+            }
+
+            return hasAnyPrivilege(privilegeSet, route.any || []);
+        });
+
+        return matchedRoute?.path || "/Auth/Login";
+    }
+
+    function bootstrapAuthSession() {
+        const currentPath = normalizePath(window.location.pathname);
+        const isAuthPage = authExcludedPaths.includes(currentPath);
+        const currentUser = getCurrentUser();
+        const token = getAccessToken();
+
+        if (isAuthPage) {
+            if (token && currentUser) {
+                const nextPath = resolveDefaultAdminPath(currentUser);
+                if (normalizePath(nextPath) !== currentPath) {
+                    window.location.replace(nextPath);
+                }
+            }
+
+            return;
+        }
+
+        if (!token || !currentUser) {
+            window.location.replace("/Auth/Login");
+        }
     }
 
     async function request(url, method, data, options) {
@@ -213,9 +366,16 @@
         },
         getRefreshToken() {
             return getPrimaryStorage().getItem(refreshTokenKey) || "";
+        },
+        isSessionExpired() {
+            return isCurrentUserExpired(getStoredCurrentUser());
+        },
+        resolveDefaultAdminPath() {
+            return resolveDefaultAdminPath(getCurrentUser());
         }
     };
 
     apiClient.Detete = apiClient.Delete;
     window.apiClient = apiClient;
+    bootstrapAuthSession();
 })(window);

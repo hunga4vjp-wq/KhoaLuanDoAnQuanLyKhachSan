@@ -15,6 +15,7 @@
     page.elements.detailAddress = document.getElementById("employeeDetailAddress");
     page.elements.detailNewPassword = document.getElementById("employeeDetailNewPassword");
     page.elements.detailBackgroundImage = document.getElementById("employeeDetailBackgroundImage");
+    page.elements.detailBackgroundImageFile = document.getElementById("employeeDetailBackgroundImageFile");
     page.elements.detailAvatarPreview = document.getElementById("employeeDetailAvatarPreview");
     page.elements.detailRoleIds = document.getElementById("employeeDetailRoleIds");
     page.elements.detailSaveButton = document.getElementById("employeeDetailSaveButton");
@@ -29,6 +30,7 @@
         detailAddress: page.elements.detailAddress,
         detailNewPassword: page.elements.detailNewPassword,
         detailBackgroundImage: page.elements.detailBackgroundImage,
+        detailBackgroundImageFile: page.elements.detailBackgroundImageFile,
         detailAvatarPreview: page.elements.detailAvatarPreview,
         detailRoleIds: page.elements.detailRoleIds,
         detailSaveButton: page.elements.detailSaveButton
@@ -37,6 +39,7 @@
     }
 
     page.state.detailSubmitting = false;
+    page.state.detailUploadingImage = false;
 
     page.showModal = page.showModal || function showModal(modalElement) {
         if (window.jQuery && typeof window.jQuery.fn.modal === "function") {
@@ -66,6 +69,7 @@
         page.elements.detailAddress.value = "";
         page.elements.detailNewPassword.value = "";
         page.elements.detailBackgroundImage.value = "";
+        page.elements.detailBackgroundImageFile.value = "";
         page.elements.detailAvatarPreview.src = page.resolveImageUrl("");
         page.renderDetailRoleOptions([]);
     };
@@ -140,7 +144,7 @@
     };
 
     page.submitEmployeeDetail = async function submitEmployeeDetail() {
-        if (page.state.detailSubmitting || !page.ensureAuthenticated()) {
+        if (page.state.detailSubmitting || page.state.detailUploadingImage || !page.ensureAuthenticated()) {
             return;
         }
 
@@ -174,8 +178,58 @@
         }
     };
 
+    page.uploadDetailAvatar = async function uploadDetailAvatar(file) {
+        if (!file) {
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        page.state.detailUploadingImage = true;
+        page.elements.detailBackgroundImageFile.disabled = true;
+        page.elements.detailSaveButton.disabled = true;
+
+        try {
+            const response = await fetch("/Employee/UploadAvatar", {
+                method: "POST",
+                body: formData
+            });
+
+            const contentType = response.headers.get("content-type") || "";
+            const responseData = contentType.includes("application/json")
+                ? await response.json()
+                : await response.text();
+
+            if (!response.ok) {
+                throw new Error(responseData?.message || "Không thể tải ảnh lên.");
+            }
+
+            const uploadedPath = responseData?.path || "";
+            if (!uploadedPath) {
+                throw new Error("Hệ thống không trả về đường dẫn ảnh.");
+            }
+
+            page.elements.detailBackgroundImage.value = uploadedPath;
+            page.elements.detailAvatarPreview.src = page.resolveImageUrl(uploadedPath);
+            page.notifier?.success("Tải ảnh đại diện thành công.");
+        } catch (error) {
+            console.error("Upload employee avatar failed:", error);
+            page.notifier?.error(error?.message || "Không thể tải ảnh đại diện.");
+        } finally {
+            page.state.detailUploadingImage = false;
+            page.elements.detailBackgroundImageFile.disabled = false;
+            page.elements.detailSaveButton.disabled = false;
+        }
+    };
+
     page.elements.detailBackgroundImage.addEventListener("input", () => {
         page.elements.detailAvatarPreview.src = page.resolveImageUrl(page.elements.detailBackgroundImage.value);
+    });
+
+    page.elements.detailBackgroundImageFile.addEventListener("change", event => {
+        const file = event.target.files?.[0];
+        page.uploadDetailAvatar(file);
     });
 
     page.elements.detailSaveButton.addEventListener("click", page.submitEmployeeDetail);

@@ -2,12 +2,14 @@ using DoAnWebQuanLyKhachSan.API.Commons;
 using DoAnWebQuanLyKhachSan.API.Helpers;
 using DoAnWebQuanLyKhachSan.Service;
 using DoAnWebQuanLyKhachSan.Service.Dtos.Client.Bookings;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 {
     [Route("api/client/booking")]
-	public class BookingController : BaseController
+    [Authorize]
+    public class BookingController : BaseController
 	{
 		private readonly ClientBookingService _clientBookingService;
 
@@ -29,6 +31,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 		}
 
 		[HttpPost]
+		[AllowAnonymous]
 		public async Task<ApiResult<ClientBookingResultDto>> CreateBooking([FromBody] ClientBookingCreateDto model)
 		{
 			if (!ModelState.IsValid)

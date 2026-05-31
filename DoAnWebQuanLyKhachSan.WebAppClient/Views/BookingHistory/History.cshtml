@@ -1,0 +1,425 @@
+﻿
+@{
+    ViewData["Title"] = "Lich su dat phong";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .history-hero {
+        padding: 72px 0 34px;
+        background: linear-gradient(135deg, rgba(15, 23, 42, 0.92), rgba(36, 59, 83, 0.78)), url('/images/room/room-b1.jpg') center/cover no-repeat;
+        color: #fff;
+    }
+
+    .history-hero__eyebrow {
+        display: inline-block;
+        margin-bottom: 14px;
+        letter-spacing: .18em;
+        text-transform: uppercase;
+        font-size: 12px;
+        font-weight: 700;
+        color: #dfa974;
+    }
+
+    .history-hero h1 {
+        margin: 0 0 12px;
+        font-family: "Lora", serif;
+        font-size: clamp(32px, 5vw, 52px);
+        color: #fff;
+    }
+
+    .history-hero p {
+        max-width: 640px;
+        margin: 0;
+        color: rgba(255, 255, 255, 0.82);
+        font-size: 16px;
+        line-height: 1.8;
+    }
+
+    .history-shell {
+        padding: 42px 0 72px;
+        background: #f8f5f0;
+    }
+
+    .history-toolbar,
+    .history-card {
+        background: #fff;
+        border-radius: 28px;
+        box-shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    .history-toolbar {
+        padding: 18px 18px 16px;
+        margin-bottom: 20px;
+        border: 1px solid rgba(17, 24, 39, 0.04);
+    }
+
+    .history-toolbar__header {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        align-items: flex-start;
+        margin-bottom: 16px;
+    }
+
+    .history-toolbar__title {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .history-toolbar__text {
+        margin: 6px 0 0;
+        color: #6b7280;
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .history-toolbar__grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.7fr) minmax(210px, 0.8fr) 150px;
+        gap: 14px;
+        align-items: end;
+    }
+
+    .history-field label {
+        display: block;
+        margin-bottom: 8px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        color: #6b7280;
+    }
+
+    .history-field--search {
+        position: relative;
+    }
+
+    .history-field input,
+    .history-field select {
+        width: 100%;
+        height: 58px;
+        padding: 0 18px;
+        border: 1px solid #e7d9c9;
+        border-radius: 18px;
+        background: #fcfaf7;
+        color: #111827;
+        font-size: 15px;
+        outline: none;
+        transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+    }
+
+    .history-field--search input {
+        padding-left: 52px;
+    }
+
+    .history-field--search::before {
+        content: "\f002";
+        position: absolute;
+        left: 18px;
+        bottom: 18px;
+        font-family: FontAwesome;
+        font-size: 15px;
+        color: #9ca3af;
+    }
+
+    .history-field input:focus,
+    .history-field select:focus {
+        border-color: #dfa974;
+        background: #fff;
+        box-shadow: 0 0 0 4px rgba(223, 169, 116, 0.15);
+    }
+
+    .history-button {
+        width: 100%;
+        height: 58px;
+        border: none;
+        border-radius: 18px;
+        background: linear-gradient(135deg, #dfa974, #c58a54);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        box-shadow: 0 14px 24px rgba(197, 138, 84, 0.22);
+        transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+    }
+
+    .history-button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 18px 28px rgba(197, 138, 84, 0.28);
+    }
+
+    .history-button:disabled {
+        opacity: .7;
+        cursor: wait;
+    }
+
+    .history-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: center;
+        margin-bottom: 14px;
+        padding: 0 6px;
+        color: #6b7280;
+    }
+
+    .history-meta strong {
+        color: #111827;
+        font-size: 18px;
+    }
+
+    #bookingHistoryCustomerMeta,
+    #bookingHistoryPagingMeta {
+        font-size: 14px;
+        line-height: 1.7;
+    }
+
+    .history-card {
+        overflow: hidden;
+        border: 1px solid rgba(17, 24, 39, 0.04);
+    }
+
+    .history-table-wrap {
+        overflow-x: auto;
+    }
+
+    .history-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .history-table th,
+    .history-table td {
+        padding: 18px 20px;
+        vertical-align: top;
+    }
+
+    .history-table thead th {
+        background: #f8efe5;
+        color: #8b5e34;
+        font-size: 12px;
+        letter-spacing: .1em;
+        text-transform: uppercase;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .history-table tbody tr + tr td {
+        border-top: 1px solid #edf2f7;
+    }
+
+    .history-booking-code {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 76px;
+        padding: 9px 14px;
+        border-radius: 999px;
+        background: #f7efe5;
+        color: #9a6b3f;
+        font-weight: 700;
+    }
+
+    .history-room {
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .history-subtext {
+        display: block;
+        margin-top: 6px;
+        color: #6b7280;
+        font-size: 13px;
+        line-height: 1.6;
+    }
+
+    .history-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 14px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+    }
+
+    .history-status--confirmed,
+    .history-status--paid {
+        background: #e8f7ee;
+        color: #177245;
+    }
+
+    .history-status--pending {
+        background: #fff5dd;
+        color: #a16207;
+    }
+
+    .history-status--cancelled {
+        background: #fde8e8;
+        color: #b42318;
+    }
+
+    .history-status--default {
+        background: #eef2f7;
+        color: #475467;
+    }
+
+    .history-empty,
+    .history-loading {
+        padding: 48px 24px;
+        text-align: center;
+        color: #6b7280;
+        font-size: 16px;
+    }
+
+    .history-pagination {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding: 18px 22px 22px;
+        background: #fff;
+    }
+
+    .history-pagination button {
+        min-width: 130px;
+        height: 44px;
+        border: 1px solid #eadbcc;
+        border-radius: 999px;
+        background: #fcfaf7;
+        color: #7c5a35;
+        font-weight: 700;
+    }
+
+    .history-pagination button:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
+    .history-action-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 132px;
+        height: 40px;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #dfa974, #c58a54);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .06em;
+        text-transform: uppercase;
+        box-shadow: 0 12px 22px rgba(197, 138, 84, 0.2);
+    }
+
+    .history-action-link:hover {
+        color: #fff;
+        transform: translateY(-1px);
+    }
+
+    .history-action-text {
+        color: #6b7280;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    @@media (max-width: 991.98px) {
+        .history-toolbar__header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .history-toolbar__grid {
+            grid-template-columns: 1fr;
+        }
+
+        .history-meta {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<section class="history-hero">
+    <div class="container">
+        <span class="history-hero__eyebrow">Booking Timeline</span>
+        <h1>Lich su dat phong</h1>
+        <p>Theo doi toan bo don dat, lich nhan phong, thanh toan va phan hoi cua ban trong mot man hinh.</p>
+    </div>
+</section>
+
+<section class="history-shell">
+    <div class="container">
+        <div class="history-toolbar">
+            <div class="history-toolbar__header">
+                <div>
+                    <h2 class="history-toolbar__title">Ban dieu khien lich su</h2>
+                    <p class="history-toolbar__text">Loc nhanh theo ma booking, ten phong hoac doi kieu sap xep ma khong can roi khoi trang.</p>
+                </div>
+            </div>
+            <form id="bookingHistoryFilterForm" class="history-toolbar__grid">
+                <div class="history-field history-field--search">
+                    <label for="historyKeyword">Tim kiem</label>
+                    <input id="historyKeyword" name="keyword" type="text" placeholder="Ma booking, ten phong, trang thai..." />
+                </div>
+                <div class="history-field">
+                    <label for="historySort">Sap xep</label>
+                    <select id="historySort" name="sort">
+                        <option value="DateBooking_desc">Moi nhat</option>
+                        <option value="DateBooking_asc">Cu nhat</option>
+                        <option value="DateStart_desc">Nhan phong gan nhat</option>
+                        <option value="DateStart_asc">Nhan phong xa nhat</option>
+                    </select>
+                </div>
+                <button id="bookingHistorySearchButton" class="history-button" type="submit">Lam moi</button>
+            </form>
+        </div>
+
+        <div class="history-meta">
+            <div>
+                <strong id="bookingHistorySummary">Dang tai lich su dat phong...</strong>
+                <div id="bookingHistoryCustomerMeta">Thong tin khach hang se hien tai day sau khi tai xong.</div>
+            </div>
+            <div id="bookingHistoryPagingMeta">Trang 1</div>
+        </div>
+
+        <div class="history-card">
+            <div class="history-table-wrap">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Booking</th>
+                            <th>Phong</th>
+                            <th>Ngay dat</th>
+                            <th>Luu tru</th>
+                            <th>Tai chinh</th>
+                            <th>Trang thai</th>
+                            <th>Phan hoi</th>
+                            <th>Hanh dong</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingHistoryTableBody">
+                        <tr>
+                            <td class="history-loading" colspan="8">Dang tai du lieu...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="history-pagination">
+                <button id="bookingHistoryPrevButton" type="button" disabled>Trang truoc</button>
+                <button id="bookingHistoryNextButton" type="button" disabled>Trang sau</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="~/custom/history/booking-history.js" asp-append-version="true"></script>
+}
+

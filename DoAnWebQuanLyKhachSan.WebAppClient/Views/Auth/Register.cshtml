@@ -1,0 +1,87 @@
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng kí</title>
+    <link href="https://fonts.googleapis.com/css?family=Lora:400,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Cabin:400,500,600,700&display=swap" rel="stylesheet">
+    <link href="~/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="~/css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="~/css/notification.css" type="text/css">
+    <link rel="stylesheet" href="~/css/auth.css" type="text/css">
+</head>
+<body class="auth-page">
+    <main class="auth-shell auth-shell--register">
+        <section class="auth-panel auth-panel--form">
+            <a class="auth-brand" href="/Home/Index">Sona Hotel</a>
+            <div class="auth-copy">
+                <span class="auth-kicker">Tạo tài khoản mới</span>
+                <h1>Đăng kí thành viên</h1>
+                <p>Hoàn tất thông tin để bắt đầu đặt phòng, theo dõi lịch sử giao dịch và nhận ưu đãi dành cho khách hàng thân thiết.</p>
+            </div>
+
+            <form id="registerForm" class="auth-form auth-form--register" novalidate>
+                <div class="auth-field-grid">
+                    <div class="auth-field">
+                        <label for="registerFullName">Họ và tên</label>
+                        <input id="registerFullName" name="fullName" type="text" placeholder="Nguyễn Văn A" required />
+                    </div>
+                    <div class="auth-field">
+                        <label for="registerUsername">Tên đăng nhập</label>
+                        <input id="registerUsername" name="username" type="text" placeholder="nguyenvana" required />
+                    </div>
+                    <div class="auth-field">
+                        <label for="registerEmail">Email</label>
+                        <input id="registerEmail" name="email" type="email" placeholder="email@example.com" required />
+                    </div>
+                    <div class="auth-field">
+                        <label for="registerPhoneNumber">Số điện thoại</label>
+                        <input id="registerPhoneNumber" name="phoneNumber" type="text" placeholder="0901234567" required />
+                    </div>
+                </div>
+                <div class="auth-field">
+                    <label for="registerAddress">Địa chỉ</label>
+                    <input id="registerAddress" name="address" type="text" placeholder="Quận 1, TP.HCM" required />
+                </div>
+                <div class="auth-field-grid">
+                    <div class="auth-field">
+                        <label for="registerPassword">Mật khẩu</label>
+                        <input id="registerPassword" name="password" type="password" placeholder="Tối thiểu 6 ký tự" required />
+                    </div>
+                    <div class="auth-field">
+                        <label for="registerConfirmPassword">Xác nhận mật khẩu</label>
+                        <input id="registerConfirmPassword" name="confirmPassword" type="password" placeholder="Nhập lại mật khẩu" required />
+                    </div>
+                </div>
+                <button id="registerSubmitButton" type="submit" class="auth-submit">Đăng kí</button>
+            </form>
+
+            <p class="auth-switch">
+                Đã có tài khoản?
+                <a href="/Auth/Login">Đăng nhập</a>
+            </p>
+        </section>
+
+        <section class="auth-panel auth-panel--visual">
+            <div class="auth-visual__content">
+                <span class="auth-kicker">Ưu đãi thành viên</span>
+                <h2>Nhận quyền truy cập nhanh hơn vào các lựa chọn phòng và ưu đãi theo mùa.</h2>
+                <ul class="auth-feature-list">
+                    <li>Lưu thông tin cá nhân cho những lần đặt tiếp theo.</li>
+                    <li>Theo dõi các lần đặt phòng trong cùng một tài khoản.</li>
+                    <li>Nhận thông báo xác nhận và hỗ trợ nhanh chóng khi cần.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script src="~/custom/notification.js" asp-append-version="true"></script>
+    <script src="~/custom/auth/auth-session.js" asp-append-version="true"></script>
+    <script src="~/custom/auth/register.js" asp-append-version="true"></script>
+</body>
+</html>

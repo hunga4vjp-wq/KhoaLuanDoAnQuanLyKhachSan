@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
     "use strict";
 
     const page = window.customerReviewPage;
@@ -27,7 +27,7 @@
         page.elements.reviewCount.textContent = String(count);
         page.elements.reviewAverageRating.textContent = average;
         page.elements.reviewLatestDate.textContent = page.formatDate(latest);
-        page.elements.historySummary.textContent = count > 0 ? `${count} Review của khách hàng đang chọn` : "Khách hàng này chưa có review.";
+        page.elements.historySummary.textContent = count > 0 ? `${count} review cua phong dang chon` : "Phong nay chua co review.";
     };
 
     page.renderHistoryRows = function renderHistoryRows(items) {
@@ -35,13 +35,14 @@
         page.renderReviewStats(reviews);
 
         if (reviews.length === 0) {
-            page.elements.historyList.innerHTML = `<div class="text-center text-muted py-5">Khách hàng này chưa có lịch sử review.</div>`;
+            page.elements.historyList.innerHTML = `<div class="text-center text-muted py-5">Phong nay chua co lich su review.</div>`;
             return;
         }
 
         page.elements.historyList.innerHTML = reviews.map(item => {
             const bookingId = item?.bookingId ?? item?.BookingId ?? "";
-            const roomName = item?.roomName ?? item?.RoomName ?? "";
+            const customerName = item?.customerName ?? item?.CustomerName ?? "";
+            const customerPhone = item?.customerPhone ?? item?.CustomerPhone ?? "";
             const feedback = item?.feedback ?? item?.Feedback ?? "";
             const rating = item?.rating ?? item?.Rating ?? 0;
             const createdAt = item?.createdAt ?? item?.CreatedAt ?? "";
@@ -51,8 +52,9 @@
                 <div class="review-history-item">
                     <div class="review-history-item-header">
                         <div>
-                            <div class="review-history-item-title">Booking #${bookingId} ${roomName ? `| Phong ${roomName}` : ""}</div>
+                            <div class="review-history-item-title">Booking #${bookingId} | ${page.formatValue(customerName)}</div>
                             <div class="review-history-item-meta">
+                                <div>SDT: ${page.formatValue(customerPhone)}</div>
                                 <div>Ngay tao: ${page.formatDate(createdAt)}</div>
                                 <div>Cap nhat: ${page.formatDate(updatedAt)}</div>
                             </div>
@@ -67,7 +69,7 @@
         }).join("");
     };
 
-    page.loadReviewHistory = async function loadReviewHistory(customerId) {
+    page.loadReviewHistory = async function loadReviewHistory(roomId) {
         if (!page.ensureAuthenticated()) {
             return;
         }
@@ -79,7 +81,7 @@
         page.elements.reviewLatestDate.textContent = "-";
 
         try {
-            const response = await apiClient.Get(`${page.reviewApiUrl}?page=1&itemsPerPage=100&customerId=${customerId}&sortBy=createdAt&sortDesc=true`);
+            const response = await apiClient.Get(`${page.reviewApiUrl}?page=1&itemsPerPage=100&roomId=${roomId}&sortBy=createdAt&sortDesc=true`);
             const result = page.getResultObject(response);
             const items = result?.data ?? result?.Data ?? [];
             page.renderHistoryRows(items);

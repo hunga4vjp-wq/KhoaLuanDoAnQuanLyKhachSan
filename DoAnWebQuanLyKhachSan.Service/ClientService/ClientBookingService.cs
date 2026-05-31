@@ -11,11 +11,13 @@ namespace DoAnWebQuanLyKhachSan.Service
     {
         private readonly HotelManagementRepository _repository;
         private readonly BaseService _baseService;
+        private readonly EmailService _emailService;
 
-        public ClientBookingService(HotelManagementRepository repository, IMapper mapper)
+        public ClientBookingService(HotelManagementRepository repository, IMapper mapper, EmailService emailService)
         {
             _repository = repository;
             _baseService = new BaseService(repository, mapper);
+            _emailService = emailService;
         }
 
         public async Task<ClientBookingDetailDto?> GetBookingById(int id)
@@ -25,19 +27,23 @@ namespace DoAnWebQuanLyKhachSan.Service
 
         public async Task<int?> CreateBooking(ClientBookingCreateDto model)
         {
-            var roomExists = await GetDbContext().Rooms.AsNoTracking().AnyAsync(x => x.id == model.RoomId);
-            if (!roomExists)
+            var db = GetDbContext();
+            var room = await db.Rooms.FirstOrDefaultAsync(x => x.id == model.RoomId);
+            if (room == null)
             {
                 return -2;
             }
 
+            string? voucherCode = null;
             if (model.VoucherId.HasValue)
             {
-                var voucher = await GetDbContext().Vouchers.AsNoTracking().FirstOrDefaultAsync(x => x.id == model.VoucherId.Value);
+                var voucher = await db.Vouchers.AsNoTracking().FirstOrDefaultAsync(x => x.id == model.VoucherId.Value);
                 if (voucher == null || !IsVoucherActive(voucher, model.DateStart))
                 {
                     return -3;
                 }
+
+                voucherCode = voucher.voucher_code;
             }
 
             var hasConflict = await GetDbContext().Bookings
@@ -56,7 +62,7 @@ namespace DoAnWebQuanLyKhachSan.Service
 
             var booking = new Booking
             {
-                customer_id = customer.id,
+                user_id = customer.userid,
                 room_id = model.RoomId,
                 date_booking = DateTime.Now,
                 date_start = model.DateStart,
@@ -65,8 +71,31 @@ namespace DoAnWebQuanLyKhachSan.Service
                 voucher_id = model.VoucherId
             };
 
-            GetDbContext().Bookings.Add(booking);
-            await GetDbContext().SaveChangesAsync();
+            db.Bookings.Add(booking);
+            room.room_status = "OCCUPIED";
+            await db.SaveChangesAsync();
+
+            if (!string.IsNullOrWhiteSpace(customer.mail))
+            {
+                try
+                {
+                    await _emailService.SendBookingCreatedEmail(
+                        customer.mail,
+                        customer.fullname ?? "Khach hang",
+                        booking.id,
+                        room.room_name ?? $"Phong {room.id}",
+                        room.price,
+                        model.DateStart,
+                        model.DateEnd,
+                        model.Deposit,
+                        voucherCode);
+                }
+                catch
+                {
+                    // Best-effort: khong de loi gui mail lam hong luong tao booking.
+                }
+            }
+
             return booking.id;
         }
 

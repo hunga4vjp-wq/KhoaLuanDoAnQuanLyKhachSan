@@ -2,6 +2,7 @@ using AutoMapper;
 using DoAnWebQuanLyKhachSan.Data;
 using DoAnWebQuanLyKhachSan.Data.Entities;
 using DoAnWebQuanLyKhachSan.Service.Dtos.Client.Reviews;
+using DoAnWebQuanLyKhachSan.Service.Dtos.Reviews;
 using DoAnWebQuanLyKhachSan.Utils.Service;
 using Microsoft.EntityFrameworkCore;
 
@@ -76,6 +77,41 @@ namespace DoAnWebQuanLyKhachSan.Service
         public async Task<ClientReviewResultDto?> GetReviewResult(int reviewId)
         {
             return await _baseService.FindAsync<Review, ClientReviewResultDto>(x => x.ReviewId == reviewId);
+        }
+
+        public async Task<List<ReviewGridDto>> GetReviewsByRoom(int roomId, int take = 10)
+        {
+            if (roomId <= 0)
+            {
+                return new List<ReviewGridDto>();
+            }
+
+            var pageSize = take > 0 ? take : 10;
+            var db = GetDbContext();
+
+            return await (from review in db.Reviews.AsNoTracking()
+                          join booking in db.Bookings.AsNoTracking() on review.booking_id equals booking.id
+                          join customerJoin in db.Customers.AsNoTracking() on booking.user_id equals customerJoin.userid into customerGroup
+                          from customer in customerGroup.DefaultIfEmpty()
+                          join roomJoin in db.Rooms.AsNoTracking() on booking.room_id equals roomJoin.id into roomGroup
+                          from room in roomGroup.DefaultIfEmpty()
+                          where booking.room_id == roomId
+                          orderby review.created_at descending
+                          select new ReviewGridDto
+                          {
+                              Id = review.id,
+                              BookingId = review.booking_id,
+                              CustomerId = review.customer_id,
+                              CustomerName = customer != null ? customer.fullname : string.Empty,
+                              CustomerPhone = customer != null ? customer.phone ?? string.Empty : string.Empty,
+                              RoomName = room != null ? room.room_name : string.Empty,
+                              Rating = review.rating,
+                              Feedback = review.feedback,
+                              CreatedAt = review.created_at,
+                              UpdatedAt = review.updated_at
+                          })
+                .Take(pageSize)
+                .ToListAsync();
         }
 
         private HotelManagementContext GetDbContext()

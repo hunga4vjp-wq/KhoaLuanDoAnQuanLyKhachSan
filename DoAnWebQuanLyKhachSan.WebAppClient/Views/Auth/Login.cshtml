@@ -1,0 +1,71 @@
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dang nhap</title>
+    <link href="https://fonts.googleapis.com/css?family=Lora:400,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Cabin:400,500,600,700&display=swap" rel="stylesheet">
+    <link href="~/css/bootstrap.min.css" rel="stylesheet" type="text/css" />
+    <link rel="stylesheet" href="~/css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="~/css/notification.css" type="text/css">
+    <link rel="stylesheet" href="~/css/auth.css" type="text/css">
+</head>
+<body class="auth-page">
+    <main class="auth-shell">
+        <section class="auth-panel auth-panel--form">
+            <a class="auth-brand" href="/Home/Index">Sona Hotel</a>
+            <div class="auth-copy">
+                <span class="auth-kicker">Chao mung tro lai</span>
+                <h1>Dang nhap tai khoan</h1>
+                <p>Su dung tai khoan cua ban de tiep tuc dat phong, xem lich su va theo doi trang thai don dat.</p>
+            </div>
+
+            <form id="loginForm" class="auth-form" novalidate>
+                <div class="auth-field">
+                    <label for="loginUsername">Ten dang nhap</label>
+                    <input id="loginUsername" name="username" type="text" placeholder="Nhap ten dang nhap" required />
+                </div>
+                <div class="auth-field">
+                    <label for="loginPassword">Mat khau</label>
+                    <div class="auth-password">
+                        <input id="loginPassword" name="password" type="password" placeholder="Nhap mat khau" required />
+                        <button id="loginPasswordToggle" class="auth-password__toggle" type="button" aria-label="Hien mat khau" aria-pressed="false">
+                            <i id="loginPasswordToggleIcon" class="fa fa-eye" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                <p class="auth-switch">
+                    <a href="/Auth/ForgotPassword">Quen mat khau?</a>
+                </p>
+                <button id="loginSubmitButton" type="submit" class="auth-submit">Dang nhap</button>
+            </form>
+
+            <p class="auth-switch">
+                Chua co tai khoan?
+                <a href="/Auth/Register">Dang ky ngay</a>
+            </p>
+        </section>
+
+        <section class="auth-panel auth-panel--visual">
+            <div class="auth-visual__content">
+                <span class="auth-kicker">Trai nghiem luu tru</span>
+                <h2>Khong gian nghi duong tinh te ngay giua trung tam thanh pho.</h2>
+                <ul class="auth-feature-list">
+                    <li>Dat phong nhanh voi thong tin luon duoc cap nhat.</li>
+                    <li>Theo doi lich su dat phong sau khi dang nhap.</li>
+                    <li>Nhan ho tro 24/7 tu doi ngu le tan va cham soc khach hang.</li>
+                </ul>
+            </div>
+        </section>
+    </main>
+
+    <script src="~/custom/notification.js" asp-append-version="true"></script>
+    <script src="~/custom/auth/auth-session.js" asp-append-version="true"></script>
+    <script src="~/custom/auth/login.js" asp-append-version="true"></script>
+</body>
+</html>
