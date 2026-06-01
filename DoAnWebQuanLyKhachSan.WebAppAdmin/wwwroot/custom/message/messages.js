@@ -30,7 +30,7 @@
             return true;
         }
 
-        page.notifier?.redirectWithNotification("/Auth/Login", "Phien dang nhap da het han.", "error");
+        page.notifier?.redirectWithNotification("/Auth/Login", "Phiên đăng nhập đã hết hạn.", "error");
         return false;
     };
 
@@ -171,7 +171,7 @@
         page.elements.threadSummary.textContent = `${threads.length} hội thoại`;
 
         if (threads.length === 0) {
-            page.elements.threadList.innerHTML = `<div class="text-center text-muted py-5">Khong co hoi thoai phu hop.</div>`;
+            page.elements.threadList.innerHTML = `<div class="text-center text-muted py-5">Không có hội thoại phù hợp.</div>`;
             return;
         }
 
@@ -205,9 +205,9 @@
         page.state.selectedCustomerName = customerName || "";
 
         if (!customerName) {
-            page.elements.selectedCustomerName.textContent = "Chua chon khach hang";
-            page.elements.selectedCustomerMeta.textContent = "Chon mot hoi thoai o cot ben phai de xem lich su chat.";
-            page.elements.chatSummary.textContent = "Chua chon hoi thoai.";
+            page.elements.selectedCustomerName.textContent = "Chưa chọn khách hàng";
+            page.elements.selectedCustomerMeta.textContent = "Chọn một hội thoại ở cột bên phải để xem lịch sử chat.";
+            page.elements.chatSummary.textContent = "Chưa chọn hội thoại.";
             page.renderThreads();
             return;
         }
@@ -216,7 +216,7 @@
         const latestMessage = messages[messages.length - 1];
         page.elements.selectedCustomerName.textContent = customerName;
         page.elements.selectedCustomerMeta.textContent = `${messages.length} tin nhan | Moi nhat: ${page.formatDateTime(latestMessage?.createDate ?? latestMessage?.CreateDate ?? "")}`;
-        page.elements.chatSummary.textContent = `${messages.length} tin nhan trong hoi thoai`;
+        page.elements.chatSummary.textContent = `${messages.length} tin nhan trong hội thoại`;
         page.renderThreads();
     };
 
@@ -225,8 +225,8 @@
             return;
         }
 
-        page.elements.threadList.innerHTML = `<div class="text-center text-muted py-5">Dang tai du lieu...</div>`;
-        page.elements.threadSummary.textContent = "Dang tai...";
+        page.elements.threadList.innerHTML = `<div class="text-center text-muted py-5">Đang tải dữ liệu...</div>`;
+        page.elements.threadSummary.textContent = "Đang tải...";
 
         try {
             const response = await apiClient.Get(`${page.messageApiUrl}?page=1&itemsPerPage=500&sortBy=createDate&sortDesc=true`);
@@ -246,8 +246,8 @@
             }
         } catch (error) {
             console.error("Load messages failed:", error);
-            page.elements.threadList.innerHTML = `<div class="text-center text-danger py-5">Khong the tai hoi thoai.</div>`;
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai hoi thoai.");
+            page.elements.threadList.innerHTML = `<div class="text-center text-danger py-5">Không thể tải hội thoại.</div>`;
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải hội thoại.");
         }
     };
 

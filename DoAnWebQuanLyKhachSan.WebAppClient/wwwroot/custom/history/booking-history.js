@@ -1,4 +1,4 @@
-﻿
+
 (function (window, document) {
     "use strict";
 
@@ -127,16 +127,16 @@
 
     function renderRows(items) {
         if (!items.length) {
-            renderEmpty("Khong tim thay lich su dat phong phu hop.");
+            renderEmpty("Kh�ng t�m th?y l?ch s? d?t ph�ng ph� h?p.");
             return;
         }
 
         tableBody.innerHTML = items.map(item => {
             const feedback = item.feedback || item.Feedback || "";
-            const status = item.status || item.Status || "Dang xu ly";
+            const status = item.status || item.Status || "�ang x? l�";
             const bookingId = item.bookingId ?? item.BookingId ?? "--";
             const invoiceId = item.invoiceId ?? item.InvoiceId;
-            const roomName = item.roomName || item.RoomName || "Dang cap nhat";
+            const roomName = item.roomName || item.RoomName || "�ang c?p nh?t";
             const dateBooking = formatDate(item.dateBooking ?? item.DateBooking);
             const dateStart = formatDate(item.dateStart ?? item.DateStart);
             const dateEnd = formatDate(item.dateEnd ?? item.DateEnd);
@@ -144,8 +144,8 @@
             const totalAmount = formatCurrency(item.totalAmount ?? item.TotalAmount);
             const canPay = !invoiceId && Number(bookingId) > 0;
             const actionMarkup = canPay
-                ? `<a class="history-action-link" href="/Payment/Checkout?bookingId=${encodeURIComponent(String(bookingId))}">Thanh toan ngay</a>`
-                : "<span class='history-action-text'>Da co giao dich</span>";
+                ? `<a class="history-action-link" href="/Payment/Checkout?bookingId=${encodeURIComponent(String(bookingId))}">Thanh to�n ngay</a>`
+                : "<span class='history-action-text'>�� c� giao d?ch</span>";
 
             return `
                 <tr>
@@ -161,17 +161,17 @@
                     </td>
                     <td>
                         <strong>${escapeHtml(dateStart)}</strong>
-                        <span class="history-subtext">den ${escapeHtml(dateEnd)}</span>
+                        <span class="history-subtext">d?n ${escapeHtml(dateEnd)}</span>
                     </td>
                     <td>
                         <strong>${escapeHtml(totalAmount)}</strong>
-                        <span class="history-subtext">Dat coc: ${escapeHtml(deposit)}</span>
+                        <span class="history-subtext">�?t c?c: ${escapeHtml(deposit)}</span>
                     </td>
                     <td>
                         <span class="history-status ${getStatusClass(status)}">${escapeHtml(status)}</span>
                     </td>
                     <td>
-                        ${feedback ? escapeHtml(feedback) : "<span class='history-subtext'>Chua co phan hoi</span>"}
+                        ${feedback ? escapeHtml(feedback) : "<span class='history-subtext'>Chua c� ph?n h?i</span>"}
                     </td>
                     <td>${actionMarkup}</td>
                 </tr>
@@ -186,11 +186,11 @@
         const totalPages = Math.max(1, Math.ceil(totalRows / state.itemsPerPage));
 
         summary.textContent = totalRows > 0
-            ? `Tim thay ${totalRows} lich su dat phong`
-            : "Chua co lich su dat phong";
+            ? `T�m th?y ${totalRows} l?ch s? d?t ph�ng`
+            : "Chua co l?ch s? d?t ph�ng";
 
         if (first) {
-            const name = first.customerName || first.CustomerName || "Khach hang";
+            const name = first.customerName || first.CustomerName || "Kh�ch h�ng";
             const mail = first.customerMail || first.CustomerMail || "--";
             const phone = first.customerPhone || first.CustomerPhone || "--";
             customerMeta.textContent = `${name} | ${mail} | ${phone}`;
@@ -199,7 +199,7 @@
             const userId = resolveUserId(session);
             customerMeta.textContent = userId > 0
                 ? `User ID: ${userId}`
-                : "Khong co user ID de truy van.";
+                : "Kh�ng c� user ID d? truy v?n.";
         }
 
         pagingMeta.textContent = `Trang ${currentPage}/${totalPages}`;
@@ -210,23 +210,23 @@
     async function loadHistory() {
         const session = getSession();
         if (!session?.accessToken) {
-            window.appNotifier?.redirectWithNotification("/Auth/Login", "Vui long dang nhap de xem lich su.", "warning");
+            window.appNotifier?.redirectWithNotification("/Auth/Login", "Vui l�ng dang nh?p d? xem l?ch s?.", "warning");
             return;
         }
 
         const userId = resolveUserId(session);
 
         if (!Number.isFinite(userId) || userId <= 0) {
-            renderEmpty("Khong co user ID trong phien dang nhap de truy van lich su.");
-            summary.textContent = "Khong the tai lich su dat phong";
-            customerMeta.textContent = "Session hien tai khong co user ID.";
+            renderEmpty("Kh�ng c� user ID trong phi�n dang nh?p d? truy v?n l?ch s?.");
+            summary.textContent = "Khong the tai l?ch s? d?t ph�ng";
+            customerMeta.textContent = "Phi�n hi?n t?i kh�ng c� user ID.";
             return;
         }
 
         setLoadingState(true);
         tableBody.innerHTML = `
             <tr>
-                <td class="history-loading" colspan="8">Dang tai du lieu...</td>
+                <td class="history-loading" colspan="8">�ang t?i d? li?u...</td>
             </tr>
         `;
 
@@ -255,7 +255,7 @@
 
             const payload = await response.json();
             const statusCode = Number(payload?.statusCode ?? payload?.StatusCode ?? response.status);
-            const message = payload?.message || payload?.Message || "Khong the tai lich su dat phong.";
+            const message = payload?.message || payload?.Message || "Khong the tai l?ch s? d?t ph�ng.";
             const result = payload?.resultObj ?? payload?.ResultObj ?? null;
 
             if (!response.ok || statusCode >= 400 || !result) {
@@ -269,9 +269,9 @@
             renderRows(state.data);
             updateMeta(state.data);
         } catch (error) {
-            summary.textContent = "Tai lich su that bai";
-            customerMeta.textContent = "Khong the ket noi den he thong lich su.";
-            renderEmpty(error?.message || "Khong the tai lich su dat phong.");
+            summary.textContent = "T?i l?ch s? th?t b?i";
+            customerMeta.textContent = "Khong the ket noi d?n he thong lich su.";
+            renderEmpty(error?.message || "Khong the tai l?ch s? d?t ph�ng.");
             prevButton.disabled = true;
             nextButton.disabled = true;
         } finally {

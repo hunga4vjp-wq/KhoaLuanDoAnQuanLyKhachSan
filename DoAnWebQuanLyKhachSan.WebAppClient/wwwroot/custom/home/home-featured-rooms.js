@@ -22,7 +22,7 @@
 
     function formatPrice(value) {
         return value === null || value === undefined
-            ? "Lien he"
+            ? "Liên hệ"
             : Number(value).toLocaleString("vi-VN");
     }
 
@@ -71,7 +71,7 @@
                 const data = await parseJsonResponse(response);
 
                 if (!response.ok) {
-                    throw new Error(data?.message || data?.Message || "Khong the tai du lieu.");
+                    throw new Error(data?.message || data?.Message || "Không thể tải dữ liệu.");
                 }
 
                 return data;
@@ -85,7 +85,7 @@
             }
         }
 
-        throw lastError || new Error("Khong the tai du lieu.");
+        throw lastError || new Error("Không thể tải dữ liệu.");
     }
 
     async function prefetchRoomDetail(roomId) {
@@ -97,7 +97,7 @@
 
         const room = data?.resultObj ?? data?.ResultObj;
         if (!room) {
-            throw new Error("Khong tim thay chi tiet phong.");
+            throw new Error("Không tìm thấy chi tiết phòng.");
         }
 
         window.sessionStorage.setItem(roomDetailCacheKey, JSON.stringify({
@@ -110,7 +110,7 @@
         const normalizedRooms = Array.isArray(rooms) ? rooms : [];
 
         if (normalizedRooms.length === 0) {
-            setState("Chua co du lieu phong de hien thi.", false);
+            setState("Chưa có dữ liệu phòng để hiển thị.", false);
             return;
         }
 
@@ -121,7 +121,7 @@
                         const roomId = room?.id ?? room?.Id ?? "";
                         const roomName = room?.roomName ?? room?.RoomName ?? "";
                         const roomTypeId = room?.roomTypeId ?? room?.RoomTypeId ?? "";
-                        const roomTypeName = room?.roomTypeName ?? room?.RoomTypeName ?? roomTypeId ?? "Loai phong";
+                        const roomTypeName = room?.roomTypeName ?? room?.RoomTypeName ?? roomTypeId ?? "Loại phòng";
                         const roomStatusName = room?.roomStatusName ?? room?.RoomStatusName ?? "";
                         const isAvailable = Boolean(room?.isAvailable ?? room?.IsAvailable);
                         const price = room?.price ?? room?.Price ?? null;
@@ -136,20 +136,20 @@
                                         <table>
                                             <tbody>
                                                 <tr>
-                                                    <td class="r-o">Phong:</td>
+                                                    <td class="r-o">Phòng:</td>
                                                     <td>${escapeHtml(roomName || `#${roomId}`)}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td class="r-o">Loai:</td>
+                                                    <td class="r-o">Loại:</td>
                                                     <td>${escapeHtml(roomTypeId || roomTypeName)}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td class="r-o">Trang thai:</td>
-                                                    <td>${escapeHtml(roomStatusName || (isAvailable ? "San sang" : "Dang cap nhat"))}</td>
+                                                    <td class="r-o">Trạng thái:</td>
+                                                    <td>${escapeHtml(roomStatusName || (isAvailable ? "Sẵn sàng" : "Đang cập nhật"))}</td>
                                                 </tr>
                                                 <tr>
-                                                    <td class="r-o">Kha dung:</td>
-                                                    <td>${isAvailable ? "Con phong" : "Khong kha dung"}</td>
+                                                    <td class="r-o">Khả dụng:</td>
+                                                    <td>${isAvailable ? "Còn phòng" : "Không khả dụng"}</td>
                                                 </tr>
                                             </tbody>
                                         </table>
@@ -165,7 +165,7 @@
     }
 
     async function loadFeaturedRooms() {
-        setState("Dang tai danh sach phong...", false);
+        setState("Đang tải danh sách phòng...", false);
 
         try {
             const data = await fetchJsonWithRetry(
@@ -184,8 +184,8 @@
             renderRooms(rooms);
         } catch (error) {
             const message = isNetworkError(error)
-                ? "Khong ket noi duoc den he thong phong. Vui long doi trong giay lat."
-                : (error?.message || "Khong the tai danh sach phong.");
+                ? "Không kết nối được đến hệ thống phòng. Vui lòng đợi trong giây lát."
+                : (error?.message || "Không thể tải danh sách phòng.");
             setState(message, true);
         }
     }
@@ -212,7 +212,7 @@
             await prefetchRoomDetail(roomId);
         } catch (error) {
             if (!isNetworkError(error)) {
-                notifier?.error(error?.message || "Khong the tai chi tiet phong.");
+                notifier?.error(error?.message || "Không thể tải chi tiết phòng.");
             }
         } finally {
             trigger.textContent = originalText;

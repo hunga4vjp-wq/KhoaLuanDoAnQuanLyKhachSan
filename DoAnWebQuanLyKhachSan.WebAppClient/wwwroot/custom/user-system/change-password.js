@@ -1,4 +1,4 @@
-﻿
+
 (function (window, document) {
     "use strict";
 
@@ -12,7 +12,7 @@
 
     const session = window.webAppClientAuth?.getSession?.() || null;
     if (!session?.accessToken) {
-        window.appNotifier?.redirectWithNotification("/Auth/Login", "Vui long dang nhap de doi mat khau.", "warning");
+        window.appNotifier?.redirectWithNotification("/Auth/Login", "Vui lòng đăng nhập để đổi mật khẩu.", "warning");
         return;
     }
 
@@ -33,7 +33,7 @@
 
         const isHidden = input.type === "password";
         input.type = isHidden ? "text" : "password";
-        button.setAttribute("aria-label", isHidden ? "An mat khau" : "Hien mat khau");
+        button.setAttribute("aria-label", isHidden ? "Ẩn mật khẩu" : "Hiện mật khẩu");
         button.setAttribute("aria-pressed", isHidden ? "true" : "false");
         icon.className = isHidden ? "fa fa-eye-slash" : "fa fa-eye";
     });
@@ -46,17 +46,17 @@
         const confirmPassword = String(form.confirmPassword?.value || "");
 
         if (!oldPassword || !newPassword || !confirmPassword) {
-            window.appNotifier?.warning("Vui long nhap day du thong tin.");
+            window.appNotifier?.warning("Vui lòng nhập đầy đủ thông tin.");
             return;
         }
 
         if (newPassword.length < 6) {
-            window.appNotifier?.warning("Mat khau moi phai co it nhat 6 ky tu.");
+            window.appNotifier?.warning("Mật khẩu mới phải có ít nhất 6 ký tự.");
             return;
         }
 
         if (newPassword !== confirmPassword) {
-            window.appNotifier?.warning("Xac nhan mat khau moi khong khop.");
+            window.appNotifier?.warning("Xác nhận mật khẩu mới không khớp.");
             return;
         }
 
@@ -78,7 +78,7 @@
 
             const data = await response.json();
             const statusCode = Number(data?.statusCode ?? data?.StatusCode ?? response.status);
-            const message = data?.message || data?.Message || "Doi mat khau that bai.";
+            const message = data?.message || data?.Message || "Đổi mật khẩu thất bại.";
 
             if (!response.ok || statusCode >= 400) {
                 throw new Error(message);
@@ -87,7 +87,7 @@
             form.reset();
             window.appNotifier?.success(message, 3000);
         } catch (error) {
-            window.appNotifier?.error(error?.message || "Doi mat khau that bai.");
+            window.appNotifier?.error(error?.message || "Đổi mật khẩu thất bại.");
         } finally {
             submitButton.disabled = false;
         }

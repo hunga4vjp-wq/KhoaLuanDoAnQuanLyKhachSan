@@ -6,7 +6,5 @@ namespace DoAnWebQuanLyKhachSan.Service.Dtos.Payments
 		public string? AccountName { get; set; }
 		public string? AccountNumber { get; set; }
 		public string? BankName { get; set; }
-		public string? QrContent { get; set; }
-		public string? Note { get; set; }
 	}
 }

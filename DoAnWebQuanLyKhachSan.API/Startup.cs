@@ -99,6 +99,7 @@ namespace DoAnWebQuanLyKhachSan.API
 			services.AddScoped<OtherService>();
 			services.AddScoped<DashboardService>();
 			services.AddScoped<BookingRoomService>();
+			services.AddScoped<RoomStatusSyncService>();
 			services.AddScoped<EmailService>();
 			services.AddScoped<ClientRoomService>();
 			services.AddScoped<ClientBookingService>();
@@ -157,6 +158,8 @@ namespace DoAnWebQuanLyKhachSan.API
 				app.UseDeveloperExceptionPage();
 			}
 
+			SyncRoomStatusesOnStartup(app);
+
 			app.UseSwagger();
 			app.UseSwaggerUI(c =>
 			{
@@ -177,6 +180,22 @@ namespace DoAnWebQuanLyKhachSan.API
 			app.UseMvc();
 
 			//DbInitializer.Initialize(app.ApplicationServices);
+		}
+
+		private static void SyncRoomStatusesOnStartup(IApplicationBuilder app)
+		{
+			using var scope = app.ApplicationServices.CreateScope();
+			var logger = scope.ServiceProvider.GetRequiredService<ILogger<Startup>>();
+			try
+			{
+				var syncService = scope.ServiceProvider.GetRequiredService<RoomStatusSyncService>();
+				var updatedCount = syncService.SyncAsync().GetAwaiter().GetResult();
+				logger.LogInformation("Room status sync completed on startup. Updated {UpdatedCount} room(s).", updatedCount);
+			}
+			catch (Exception ex)
+			{
+				logger.LogError(ex, "Room status sync failed during API startup.");
+			}
 		}
 
 		public void ConfigureJwtAuthService(IServiceCollection services)

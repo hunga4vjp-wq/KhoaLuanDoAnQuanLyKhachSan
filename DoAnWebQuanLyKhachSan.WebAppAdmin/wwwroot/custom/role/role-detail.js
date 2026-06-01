@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.rolePage;
@@ -44,7 +44,7 @@
             page.showModal(page.elements.detailModal);
         } catch (error) {
             console.error("Load role detail failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai chi tiet vai tro.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải chi tiết vai trò.");
         }
     };
 
@@ -60,12 +60,12 @@
         };
 
         if (!roleId) {
-            page.notifier?.error("Khong xac dinh duoc vai tro can cap nhat.");
+            page.notifier?.error("Không xác định được vai trò cần cập nhật.");
             return;
         }
 
         if (!payload.name) {
-            page.notifier?.warning?.("Ten vai tro khong duoc de trong.") || page.notifier?.error("Ten vai tro khong duoc de trong.");
+            page.notifier?.warning?.("Tên vai trò không được để trống.") || page.notifier?.error("Tên vai trò không được để trống.");
             return;
         }
 
@@ -75,11 +75,11 @@
         try {
             await apiClient.Put(`${page.roleApiUrl}/${roleId}`, payload);
             page.hideModal(page.elements.detailModal);
-            page.notifier?.success("Cap nhat vai tro thanh cong.");
+            page.notifier?.success("Cập nhật vai trò thành công.");
             await page.loadRoles();
         } catch (error) {
             console.error("Update role failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the cap nhat vai tro.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể cập nhật vai trò.");
         } finally {
             page.state.detailSubmitting = false;
             page.elements.detailSaveButton.disabled = false;

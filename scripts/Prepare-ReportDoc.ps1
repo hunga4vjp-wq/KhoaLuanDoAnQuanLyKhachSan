@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$SourceDocx = "Bao_Cao_Khoa_Luan_QLKS.docx",
     [string]$OutputDocx = "Bao_Cao_Khoa_Luan_QLKS_working.docx"
 )
@@ -29,7 +29,9 @@ $docXmlPath = Join-Path $extractPath "word\document.xml"
 $relsPath = Join-Path $extractPath "word\_rels\document.xml.rels"
 $mediaPath = Join-Path $extractPath "word\media"
 
-[xml]$doc = Get-Content -LiteralPath $docXmlPath
+$doc = New-Object System.Xml.XmlDocument
+$doc.PreserveWhitespace = $true
+$doc.Load($docXmlPath)
 $nsUri = "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
 $relNsUri = "http://schemas.openxmlformats.org/package/2006/relationships"
 $xmlNs = New-Object System.Xml.XmlNamespaceManager($doc.NameTable)
@@ -83,7 +85,7 @@ function New-Paragraph {
     $p = $Document.CreateElement("w", "p", $nsUri)
     $pPr = $Document.CreateElement("w", "pPr", $nsUri)
     $pStyle = $Document.CreateElement("w", "pStyle", $nsUri)
-    $pStyle.SetAttribute("val", $nsUri, $Style)
+    [void]$pStyle.SetAttribute("val", $nsUri, $Style)
     $pPr.AppendChild($pStyle) | Out-Null
 
     if ($PageBreakBefore) {
@@ -99,7 +101,7 @@ function New-Paragraph {
         if ($Text.StartsWith(" ") -or $Text.EndsWith(" ")) {
             $spaceAttr = $Document.CreateAttribute("xml", "space", "http://www.w3.org/XML/1998/namespace")
             $spaceAttr.Value = "preserve"
-            $t.Attributes.Append($spaceAttr) | Out-Null
+            [void]$t.Attributes.Append($spaceAttr)
         }
         $t.InnerText = $Text
         $r.AppendChild($t) | Out-Null
@@ -125,7 +127,7 @@ function New-FieldParagraph {
 
     $r1 = $Document.CreateElement("w", "r", $nsUri)
     $fldBegin = $Document.CreateElement("w", "fldChar", $nsUri)
-    $fldBegin.SetAttribute("fldCharType", $nsUri, "begin")
+    [void]$fldBegin.SetAttribute("fldCharType", $nsUri, "begin")
     $r1.AppendChild($fldBegin) | Out-Null
     $p.AppendChild($r1) | Out-Null
 
@@ -133,14 +135,14 @@ function New-FieldParagraph {
     $instr = $Document.CreateElement("w", "instrText", $nsUri)
     $spaceAttr = $Document.CreateAttribute("xml", "space", "http://www.w3.org/XML/1998/namespace")
     $spaceAttr.Value = "preserve"
-    $instr.Attributes.Append($spaceAttr) | Out-Null
+    [void]$instr.Attributes.Append($spaceAttr)
     $instr.InnerText = " $Instruction "
     $r2.AppendChild($instr) | Out-Null
     $p.AppendChild($r2) | Out-Null
 
     $r3 = $Document.CreateElement("w", "r", $nsUri)
     $fldSeparate = $Document.CreateElement("w", "fldChar", $nsUri)
-    $fldSeparate.SetAttribute("fldCharType", $nsUri, "separate")
+    [void]$fldSeparate.SetAttribute("fldCharType", $nsUri, "separate")
     $r3.AppendChild($fldSeparate) | Out-Null
     $p.AppendChild($r3) | Out-Null
 
@@ -152,7 +154,7 @@ function New-FieldParagraph {
 
     $r5 = $Document.CreateElement("w", "r", $nsUri)
     $fldEnd = $Document.CreateElement("w", "fldChar", $nsUri)
-    $fldEnd.SetAttribute("fldCharType", $nsUri, "end")
+    [void]$fldEnd.SetAttribute("fldCharType", $nsUri, "end")
     $r5.AppendChild($fldEnd) | Out-Null
     $p.AppendChild($r5) | Out-Null
 
@@ -161,62 +163,62 @@ function New-FieldParagraph {
 }
 
 $outline = @(
-    @{ Style = "Heading1"; Text = "LOI CAM ON"; PageBreak = $true },
-    @{ Style = "Heading1"; Text = "PHAN MO DAU"; PageBreak = $true },
-    @{ Style = "Heading2"; Text = "1. Ly do chon de tai" },
-    @{ Style = "Heading2"; Text = "2. Muc tieu nghien cuu" },
-    @{ Style = "Heading2"; Text = "3. Pham vi va doi tuong nghien cuu" },
-    @{ Style = "Heading2"; Text = "4. Phuong phap thuc hien" },
-    @{ Style = "Heading2"; Text = "5. Cau truc bao cao" },
-    @{ Style = "Heading1"; Text = "Chuong 1. TONG QUAN DE TAI VA CONG NGHE SU DUNG"; PageBreak = $true },
-    @{ Style = "Heading2"; Text = "1.1. Bai toan quan ly khach san" },
-    @{ Style = "Heading3"; Text = "1.1.1. Boi canh bai toan" },
-    @{ Style = "Heading3"; Text = "1.1.2. Muc tieu cua he thong" },
-    @{ Style = "Heading3"; Text = "1.1.3. Yeu cau chuc nang tong quat" },
-    @{ Style = "Heading2"; Text = "1.2. Kien truc tong the he thong" },
-    @{ Style = "Heading2"; Text = "1.3. Cong nghe su dung" },
+    @{ Style = "Heading1"; Text = "LỜI CẢM ƠN"; PageBreak = $true },
+    @{ Style = "Heading1"; Text = "PHẦN MỞ ĐẦU"; PageBreak = $true },
+    @{ Style = "Heading2"; Text = "1. Lý do chọn đề tài" },
+    @{ Style = "Heading2"; Text = "2. Mục tiêu nghiên cứu" },
+    @{ Style = "Heading2"; Text = "3. Phạm vi và đối tượng nghiên cứu" },
+    @{ Style = "Heading2"; Text = "4. Phương pháp thực hiện" },
+    @{ Style = "Heading2"; Text = "5. Cấu trúc báo cáo" },
+    @{ Style = "Heading1"; Text = "Chương 1. TỔNG QUAN ĐỀ TÀI VÀ CÁC CÔNG NGHỆ SỬ DỤNG"; PageBreak = $true },
+    @{ Style = "Heading2"; Text = "1.1. Bài toán quản lý khách sạn" },
+    @{ Style = "Heading3"; Text = "1.1.1. Bối cảnh bài toán" },
+    @{ Style = "Heading3"; Text = "1.1.2. Mục tiêu của hệ thống" },
+    @{ Style = "Heading3"; Text = "1.1.3. Yêu cầu chức năng tổng quát" },
+    @{ Style = "Heading2"; Text = "1.2. Kiến trúc tổng thể hệ thống" },
+    @{ Style = "Heading2"; Text = "1.3. Công nghệ sử dụng" },
     @{ Style = "Heading3"; Text = "1.3.1. .NET 8" },
     @{ Style = "Heading3"; Text = "1.3.2. ASP.NET Core Web API" },
     @{ Style = "Heading3"; Text = "1.3.3. ASP.NET Core MVC" },
     @{ Style = "Heading3"; Text = "1.3.4. Entity Framework Core" },
     @{ Style = "Heading3"; Text = "1.3.5. SQL Server" },
-    @{ Style = "Heading3"; Text = "1.3.6. JWT Authentication va SignalR" },
-    @{ Style = "Heading2"; Text = "1.4. Tieu ket chuong 1" },
-    @{ Style = "Heading1"; Text = "Chuong 2. PHAN TICH, THIET KE VA CAI DAT HE THONG"; PageBreak = $true },
-    @{ Style = "Heading2"; Text = "2.1. Phan tich nghiep vu he thong" },
-    @{ Style = "Heading3"; Text = "2.1.1. Tac nhan cua he thong" },
+    @{ Style = "Heading3"; Text = "1.3.6. JWT Authentication và SignalR" },
+    @{ Style = "Heading2"; Text = "1.4. Tiểu kết chương 1" },
+    @{ Style = "Heading1"; Text = "Chương 2. PHÂN TÍCH, THIẾT KẾ VÀ CÀI ĐẶT HỆ THỐNG"; PageBreak = $true },
+    @{ Style = "Heading2"; Text = "2.1. Phân tích nghiệp vụ hệ thống" },
+    @{ Style = "Heading3"; Text = "2.1.1. Tác nhân của hệ thống" },
     @{ Style = "Heading3"; Text = "2.1.2. Use Case Diagram" },
-    @{ Style = "Heading3"; Text = "2.1.3. Dac ta chuc nang" },
+    @{ Style = "Heading3"; Text = "2.1.3. Đặc tả chức năng" },
     @{ Style = "Heading3"; Text = "2.1.4. Activity Diagram" },
     @{ Style = "Heading3"; Text = "2.1.5. Sequence Diagram" },
-    @{ Style = "Heading2"; Text = "2.2. Thiet ke co so du lieu" },
+    @{ Style = "Heading2"; Text = "2.2. Thiết kế cơ sở dữ liệu" },
     @{ Style = "Heading3"; Text = "2.2.1. ERD Database" },
-    @{ Style = "Heading3"; Text = "2.2.2. Mo ta cac bang du lieu chinh" },
-    @{ Style = "Heading2"; Text = "2.3. Cai dat he thong" },
-    @{ Style = "Heading3"; Text = "2.3.1. Cau truc solution" },
-    @{ Style = "Heading3"; Text = "2.3.2. Cai dat API" },
-    @{ Style = "Heading3"; Text = "2.3.3. Cai dat WebApp Admin" },
-    @{ Style = "Heading3"; Text = "2.3.4. Cai dat WebApp Client" },
-    @{ Style = "Heading3"; Text = "2.3.5. Danh gia ket qua dat duoc" },
-    @{ Style = "Heading2"; Text = "2.4. Tieu ket chuong 2" },
-    @{ Style = "Heading1"; Text = "KET LUAN VA HUONG PHAT TRIEN"; PageBreak = $true },
-    @{ Style = "Heading2"; Text = "1. Ket luan" },
-    @{ Style = "Heading2"; Text = "2. Han che" },
-    @{ Style = "Heading2"; Text = "3. Huong phat trien" },
-    @{ Style = "Heading1"; Text = "TAI LIEU THAM KHAO"; PageBreak = $true }
+    @{ Style = "Heading3"; Text = "2.2.2. Mô tả các bảng dữ liệu chính" },
+    @{ Style = "Heading2"; Text = "2.3. Cài đặt hệ thống" },
+    @{ Style = "Heading3"; Text = "2.3.1. Cấu trúc solution" },
+    @{ Style = "Heading3"; Text = "2.3.2. Cài đặt API" },
+    @{ Style = "Heading3"; Text = "2.3.3. Cài đặt WebApp Admin" },
+    @{ Style = "Heading3"; Text = "2.3.4. Cài đặt WebApp Client" },
+    @{ Style = "Heading3"; Text = "2.3.5. Đánh giá kết quả đạt được" },
+    @{ Style = "Heading2"; Text = "2.4. Tiểu kết chương 2" },
+    @{ Style = "Heading1"; Text = "KẾT LUẬN VÀ HƯỚNG PHÁT TRIỂN"; PageBreak = $true },
+    @{ Style = "Heading2"; Text = "1. Kết luận" },
+    @{ Style = "Heading2"; Text = "2. Hạn chế" },
+    @{ Style = "Heading2"; Text = "3. Hướng phát triển" },
+    @{ Style = "Heading1"; Text = "TÀI LIỆU THAM KHẢO"; PageBreak = $true }
 )
 
-$tocNodes = New-FieldParagraph -Document $doc -Title "MUC LUC" -Instruction 'TOC \o "1-3" \h \z \u' -PageBreakBefore
+$tocNodes = New-FieldParagraph -Document $doc -Title "MỤC LỤC" -Instruction 'TOC \o "1-3" \h \z \u' -PageBreakBefore
 foreach ($node in $tocNodes) {
     $body.AppendChild($node) | Out-Null
 }
 
-$figureNodes = New-FieldParagraph -Document $doc -Title "DANH MUC HINH ANH" -Instruction 'TOC \h \z \c "Hinh"' -PageBreakBefore
+$figureNodes = New-FieldParagraph -Document $doc -Title "DANH MỤC CÁC HÌNH ẢNH" -Instruction 'TOC \h \z \c "Hình"' -PageBreakBefore
 foreach ($node in $figureNodes) {
     $body.AppendChild($node) | Out-Null
 }
 
-$tableNodes = New-FieldParagraph -Document $doc -Title "DANH MUC BANG" -Instruction 'TOC \h \z \c "Bang"' -PageBreakBefore
+$tableNodes = New-FieldParagraph -Document $doc -Title "DANH MỤC BẢNG" -Instruction 'TOC \h \z \c "Bảng"' -PageBreakBefore
 foreach ($node in $tableNodes) {
     $body.AppendChild($node) | Out-Null
 }
@@ -232,7 +234,9 @@ if ($sectionProps -ne $null) {
 $doc.Save($docXmlPath)
 
 if (Test-Path $relsPath) {
-    [xml]$rels = Get-Content -LiteralPath $relsPath
+    $rels = New-Object System.Xml.XmlDocument
+    $rels.PreserveWhitespace = $true
+    $rels.Load($relsPath)
     $relNodes = @($rels.Relationships.Relationship)
     foreach ($rel in $relNodes) {
         if ($rel.Type -like "*/image") {

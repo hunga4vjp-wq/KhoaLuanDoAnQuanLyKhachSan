@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.customerPage;
@@ -46,7 +46,7 @@
         }
 
         if (!page.state.pendingDeleteId) {
-            page.notifier?.error("Khong xac dinh duoc khach hang can xoa.");
+            page.notifier?.error("Không xác định được khách hàng cần xóa.");
             return;
         }
 
@@ -56,12 +56,12 @@
         try {
             await apiClient.Delete(`${page.customerApiUrl}/${page.state.pendingDeleteId}`);
             page.hideModal(page.elements.deleteModal);
-            page.notifier?.success("Xoa khach hang thanh cong.");
+            page.notifier?.success("Xóa khách hàng thành công.");
             page.state.pendingDeleteId = null;
             await page.loadCustomers();
         } catch (error) {
             console.error("Delete customer failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the xoa khach hang.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể xóa khách hàng.");
         } finally {
             page.state.isDeleting = false;
             page.elements.deleteConfirmButton.disabled = false;

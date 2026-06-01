@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.otherServicePage;
@@ -45,7 +45,7 @@
     };
 
     page.renderDetailTypeOptions = function renderDetailTypeOptions() {
-        page.elements.detailType.innerHTML = ['<option value="">Khong chon loai dich vu</option>']
+        page.elements.detailType.innerHTML = ['<option value="">Khong chon loại dịch vụ</option>']
             .concat(page.state.serviceTypes.map(item => `<option value="${item.id}">${item.name}</option>`))
             .join("");
     };
@@ -72,7 +72,7 @@
             page.showModal(page.elements.detailModal);
         } catch (error) {
             console.error("Load service detail failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai chi tiet dich vu.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải chi tiết dịch vụ.");
         }
     };
 
@@ -90,15 +90,15 @@
 
     page.validateDetailPayload = function validateDetailPayload(payload) {
         if (!payload.nameService) {
-            return "Ten dich vu khong duoc de trong.";
+            return "Tên dịch vụ không được để trống.";
         }
 
         if (payload.price !== null && (!Number.isFinite(payload.price) || payload.price < 0)) {
-            return "Gia dich vu khong hop le.";
+            return "Gia dịch vụ không hợp lệ.";
         }
 
         if (payload.remainingInventory !== null && (!Number.isFinite(payload.remainingInventory) || payload.remainingInventory < 0)) {
-            return "Ton kho khong hop le.";
+            return "Ton kho không hợp lệ.";
         }
 
         return "";
@@ -111,7 +111,7 @@
 
         const serviceId = Number(page.elements.detailId.value);
         if (!serviceId) {
-            page.notifier?.error("Khong xac dinh duoc dich vu can cap nhat.");
+            page.notifier?.error("Không xác định được dịch vụ cần cập nhật.");
             return;
         }
 
@@ -128,11 +128,11 @@
         try {
             await apiClient.Put(`${page.otherApiUrl}/services/${serviceId}`, payload);
             page.hideModal(page.elements.detailModal);
-            page.notifier?.success("Cap nhat dich vu thanh cong.");
+            page.notifier?.success("Cập nhật dịch vụ thành công.");
             await page.loadServices();
         } catch (error) {
             console.error("Update service failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the cap nhat dich vu.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể cập nhật dịch vụ.");
         } finally {
             page.state.detailSubmitting = false;
             page.elements.detailUpdateButton.disabled = false;

@@ -176,12 +176,12 @@
         const currentPath = String(window.location.pathname || "").toLowerCase();
         const isHomePage = currentPath === "/" || currentPath === "/home" || currentPath === "/home/index";
         if (isHomePage) {
-            window.appNotifier?.warning("Phien dang nhap da het han. Vui long dang nhap lai.");
+            window.appNotifier?.warning("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
             return;
         }
 
         if (window.appNotifier?.redirectWithNotification) {
-            window.appNotifier.redirectWithNotification("/Home/Index", "Phien dang nhap da het han. Vui long dang nhap lai.", "warning");
+            window.appNotifier.redirectWithNotification("/Home/Index", "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.", "warning");
             return;
         }
 

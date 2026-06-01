@@ -30,7 +30,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		[CustomAuthorize(PrivilegeList.ViewPayment, PrivilegeList.ManagePayment)]
 		public async Task<ApiResult<PagingResult<PaymentGridDto>>> GetPayments([FromQuery] PaymentGridPagingDto pagingModel)
 		{
-			return Success(await _paymentService.GetPayments(pagingModel), "Lay danh sach thanh toan thanh cong.");
+			return Success(await _paymentService.GetPayments(pagingModel), "Lấy danh sách thanh toán thành công.");
 		}
 
 		/// <summary>
@@ -43,10 +43,10 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 			var payment = await _paymentService.GetPaymentById(id);
 			if (payment == null)
 			{
-				return Failure<PaymentDetailDto>(404, "Khong tim thay thanh toan.");
+				return Failure<PaymentDetailDto>(404, "Không tìm thấy thanh toán.");
 			}
 
-			return Success(payment, "Lay chi tiet thanh toan thanh cong.");
+			return Success(payment, "Lấy chi tiết thanh toán thành công.");
 		}
 
 		/// <summary>
@@ -58,21 +58,21 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		{
 			if (!ModelState.IsValid)
 			{
-				return Failure<int>(400, "Du lieu tao thanh toan khong hop le.");
+				return Failure<int>(400, "Dữ liệu tạo thanh toán không hợp lệ.");
 			}
 
 			var result = await _paymentService.CreatePayment(model);
 			if (!result.HasValue)
 			{
-				return Failure<int>(400, "Phuong thuc thanh toan khong hop le.");
+				return Failure<int>(400, "Phương thức thanh toán không hợp lệ.");
 			}
 
 			if (result.Value == -2)
 			{
-				return Failure<int>(400, "Thong tin thanh toan khong hop le voi phuong thuc da chon.");
+				return Failure<int>(400, "Thông tin thanh toán không hợp lệ với phương thức đã chon.");
 			}
 
-			return Success(result.Value, "Tao thanh toan thanh cong.", 201);
+			return Success(result.Value, "Tạo thanh toán thành công.", 201);
 		}
 
 		/// <summary>
@@ -84,21 +84,21 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		{
 			if (!ModelState.IsValid)
 			{
-				return Failure<bool>(400, "Du lieu cap nhat thanh toan khong hop le.");
+				return Failure<bool>(400, "Dữ liệu cập nhật thanh toán không hợp lệ.");
 			}
 
 			var updated = await _paymentService.UpdatePayment(id, model);
 			if (!updated.HasValue)
 			{
-				return Failure<bool>(404, "Khong tim thay thanh toan.");
+				return Failure<bool>(404, "Không tìm thấy thanh toán.");
 			}
 
 			if (!updated.Value)
 			{
-				return Failure<bool>(400, "Thong tin thanh toan khong hop le.");
+				return Failure<bool>(400, "Thông tin thanh toán không hợp lệ.");
 			}
 
-			return Success(true, "Cap nhat thanh toan thanh cong.");
+			return Success(true, "Cập nhật thanh toán thành công.");
 		}
 
 		/// <summary>
@@ -111,15 +111,15 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 			var deletedId = await _paymentService.DeletePayment(id);
 			if (!deletedId.HasValue)
 			{
-				return Failure<int>(404, "Khong tim thay thanh toan.");
+				return Failure<int>(404, "Không tìm thấy thanh toán.");
 			}
 
 			if (deletedId.Value == -2)
 			{
-				return Failure<int>(400, "Khong the xoa thanh toan da duoc gan vao hoa don.");
+				return Failure<int>(400, "Không thể xóa thanh toán đã được gán vào hóa đơn.");
 			}
 
-			return Success(deletedId.Value, "Xoa thanh toan thanh cong.");
+			return Success(deletedId.Value, "Xóa thanh toán thành công.");
 		}
 
 		/// <summary>
@@ -129,7 +129,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		[CustomAuthorize(PrivilegeList.ViewPayment, PrivilegeList.ManagePayment)]
 		public async Task<ApiResult<List<PaymentMethodDto>>> GetPaymentMethods()
 		{
-			return Success(await _paymentService.GetPaymentMethods(), "Lay danh sach phuong thuc thanh toan thanh cong.");
+			return Success(await _paymentService.GetPaymentMethods(), "Lấy danh sách phương thức thanh toán thành công.");
 		}
 
 		/// <summary>
@@ -142,10 +142,10 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 			var qr = await _paymentService.GetPaymentQr(id);
 			if (qr == null)
 			{
-				return Failure<PaymentQrDto>(404, "Khong tim thay thanh toan.");
+				return Failure<PaymentQrDto>(404, "Không tìm thấy thanh toán.");
 			}
 
-			return Success(qr, "Lay du lieu QR thanh cong.");
+			return Success(qr, "Lấy dữ liệu QR thành công.");
 		}
 	}
 }

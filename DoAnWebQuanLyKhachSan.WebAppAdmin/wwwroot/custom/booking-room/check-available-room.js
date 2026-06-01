@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const bookingRoomApiUrl = "https://localhost:7003/api/admin/booking-room";
@@ -58,7 +58,7 @@
 
     function formatCurrency(value) {
         if (value === null || value === undefined || value === "") {
-            return "Chưa cập nhật";
+            return "Chua cập nhật";
         }
 
         return new Intl.NumberFormat("vi-VN", {
@@ -104,7 +104,7 @@
     }
 
     function renderRoomTypes(roomTypes) {
-        const options = ['<option value="">Tất cả loại phòng</option>'];
+        const options = ['<option value="">Tất cả lo?i phòng</option>'];
 
         roomTypes.forEach(roomType => {
             const id = roomType?.id ?? roomType?.Id ?? "";
@@ -177,7 +177,7 @@
                                 <div class="check-room-meta-value">#${roomId}</div>
                             </div>
                             <div class="check-room-meta-card">
-                                <div class="check-room-meta-label">Loại</div>
+                                <div class="check-room-meta-label">Lo?i</div>
                                 <div class="check-room-meta-value">${roomTypeId}</div>
                             </div>
                         </div>

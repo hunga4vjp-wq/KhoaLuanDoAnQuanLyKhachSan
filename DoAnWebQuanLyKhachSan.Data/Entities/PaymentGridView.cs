@@ -8,7 +8,6 @@ namespace DoAnWebQuanLyKhachSan.Data.Entities
         public string AccountNumber { get; set; } = string.Empty;
         public string BankName { get; set; } = string.Empty;
         public string QrContent { get; set; } = string.Empty;
-        public string Note { get; set; } = string.Empty;
         public int? InvoiceId { get; set; }
     }
 }

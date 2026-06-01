@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = {
@@ -28,8 +28,6 @@
             formAccountName: document.getElementById("paymentFormAccountName"),
             formAccountNumber: document.getElementById("paymentFormAccountNumber"),
             formBankName: document.getElementById("paymentFormBankName"),
-            formQrContent: document.getElementById("paymentFormQrContent"),
-            formNote: document.getElementById("paymentFormNote"),
             formRuleText: document.getElementById("paymentFormRuleText"),
             submitButton: document.getElementById("paymentSubmitButton"),
             detailModal: document.getElementById("paymentDetailModal"),
@@ -39,7 +37,6 @@
             detailAccountNumber: document.getElementById("paymentDetailAccountNumber"),
             detailBankName: document.getElementById("paymentDetailBankName"),
             detailInvoiceId: document.getElementById("paymentDetailInvoiceId"),
-            detailNote: document.getElementById("paymentDetailNote"),
             detailQrContent: document.getElementById("paymentDetailQrContent"),
             detailQrLink: document.getElementById("paymentDetailQrLink"),
             deleteModal: document.getElementById("paymentDeleteModal"),
@@ -192,9 +189,9 @@
 
     page.renderTableLoading = function renderTableLoading() {
         page.elements.tableBody.innerHTML = `
-            <tr>
-                <td colspan="8" class="text-center text-muted">Đang tải dữ liệu...</td>
-            </tr>`;
+                <tr>
+                    <td colspan="7" class="text-center text-muted">Đang tải dữ liệu...</td>
+                </tr>`;
         page.elements.summary.textContent = "Đang tải dữ liệu...";
         page.elements.paginationInfo.textContent = "Đang tải dữ liệu...";
     };
@@ -224,7 +221,7 @@
         if (!Array.isArray(items) || items.length === 0) {
             page.elements.tableBody.innerHTML = `
                 <tr>
-                    <td colspan="8" class="text-center text-muted">Không có cấu hình thanh toán nào.</td>
+                    <td colspan="7" class="text-center text-muted">Không có cấu hình thanh toán nào.</td>
                 </tr>`;
             return;
         }
@@ -235,7 +232,6 @@
             const accountName = item?.accountName ?? item?.AccountName ?? "";
             const accountNumber = item?.accountNumber ?? item?.AccountNumber ?? "";
             const bankName = item?.bankName ?? item?.BankName ?? "";
-            const note = item?.note ?? item?.Note ?? "";
             const invoiceId = item?.invoiceId ?? item?.InvoiceId;
 
             return `
@@ -245,7 +241,6 @@
                     <td>${page.formatValue(accountName)}</td>
                     <td>${page.formatValue(accountNumber)}</td>
                     <td>${page.formatValue(bankName)}</td>
-                    <td>${page.formatValue(note)}</td>
                     <td>${invoiceId ? `#${invoiceId}` : "-"}</td>
                     <td class="text-center">
                         <button type="button" class="btn btn-outline-info btn-sm" data-action="detail" data-id="${id}" title="Chi tiết">
@@ -307,8 +302,8 @@
             console.error("Load payments failed:", error);
             page.elements.tableBody.innerHTML = `
                 <tr>
-                    <td colspan="8" class="text-center text-danger">Không thể tải danh sách thanh toán.</td>
-                </tr>`;
+                <td colspan="7" class="text-center text-danger">Không thể tải danh sách thanh toán.</td>
+            </tr>`;
             page.elements.summary.textContent = "Tải dữ liệu thất bại";
             page.elements.paginationInfo.textContent = "Không thể tải dữ liệu.";
             page.renderMethodStats([]);
@@ -320,27 +315,22 @@
         const method = page.elements.formMethod.value || "";
         const qrMethod = page.isQrMethod(method);
         const bankFieldGroups = document.querySelectorAll(".payment-bank-fields");
-        const qrFieldGroups = document.querySelectorAll(".payment-qr-fields");
 
         bankFieldGroups.forEach(element => {
-            element.style.display = qrMethod ? "" : "none";
+            element.style.display = qrMethod ? "" : "";
         });
-
-        qrFieldGroups.forEach(element => {
-            element.style.display = qrMethod ? "" : "none";
-        });
-
-        if (!qrMethod) {
-            page.elements.formRuleText.textContent = "Tiền mặt có thể để trống thông tin tài khoản.";
-            return;
-        }
 
         if ((method || "").toLowerCase() === "momo") {
-            page.elements.formRuleText.textContent = "Momo cần số ví, nhà cung cấp và có thể nhập QR riêng nếu đã có payload.";
+            page.elements.formRuleText.textContent = "Momo có thể khai báo số ví, tên chủ ví và nhà cung cấp. Các trường này đều không bắt buộc.";
             return;
         }
 
-        page.elements.formRuleText.textContent = "Chuyển khoản cần số tài khoản và tên ngân hàng. Nội dung QR có thể để trống để hệ thống tự tạo.";
+        if ((method || "").toLowerCase() === "banktransfer") {
+            page.elements.formRuleText.textContent = "Chuyển khoản có thể khai báo số tài khoản, tên tài khoản và ngân hàng để hệ thống tạo QR tự động.";
+            return;
+        }
+
+        page.elements.formRuleText.textContent = "Tiền mặt có thể để trống toàn bộ thông tin tài khoản.";
     };
 
     page.resetForm = function resetForm() {
@@ -349,8 +339,6 @@
         page.elements.formAccountName.value = "";
         page.elements.formAccountNumber.value = "";
         page.elements.formBankName.value = "";
-        page.elements.formQrContent.value = "";
-        page.elements.formNote.value = "";
         page.elements.formMethod.value = page.state.methods[0]?.value || "";
         page.elements.formKicker.textContent = "Create Payment";
         page.updateFormByMethod();
@@ -364,8 +352,6 @@
         page.elements.formAccountName.value = detail?.accountName ?? detail?.AccountName ?? "";
         page.elements.formAccountNumber.value = detail?.accountNumber ?? detail?.AccountNumber ?? "";
         page.elements.formBankName.value = detail?.bankName ?? detail?.BankName ?? "";
-        page.elements.formQrContent.value = detail?.qrContent ?? detail?.QrContent ?? "";
-        page.elements.formNote.value = detail?.note ?? detail?.Note ?? "";
         page.elements.formKicker.textContent = "Update Payment";
         page.updateFormByMethod();
         page.updateSubmitButtonState();
@@ -397,20 +383,13 @@
             method: page.elements.formMethod.value || "",
             accountName: page.elements.formAccountName.value.trim() || null,
             accountNumber: page.elements.formAccountNumber.value.trim() || null,
-            bankName: page.elements.formBankName.value.trim() || null,
-            qrContent: page.elements.formQrContent.value.trim() || null,
-            note: page.elements.formNote.value.trim() || null
+            bankName: page.elements.formBankName.value.trim() || null
         };
     };
 
     page.validateForm = function validateForm(payload) {
         if (!payload.method) {
             page.notifier?.warning("Vui lòng chọn phương thức thanh toán.");
-            return false;
-        }
-
-        if (page.isQrMethod(payload.method) && (!payload.accountNumber || !payload.bankName)) {
-            page.notifier?.warning("Phương thức online cần số tài khoản hoặc số ví và tên ngân hàng hoặc nhà cung cấp.");
             return false;
         }
 
@@ -475,7 +454,6 @@
 
             const invoiceId = detail?.invoiceId ?? detail?.InvoiceId;
             page.elements.detailInvoiceId.textContent = invoiceId ? `#${invoiceId}` : "-";
-            page.elements.detailNote.textContent = page.formatValue(detail?.note ?? detail?.Note);
             page.elements.detailQrContent.textContent = page.formatValue(detail?.qrContent ?? detail?.QrContent);
             page.elements.detailQrLink.href = `/Payment/PaymentQr?paymentId=${id}`;
             page.showModal(page.elements.detailModal);

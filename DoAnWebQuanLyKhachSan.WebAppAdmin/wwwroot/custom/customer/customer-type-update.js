@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.customerPage;
@@ -76,12 +76,12 @@
         const customerTypeId = Number(page.elements.typeSelect.value);
 
         if (!customerId) {
-            page.notifier?.error("Khong xac dinh duoc khach hang can cap nhat loai.");
+            page.notifier?.error("Không xác định được khách hàng cần cập nhật loại.");
             return;
         }
 
         if (!customerTypeId) {
-            page.notifier?.warning?.("Vui long chon loai khach hang.") || page.notifier?.error("Vui long chon loai khach hang.");
+            page.notifier?.warning?.("Vui lòng chọn loại khách hàng.") || page.notifier?.error("Vui lòng chọn loại khách hàng.");
             return;
         }
 
@@ -91,11 +91,11 @@
         try {
             await apiClient.Put(`${page.customerApiUrl}/${customerId}/type`, { customerTypeId: customerTypeId });
             page.hideModal(page.elements.typeModal);
-            page.notifier?.success("Cap nhat loai khach hang thanh cong.");
+            page.notifier?.success("Cập nhật loại khách hàng thành công.");
             await page.loadCustomers();
         } catch (error) {
             console.error("Update customer type failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the cap nhat loai khach hang.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể cập nhật loại khách hàng.");
         } finally {
             page.state.typeSubmitting = false;
             page.elements.typeUpdateButton.disabled = false;

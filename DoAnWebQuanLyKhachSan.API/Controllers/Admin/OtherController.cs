@@ -30,7 +30,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		[CustomAuthorize(PrivilegeList.ViewService, PrivilegeList.ManageService)]
 		public async Task<ApiResult<PagingResult<ServiceGridDto>>> GetServices([FromQuery] ServiceGridPagingDto pagingModel)
 		{
-			return Success(await _otherService.GetServices(pagingModel), "Lay danh sach dich vu thanh cong.");
+			return Success(await _otherService.GetServices(pagingModel), "Lấy danh sách dịch vụ thành công.");
 		}
 
 		/// <summary>
@@ -43,10 +43,10 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 			var service = await _otherService.GetServiceById(id);
 			if (service == null)
 			{
-				return Failure<ServiceDetailDto>(404, "Khong tim thay dich vu.");
+				return Failure<ServiceDetailDto>(404, "Không tìm thấy dịch vụ.");
 			}
 
-			return Success(service, "Lay chi tiet dich vu thanh cong.");
+			return Success(service, "Lấy chi tiết dịch vụ thành công.");
 		}
 
 		/// <summary>
@@ -58,21 +58,21 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		{
 			if (!ModelState.IsValid)
 			{
-				return Failure<int>(400, "Du lieu tao dich vu khong hop le.");
+				return Failure<int>(400, "Dữ liệu tạo dịch vụ không hợp lệ.");
 			}
 
 			if (string.IsNullOrWhiteSpace(model.NameService))
 			{
-				return Failure<int>(400, "Ten dich vu khong duoc de trong.");
+				return Failure<int>(400, "Tên dịch vụ không được để trống.");
 			}
 
 			var serviceId = await _otherService.CreateService(model);
 			if (!serviceId.HasValue)
 			{
-				return Failure<int>(400, "Loai dich vu khong hop le.");
+				return Failure<int>(400, "Loại dịch vụ không hợp lệ.");
 			}
 
-			return Success(serviceId.Value, "Tao dich vu thanh cong.", 201);
+			return Success(serviceId.Value, "Tạo dịch vụ thành công.", 201);
 		}
 
 		/// <summary>
@@ -84,26 +84,26 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		{
 			if (!ModelState.IsValid)
 			{
-				return Failure<bool>(400, "Du lieu cap nhat dich vu khong hop le.");
+				return Failure<bool>(400, "Dữ liệu cập nhật dịch vụ không hợp lệ.");
 			}
 
 			if (string.IsNullOrWhiteSpace(model.NameService))
 			{
-				return Failure<bool>(400, "Ten dich vu khong duoc de trong.");
+				return Failure<bool>(400, "Tên dịch vụ không được để trống.");
 			}
 
 			var updated = await _otherService.UpdateService(id, model);
 			if (!updated.HasValue)
 			{
-				return Failure<bool>(404, "Khong tim thay dich vu.");
+				return Failure<bool>(404, "Không tìm thấy dịch vụ.");
 			}
 
 			if (!updated.Value)
 			{
-				return Failure<bool>(400, "Loai dich vu khong hop le.");
+				return Failure<bool>(400, "Loại dịch vụ không hợp lệ.");
 			}
 
-			return Success(true, "Cap nhat dich vu thanh cong.");
+			return Success(true, "Cập nhật dịch vụ thành công.");
 		}
 
 		/// <summary>
@@ -116,15 +116,15 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 			var deletedId = await _otherService.DeleteService(id);
 			if (!deletedId.HasValue)
 			{
-				return Failure<int>(404, "Khong tim thay dich vu.");
+				return Failure<int>(404, "Không tìm thấy dịch vụ.");
 			}
 
 			if (deletedId.Value == -2)
 			{
-				return Failure<int>(400, "Khong the xoa dich vu da phat sinh ton kho hoac hoa don.");
+				return Failure<int>(400, "Không thể xóa dịch vụ đã phát sinh tồn kho hoặc hóa đơn.");
 			}
 
-			return Success(deletedId.Value, "Xoa dich vu thanh cong.");
+			return Success(deletedId.Value, "Xóa dịch vụ thành công.");
 		}
 
 		/// <summary>
@@ -134,7 +134,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		[CustomAuthorize(PrivilegeList.ViewService, PrivilegeList.ManageService)]
 		public async Task<ApiResult<List<ServiceTypeDto>>> GetServiceTypes()
 		{
-			return Success(await _otherService.GetServiceTypes(), "Lay danh sach loai dich vu thanh cong.");
+			return Success(await _otherService.GetServiceTypes(), "Lấy danh sách loại dịch vụ thành công.");
 		}
 	}
 }

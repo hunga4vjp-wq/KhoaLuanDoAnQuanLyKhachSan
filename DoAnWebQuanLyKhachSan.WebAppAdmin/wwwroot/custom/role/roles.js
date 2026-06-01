@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = {
@@ -44,7 +44,7 @@
             return true;
         }
 
-        page.notifier?.redirectWithNotification("/Auth/Login", "Phien dang nhap da het han.", "error");
+        page.notifier?.redirectWithNotification("/Auth/Login", "Phiên đăng nhập đã hết hạn.", "error");
         return false;
     };
 
@@ -94,8 +94,8 @@
         const startItem = page.state.totalRows === 0 ? 0 : ((page.state.page - 1) * page.state.itemsPerPage) + 1;
         const endItem = page.state.totalRows === 0 ? 0 : Math.min(page.state.page * page.state.itemsPerPage, page.state.totalRows);
 
-        page.elements.paginationInfo.textContent = `Hien thi ${startItem}-${endItem} tren ${page.state.totalRows} ket qua | Trang ${page.state.page}/${totalPages}`;
-        page.elements.summary.textContent = `Tong ${page.state.totalRows} vai tro`;
+        page.elements.paginationInfo.textContent = `Hiển thị ${startItem}-${endItem} tren ${page.state.totalRows} ket qua | Trang ${page.state.page}/${totalPages}`;
+        page.elements.summary.textContent = `Tổng ${page.state.totalRows} vai trò`;
         page.elements.totalCount.textContent = String(page.state.totalRows);
 
         const items = [page.createPaginationItem("Prev", page.state.page - 1, page.state.page <= 1, false)];
@@ -149,7 +149,7 @@
         if (!Array.isArray(items) || items.length === 0) {
             page.elements.tableBody.innerHTML = `
                 <tr>
-                    <td colspan="5" class="text-center text-muted">Khong co vai tro phu hop.</td>
+                    <td colspan="5" class="text-center text-muted">Không có vai trò phù hợp.</td>
                 </tr>`;
             return;
         }
@@ -165,7 +165,7 @@
                     <td>#${id}</td>
                     <td><div class="role-name">${page.escapeHtml(name)}</div></td>
                     <td><div class="role-description">${page.escapeHtml(page.formatValue(description))}</div></td>
-                    <td><span class="role-privilege-count">${privilegeCount} quyền</span></td>
+                    <td><span class="role-privilege-count">${privilegeCount} quy?n</span></td>
                     <td class="text-center">
                         <button type="button" class="btn btn-outline-info btn-sm" data-action="detail" data-id="${id}" title="Chi tiet">
                             <i class="fas fa-eye"></i>
@@ -173,7 +173,7 @@
                         <button type="button" class="btn btn-outline-warning btn-sm" data-action="privileges" data-id="${id}" title="Phan quyen">
                             <i class="fas fa-user-shield"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-danger btn-sm" data-action="delete" data-id="${id}" title="Xoa">
+                        <button type="button" class="btn btn-outline-danger btn-sm" data-action="delete" data-id="${id}" title="Xóa">
                             <i class="fas fa-trash-alt"></i>
                         </button>
                     </td>
@@ -184,10 +184,10 @@
     page.renderLoading = function renderLoading() {
         page.elements.tableBody.innerHTML = `
             <tr>
-                <td colspan="5" class="text-center text-muted">Dang tai du lieu...</td>
+                <td colspan="5" class="text-center text-muted">Đang tải dữ liệu...</td>
             </tr>`;
-        page.elements.summary.textContent = "Dang tai du lieu...";
-        page.elements.paginationInfo.textContent = "Dang tai du lieu...";
+        page.elements.summary.textContent = "Đang tải dữ liệu...";
+        page.elements.paginationInfo.textContent = "Đang tải dữ liệu...";
     };
 
     page.loadRoles = async function loadRoles() {
@@ -228,9 +228,9 @@
             console.error("Load roles failed:", error);
             page.elements.tableBody.innerHTML = `
                 <tr>
-                    <td colspan="5" class="text-center text-danger">Khong the tai danh sach vai tro.</td>
+                    <td colspan="5" class="text-center text-danger">Không thể tải danh sách vai trò.</td>
                 </tr>`;
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai danh sach vai tro.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải danh sách vai trò.");
         }
     };
 
@@ -320,7 +320,7 @@
             await page.loadRoles();
         } catch (error) {
             console.error("Role page initialization failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the khoi tao man vai tro.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể khởi tạo man vai trò.");
         }
     });
 })();

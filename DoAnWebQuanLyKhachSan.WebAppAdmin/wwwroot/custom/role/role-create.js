@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.rolePage;
@@ -46,7 +46,7 @@
         };
 
         if (!payload.name) {
-            page.notifier?.warning?.("Ten vai tro khong duoc de trong.") || page.notifier?.error("Ten vai tro khong duoc de trong.");
+            page.notifier?.warning?.("Tên vai trò không được để trống.") || page.notifier?.error("Tên vai trò không được để trống.");
             return;
         }
 
@@ -56,11 +56,11 @@
         try {
             await apiClient.Post(page.roleApiUrl, payload);
             page.hideModal(page.elements.createModal);
-            page.notifier?.success("Tao vai tro thanh cong.");
+            page.notifier?.success("Tạo vai trò thành công.");
             await page.loadRoles();
         } catch (error) {
             console.error("Create role failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tao vai tro.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tạo vai trò.");
         } finally {
             page.state.createSubmitting = false;
             page.elements.createSubmitButton.disabled = false;

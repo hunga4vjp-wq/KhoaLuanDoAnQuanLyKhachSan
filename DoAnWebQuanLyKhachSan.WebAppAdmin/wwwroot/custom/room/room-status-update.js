@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.roomPage;
@@ -77,12 +77,12 @@
         const roomStatusId = page.elements.statusSelect.value;
 
         if (!roomId) {
-            page.notifier?.error("Khong xac dinh duoc phong can cap nhat trang thai.");
+            page.notifier?.error("Không xác định được phòng cần cập nhật trạng thái.");
             return;
         }
 
         if (!roomStatusId) {
-            page.notifier?.warning?.("Vui long chon trang thai moi.") || page.notifier?.error("Vui long chon trang thai moi.");
+            page.notifier?.warning?.("Vui lòng chọn trạng thái mới.") || page.notifier?.error("Vui lòng chọn trạng thái mới.");
             return;
         }
 
@@ -92,11 +92,11 @@
         try {
             await apiClient.Put(`${page.roomApiUrl}/${roomId}/status`, { roomStatusId: roomStatusId });
             page.hideModal(page.elements.statusModal);
-            page.notifier?.success("Cap nhat trang thai phong thanh cong.");
+            page.notifier?.success("Cập nhật trạng thái phòng thành công.");
             await page.loadRooms();
         } catch (error) {
             console.error("Update room status failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the cap nhat trang thai phong.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể cập nhật trạng thái phòng.");
         } finally {
             page.state.statusSubmitting = false;
             page.elements.statusUpdateButton.disabled = false;

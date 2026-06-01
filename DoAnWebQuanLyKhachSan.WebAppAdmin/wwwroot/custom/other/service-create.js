@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = {
@@ -29,7 +29,7 @@
             return true;
         }
 
-        page.notifier?.redirectWithNotification("/Auth/Login", "Phien dang nhap da het han.", "error");
+        page.notifier?.redirectWithNotification("/Auth/Login", "Phiên đăng nhập đã hết hạn.", "error");
         return false;
     };
 
@@ -53,7 +53,7 @@
             id: item?.id ?? item?.Id ?? "",
             name: item?.name ?? item?.Name ?? ""
         }));
-        page.renderOptions(page.elements.type, page.state.serviceTypes, "Chon loai dich vu");
+        page.renderOptions(page.elements.type, page.state.serviceTypes, "Chon loại dịch vụ");
     };
 
     page.buildPayload = function buildPayload() {
@@ -70,15 +70,15 @@
 
     page.validatePayload = function validatePayload(payload) {
         if (!payload.nameService) {
-            return "Ten dich vu khong duoc de trong.";
+            return "Tên dịch vụ không được để trống.";
         }
 
         if (payload.price !== null && (!Number.isFinite(payload.price) || payload.price < 0)) {
-            return "Gia dich vu khong hop le.";
+            return "Giá dịch vụ không hợp lệ.";
         }
 
         if (payload.remainingInventory !== null && (!Number.isFinite(payload.remainingInventory) || payload.remainingInventory < 0)) {
-            return "Ton kho khong hop le.";
+            return "Tồn kho không hợp lệ.";
         }
 
         return "";
@@ -101,10 +101,10 @@
 
         try {
             await apiClient.Post(`${page.otherApiUrl}/services`, payload);
-            page.notifier?.redirectWithNotification("/Other/Services", "Tao dich vu thanh cong.", "success");
+            page.notifier?.redirectWithNotification("/Other/Services", "Tạo dịch vụ thành công.", "success");
         } catch (error) {
             console.error("Create service failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tao dich vu.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tạo dịch vụ.");
         } finally {
             page.state.isSubmitting = false;
             page.elements.submitButton.disabled = false;
@@ -133,7 +133,7 @@
             page.bindEvents();
         } catch (error) {
             console.error("Create service page initialization failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the khoi tao man tao dich vu.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể khởi tạo màn tạo dịch vụ.");
         }
     });
 })();

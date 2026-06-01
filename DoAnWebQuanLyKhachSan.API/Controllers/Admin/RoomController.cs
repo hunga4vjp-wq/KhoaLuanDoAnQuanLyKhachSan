@@ -16,7 +16,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		private readonly RoomService _roomService;
 
 		/// <summary>
-		/// Khoi tao controller quan ly phong.
+		/// Khoi tạo controller quản lý phòng.
 		/// </summary>
 		public RoomController(RoomService roomService)
 		{
@@ -24,27 +24,27 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		}
 
 		/// <summary>
-		/// Lay danh sach phong theo bo loc phan trang.
+		/// Lấy danh sách phòng theo bộ lọc phân trang.
 		/// </summary>
 		[HttpGet]
 		[CustomAuthorize(PrivilegeList.ViewRoom, PrivilegeList.ManageRoom)]
 		public async Task<ApiResult<PagingResult<RoomGridDto>>> GetRooms([FromQuery] RoomGridPagingDto pagingModel)
 		{
-			return Success(await _roomService.GetRooms(pagingModel), "Lay danh sach phong thanh cong.");
+			return Success(await _roomService.GetRooms(pagingModel), "Lấy danh sách phòng thành công.");
 		}
 
 		/// <summary>
-		/// Lay toan bo danh sach phong.
+		/// Lấy toàn bộ danh sách phòng.
 		/// </summary>
 		[HttpGet("all")]
 		[CustomAuthorize(PrivilegeList.ViewRoom, PrivilegeList.ManageRoom)]
 		public async Task<ApiResult<List<RoomGridDto>>> GetAllRooms()
 		{
-			return Success(await _roomService.GetAllRooms(), "Lay toan bo danh sach phong thanh cong.");
+			return Success(await _roomService.GetAllRooms(), "Lấy toàn bộ danh sách phòng thành công.");
 		}
 
 		/// <summary>
-		/// Lay thong tin chi tiet cua mot phong.
+		/// Lấy thông tin chi tiết của một phòng.
 		/// </summary>
 		[HttpGet("{id:int}")]
 		[CustomAuthorize(PrivilegeList.ViewRoom, PrivilegeList.ManageRoom)]
@@ -53,14 +53,14 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 			var room = await _roomService.GetRoomById(id);
 			if (room == null)
 			{
-				return Failure<RoomDetailDto>(404, "Khong tim thay phong.");
+				return Failure<RoomDetailDto>(404, "Không tìm thấy phòng.");
 			}
 
-			return Success(room, "Lay thong tin phong thanh cong.");
+			return Success(room, "Lấy thông tin phòng thành công.");
 		}
 
 		/// <summary>
-		/// Tao moi mot phong.
+		/// Tạo mới một phòng.
 		/// </summary>
 		[HttpPost]
 		[CustomAuthorize(PrivilegeList.ManageRoom)]
@@ -68,12 +68,12 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		{
 			if (!ModelState.IsValid)
 			{
-				return Failure<int>(400, "Du lieu dau vao khong hop le.");
+				return Failure<int>(400, "Dữ liệu đầu vào không hợp lệ.");
 			}
 
 			if (string.IsNullOrWhiteSpace(model.RoomName))
 			{
-				return Failure<int>(400, "Ten phong khong duoc de trong.");
+				return Failure<int>(400, "Tên phòng không được để trống.");
 			}
 
 			var roomId = await _roomService.CreateRoom(model);
@@ -81,23 +81,23 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 			{
 				if (roomId == -1)
 				{
-					return Failure<int>(400, "Ten phong da ton tai trong he thong. Vui long dat ten khac.");
+					return Failure<int>(400, "Tên phòng da tồn tại trong hệ thống. Vui lòng đặt tên khác.");
 				}
 				if (roomId == -2)
 				{
-					return Failure<int>(400, "Loai phong khong ton tai.");
+					return Failure<int>(400, "Loại phòng không tồn tại.");
 				}
 				if (roomId == -3)
 				{
-					return Failure<int>(400, "Trang thai phong khong ton tai.");
+					return Failure<int>(400, "Trạng thái phòng không tồn tại.");
 				}
 			}
 
-			return Success(roomId.Value, "Tao phong thanh cong.", 201);
+			return Success(roomId.Value, "Tạo phòng thành công.", 201);
 		}
 
 		/// <summary>
-		/// Cap nhat thong tin phong theo id.
+		/// Cập nhật thông tin phòng theo id.
 		/// </summary>
 		[HttpPut("{id:int}")]
 		[CustomAuthorize(PrivilegeList.ManageRoom)]
@@ -105,30 +105,30 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		{
 			if (!ModelState.IsValid)
 			{
-				return Failure<bool>(400, "Du lieu cap nhat phong khong hop le.");
+				return Failure<bool>(400, "Dữ liệu cập nhật phòng không hợp lệ.");
 			}
 
 			if (string.IsNullOrWhiteSpace(model.RoomName))
 			{
-				return Failure<bool>(400, "Ten phong khong duoc de trong.");
+				return Failure<bool>(400, "Tên phòng không được để trống.");
 			}
 
 			var updated = await _roomService.UpdateRoom(id, model);
 			if (!updated.HasValue)
 			{
-				return Failure<bool>(404, "Khong tim thay phong.");
+				return Failure<bool>(404, "Không tìm thấy phòng.");
 			}
 
 			if (!updated.Value)
 			{
-				return Failure<bool>(400, "Loai phong hoac trang thai phong khong hop le.");
+				return Failure<bool>(400, "Loại phòng hoặc trạng thái phòng không hợp lệ.");
 			}
 
-			return Success(true, "Cap nhat phong thanh cong.");
+			return Success(true, "Cập nhật phòng thành công.");
 		}
 
 		/// <summary>
-		/// Cap nhat trang thai phong theo id.
+		/// Cập nhật trạng thái phòng theo id.
 		/// </summary>
 		[HttpPut("{id:int}/status")]
 		[CustomAuthorize(PrivilegeList.ManageRoom)]
@@ -137,19 +137,19 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 			var updated = await _roomService.UpdateRoomStatus(id, model.RoomStatusId);
 			if (!updated.HasValue)
 			{
-				return Failure<bool>(404, "Khong tim thay phong.");
+				return Failure<bool>(404, "Không tìm thấy phòng.");
 			}
 
 			if (!updated.Value)
 			{
-				return Failure<bool>(400, "Trang thai phong khong hop le.");
+				return Failure<bool>(400, "Trạng thái phòng không hợp lệ.");
 			}
 
-			return Success(true, "Cap nhat trang thai phong thanh cong.");
+			return Success(true, "Cập nhật trạng thái phòng thành công.");
 		}
 
 		/// <summary>
-		/// Xoa mot phong theo id.
+		/// Xóa mot phòng theo id.
 		/// </summary>
 		[HttpDelete("{id:int}")]
 		[CustomAuthorize(PrivilegeList.ManageRoom)]
@@ -158,20 +158,20 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 			var deletedId = await _roomService.DeleteRoom(id);
 			if (!deletedId.HasValue)
 			{
-				return Failure<int>(404, "Khong tim thay phong.");
+				return Failure<int>(404, "Không tìm thấy phòng.");
 			}
 
-			return Success(deletedId.Value, "Xoa phong thanh cong.");
+			return Success(deletedId.Value, "Xóa phòng thành công.");
 		}
 
 		/// <summary>
-		/// Lay danh sach loai phong.
+		/// Lấy danh sách loại phòng.
 		/// </summary>
 		[HttpGet("types")]
 		[CustomAuthorize(PrivilegeList.ViewRoom, PrivilegeList.ManageRoom)]
 		public async Task<ApiResult<List<RoomTypeDto>>> GetRoomTypes()
 		{
-			return Success(await _roomService.GetRoomTypes(), "Lay danh sach loai phong thanh cong.");
+			return Success(await _roomService.GetRoomTypes(), "Lấy danh sách loại phòng thành công.");
 		}
 
 		[HttpPost("types")]
@@ -180,26 +180,26 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		{
 			if (!ModelState.IsValid)
 			{
-				return Failure<string>(400, "Du lieu tao loai phong khong hop le.");
+				return Failure<string>(400, "Dữ liệu tạo loại phòng không hợp lệ.");
 			}
 
 			if (string.IsNullOrWhiteSpace(model.Id))
 			{
-				return Failure<string>(400, "Ma loai phong khong duoc de trong.");
+				return Failure<string>(400, "Mã loại phòng không được để trống.");
 			}
 
 			if (string.IsNullOrWhiteSpace(model.Details))
 			{
-				return Failure<string>(400, "Ten loai phong khong duoc de trong.");
+				return Failure<string>(400, "Tên loại phòng không được để trống.");
 			}
 
 			var roomTypeId = await _roomService.CreateRoomType(model);
 			if (string.IsNullOrWhiteSpace(roomTypeId))
 			{
-				return Failure<string>(400, "Ma loai phong da ton tai.");
+				return Failure<string>(400, "Ma loại phòng da tồn tại.");
 			}
 
-			return Success(roomTypeId, "Tao loai phong thanh cong.", 201);
+			return Success(roomTypeId, "Tạo loại phòng thành công.", 201);
 		}
 
 		[HttpPut("types/{id}")]
@@ -208,21 +208,21 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		{
 			if (!ModelState.IsValid)
 			{
-				return Failure<bool>(400, "Du lieu cap nhat loai phong khong hop le.");
+				return Failure<bool>(400, "Dữ liệu cập nhật loại phòng không hợp lệ.");
 			}
 
 			if (string.IsNullOrWhiteSpace(model.Details))
 			{
-				return Failure<bool>(400, "Ten loai phong khong duoc de trong.");
+				return Failure<bool>(400, "Tên loại phòng không được để trống.");
 			}
 
 			var updated = await _roomService.UpdateRoomType(id, model);
 			if (!updated.HasValue)
 			{
-				return Failure<bool>(404, "Khong tim thay loai phong.");
+				return Failure<bool>(404, "Không tìm thấy loại phòng.");
 			}
 
-			return Success(true, "Cap nhat loai phong thanh cong.");
+			return Success(true, "Cập nhật loại phòng thành công.");
 		}
 
 		[HttpDelete("types/{id}")]
@@ -232,25 +232,25 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 			var deletedId = await _roomService.DeleteRoomType(id);
 			if (deletedId == null)
 			{
-				return Failure<string>(404, "Khong tim thay loai phong.");
+				return Failure<string>(404, "Không tìm thấy loại phòng.");
 			}
 
 			if (deletedId == "-2")
 			{
-				return Failure<string>(400, "Loai phong dang duoc su dung boi phong, khong the xoa.");
+				return Failure<string>(400, "Loại phòng đang được sử dụng bởi phòng, không thể xóa.");
 			}
 
-			return Success(deletedId, "Xoa loai phong thanh cong.");
+			return Success(deletedId, "Xóa loại phòng thành công.");
 		}
 
 		/// <summary>
-		/// Lay danh sach trang thai phong.
+		/// Lấy danh sách trạng thái phòng.
 		/// </summary>
 		[HttpGet("statuses")]
 		[CustomAuthorize(PrivilegeList.ViewRoom, PrivilegeList.ManageRoom)]
 		public async Task<ApiResult<List<RoomStatusDto>>> GetRoomStatuses()
 		{
-			return Success(await _roomService.GetRoomStatuses(), "Lay danh sach trang thai phong thanh cong.");
+			return Success(await _roomService.GetRoomStatuses(), "Lấy danh sách trạng thái phòng thành công.");
 		}
 	}
 }

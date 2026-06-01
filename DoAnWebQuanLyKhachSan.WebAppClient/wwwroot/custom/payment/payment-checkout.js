@@ -7,22 +7,19 @@
     const methodsContainer = document.getElementById("paymentMethodsContainer");
     const submitButton = document.getElementById("paymentSubmitButton");
     const resultSection = document.getElementById("paymentResultSection");
-    const accountNameInput = document.getElementById("paymentAccountName");
-    const accountNumberInput = document.getElementById("paymentAccountNumber");
-    const bankNameInput = document.getElementById("paymentBankName");
-    const qrContentInput = document.getElementById("paymentQrContent");
-    const noteInput = document.getElementById("paymentNote");
     const bookingIdElement = document.getElementById("paymentBookingId");
     const customerNameElement = document.getElementById("paymentCustomerName");
     const roomNameElement = document.getElementById("paymentRoomName");
     const roomPriceElement = document.getElementById("paymentRoomPrice");
     const stayDatesElement = document.getElementById("paymentStayDates");
     const depositElement = document.getElementById("paymentDeposit");
+    const qrImageElement = document.getElementById("paymentQrImage");
+    const qrEmptyElement = document.getElementById("paymentQrEmpty");
+    const qrContentElement = document.getElementById("paymentQrContent");
     const resultInvoiceIdElement = document.getElementById("paymentResultInvoiceId");
     const resultMethodElement = document.getElementById("paymentResultMethod");
     const resultTotalAmountElement = document.getElementById("paymentResultTotalAmount");
     const resultQrElement = document.getElementById("paymentResultQr");
-    const resultNoteElement = document.getElementById("paymentResultNote");
 
     if (!formElement || !methodsContainer || !submitButton || !stateElement) {
         return;
@@ -30,8 +27,8 @@
 
     const state = {
         bookingId: 0,
-        methods: [],
-        selectedMethod: ""
+        payments: [],
+        selectedPaymentId: 0
     };
 
     function getSession() {
@@ -80,6 +77,64 @@
         }).format(date);
     }
 
+    function formatValue(value) {
+        return value === null || value === undefined || value === "" ? "--" : String(value);
+    }
+
+    function normalizeMethodKey(method) {
+        return String(method || "")
+            .trim()
+            .toLowerCase()
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .replace(/[^a-z0-9]/g, "");
+    }
+
+    function formatMethod(method) {
+        const normalized = normalizeMethodKey(method);
+        if (normalized === "cash" || normalized === "tienmat") {
+            return "Ti?n m?t";
+        }
+
+        if (normalized === "banktransfer" || normalized === "chuyenkhoan") {
+            return "Chuy?n kho?n";
+        }
+
+        if (normalized === "momo") {
+            return "Momo";
+        }
+
+        if (normalized === "zalopay") {
+            return "Zalo Pay";
+        }
+
+        return formatValue(method);
+    }
+
+    function isBankTransfer(method) {
+        const normalized = normalizeMethodKey(method);
+        return normalized === "banktransfer"
+            || normalized === "chuyenkhoan"
+            || normalized === "momo"
+            || normalized === "zalopay";
+    }
+
+    function getMethodBadge(method) {
+        const normalized = normalizeMethodKey(method);
+        if (normalized === "banktransfer"
+            || normalized === "chuyenkhoan"
+            || normalized === "momo"
+            || normalized === "zalopay") {
+            return "QR";
+        }
+
+        if (normalized === "cash" || normalized === "tienmat") {
+            return "OFFLINE";
+        }
+
+        return "PAY";
+    }
+
     function setState(message, isError) {
         stateElement.textContent = message;
         stateElement.classList.toggle("is-error", Boolean(isError));
@@ -99,59 +154,81 @@
         });
     }
 
-    function syncMethodFields() {
-        const requiresTransferFields = state.selectedMethod === "Chuyen khoan" || state.selectedMethod === "Momo";
-        accountNameInput.disabled = !requiresTransferFields;
-        accountNumberInput.disabled = !requiresTransferFields;
-        bankNameInput.disabled = !requiresTransferFields;
-        qrContentInput.disabled = !requiresTransferFields;
+    function getResultObject(payload) {
+        return payload?.resultObj ?? payload?.ResultObj ?? payload ?? null;
+    }
 
-        if (!requiresTransferFields) {
-            accountNameInput.value = "";
-            accountNumberInput.value = "";
-            bankNameInput.value = "";
-            qrContentInput.value = "";
+    function buildQrContent(payment) {
+        if (!payment || !isBankTransfer(payment.method ?? payment.Method)) {
+            return "";
         }
+
+        const accountNumber = String(payment.accountNumber ?? payment.AccountNumber ?? "").trim();
+        if (!accountNumber) {
+            return "";
+        }
+
+        const bankName = String(payment.bankName ?? payment.BankName ?? "").trim();
+        const accountName = String(payment.accountName ?? payment.AccountName ?? "").trim();
+        return `BANK:${bankName}|ACCOUNT:${accountNumber}|NAME:${accountName}`;
+    }
+
+    function buildQrImageUrl(content) {
+        return `https://api.qrserver.com/v1/create-qr-code/?size=360x360&data=${encodeURIComponent(content)}`;
+    }
+
+    function getSelectedPayment() {
+        return state.payments.find(item => Number(item?.id ?? item?.Id) === Number(state.selectedPaymentId)) || null;
     }
 
     function renderMethods() {
-        if (!state.methods.length) {
-            methodsContainer.innerHTML = "<div class='payment-text'>Khong co phuong thuc thanh toan kha dung.</div>";
+        if (!state.payments.length) {
+            methodsContainer.innerHTML = "<div class='payment-text'>Kh�ng c� c?u h�nh thanh to�n kh? d?ng.</div>";
             return;
         }
 
-        methodsContainer.innerHTML = state.methods.map(method => {
-            const value = String(method?.value ?? method?.Value ?? "");
-            const name = String(method?.name ?? method?.Name ?? value);
-            const isSelected = value === state.selectedMethod;
-            const description = value === "Tien mat"
-                ? "Tao giao dich tai quay va ghi nhan da thu tien mat."
-                : value === "Chuyen khoan"
-                    ? "Nhap thong tin chuyen khoan de tao giao dich ngan hang."
-                    : "Su dung noi dung vi / QR de hoan tat thanh toan.";
+        methodsContainer.innerHTML = state.payments.map(payment => {
+            const id = Number(payment?.id ?? payment?.Id ?? 0);
+            const method = payment?.method ?? payment?.Method ?? "";
+            const accountName = payment?.accountName ?? payment?.AccountName ?? "";
+            const accountNumber = payment?.accountNumber ?? payment?.AccountNumber ?? "";
+            const bankName = payment?.bankName ?? payment?.BankName ?? "";
+            const selected = id === state.selectedPaymentId;
+            const title = formatMethod(method);
+            const provider = bankName || "Kh�ng c� nh� cung c?p";
+            const reference = accountNumber || "Kh�ng y�u c?u s? t�i kho?n";
 
             return `
-                <label class="payment-method${isSelected ? " is-selected" : ""}">
-                    <input type="radio" name="paymentMethod" value="${value}" ${isSelected ? "checked" : ""}>
+                <label class="payment-method${selected ? " is-selected" : ""}" data-payment-id="${id}">
                     <div class="payment-method__body">
-                        <span class="payment-method__name">${name}</span>
-                        <span class="payment-method__text">${description}</span>
+                        <div class="payment-method__content">
+                            <strong class="payment-method__name">${title}</strong>
+                            <span class="payment-method__line">T�n t�i kho?n: ${formatValue(accountName || "--")}</span>
+                            <span class="payment-method__line">S? t�i kho?n / S? v�: ${formatValue(reference)}</span>
+                            <span class="payment-method__line">Ng�n h�ng / Nh� cung c?p: ${formatValue(provider)}</span>
+                        </div>
+                        <input class="payment-method__check" type="checkbox" name="paymentMethodCheckbox" value="${id}" ${selected ? "checked" : ""}>
                     </div>
                 </label>`;
         }).join("");
     }
 
-    function bindMethodEvents() {
-        methodsContainer.addEventListener("change", event => {
-            const input = event.target.closest("input[name='paymentMethod']");
-            if (!input) {
-                return;
-            }
+    function renderSelectedPayment() {
+        const payment = getSelectedPayment();
+        const method = payment?.method ?? payment?.Method;
 
-            state.selectedMethod = String(input.value || "");
-            renderMethods();
-            syncMethodFields();
-        });
+        const qrContent = buildQrContent(payment);
+        qrContentElement.textContent = qrContent || "--";
+
+        if (qrContent) {
+            qrImageElement.src = buildQrImageUrl(qrContent);
+            qrImageElement.hidden = false;
+            qrEmptyElement.hidden = true;
+        } else {
+            qrImageElement.src = "";
+            qrImageElement.hidden = true;
+            qrEmptyElement.hidden = false;
+        }
     }
 
     async function loadBookingDetail() {
@@ -159,9 +236,9 @@
             headers: getAuthHeaders()
         });
         const payload = await parseJsonResponse(response);
-        const result = payload?.resultObj ?? payload?.ResultObj ?? null;
+        const result = getResultObject(payload);
         if (!response.ok || Number(payload?.statusCode ?? payload?.StatusCode ?? response.status) >= 400 || !result) {
-            throw new Error(payload?.message || payload?.Message || "Khong the tai thong tin booking.");
+            throw new Error(payload?.message || payload?.Message || "Kh�ng th? t?i th�ng tin booking.");
         }
 
         bookingIdElement.textContent = `#${result.id ?? result.Id ?? state.bookingId}`;
@@ -172,46 +249,41 @@
         depositElement.textContent = formatCurrency(result.deposit ?? result.Deposit);
     }
 
-    async function loadPaymentMethods() {
-        const response = await fetch(`${apiBaseUrl}/api/client/payment/methods`, {
+    async function loadPayments() {
+        const response = await fetch(`${apiBaseUrl}/api/client/payment/checkout-options`, {
             headers: getAuthHeaders()
         });
         const payload = await parseJsonResponse(response);
-        const result = payload?.resultObj ?? payload?.ResultObj ?? [];
-        if (!response.ok || Number(payload?.statusCode ?? payload?.StatusCode ?? response.status) >= 400) {
-            throw new Error(payload?.message || payload?.Message || "Khong the tai phuong thuc thanh toan.");
+        const result = getResultObject(payload);
+        if (!response.ok || Number(payload?.statusCode ?? payload?.StatusCode ?? response.status) >= 400 || !Array.isArray(result)) {
+            throw new Error(payload?.message || payload?.Message || "Kh�ng th? t?i danh s�ch thanh to�n.");
         }
 
-        state.methods = Array.isArray(result) ? result : [];
-        state.selectedMethod = String(state.methods[0]?.value ?? state.methods[0]?.Value ?? "");
+        state.payments = result;
+        state.selectedPaymentId = Number(result[0]?.id ?? result[0]?.Id ?? 0);
         renderMethods();
-        syncMethodFields();
+        renderSelectedPayment();
     }
 
     function buildPayload() {
+        const payment = getSelectedPayment();
         return {
             BookingId: state.bookingId,
-            Method: state.selectedMethod,
-            AccountName: String(accountNameInput.value || "").trim() || null,
-            AccountNumber: String(accountNumberInput.value || "").trim() || null,
-            BankName: String(bankNameInput.value || "").trim() || null,
-            QrContent: String(qrContentInput.value || "").trim() || null,
-            Note: String(noteInput.value || "").trim() || null
+            PaymentId: payment ? Number(payment.id ?? payment.Id) : null,
+            Method: payment?.method ?? payment?.Method ?? "",
+            AccountName: payment?.accountName ?? payment?.AccountName ?? null,
+            AccountNumber: payment?.accountNumber ?? payment?.AccountNumber ?? null,
+            BankName: payment?.bankName ?? payment?.BankName ?? null
         };
     }
 
     function validatePayload(payload) {
         if (!state.bookingId) {
-            return "Khong tim thay booking de thanh toan.";
+            return "Kh�ng t�m th?y booking d? thanh to�n.";
         }
 
-        if (!payload.Method) {
-            return "Vui long chon phuong thuc thanh toan.";
-        }
-
-        if ((payload.Method === "Chuyen khoan" || payload.Method === "Momo")
-            && (!payload.AccountNumber || !payload.BankName || !payload.QrContent)) {
-            return "Vui long nhap du thong tin thanh toan cho phuong thuc da chon.";
+        if (!payload.PaymentId) {
+            return "Vui l�ng ch?n m?t c?u h�nh thanh to�n.";
         }
 
         return "";
@@ -220,10 +292,9 @@
     function renderResult(result) {
         resultSection.hidden = false;
         resultInvoiceIdElement.textContent = `#${result.invoiceId ?? result.InvoiceId ?? "--"}`;
-        resultMethodElement.textContent = result.method ?? result.Method ?? "--";
+        resultMethodElement.textContent = formatMethod(result.method ?? result.Method ?? "--");
         resultTotalAmountElement.textContent = formatCurrency(result.totalAmount ?? result.TotalAmount);
         resultQrElement.textContent = result.qrContent ?? result.QrContent ?? "--";
-        resultNoteElement.textContent = result.note ?? result.Note ?? "--";
     }
 
     async function submitPayment(event) {
@@ -238,7 +309,7 @@
         }
 
         submitButton.disabled = true;
-        setState("Dang tao giao dich thanh toan...", false);
+        setState("�ang t?o giao d?ch thanh to�n...", false);
 
         try {
             const response = await fetch(`${apiBaseUrl}/api/client/payment/online`, {
@@ -247,17 +318,17 @@
                 body: JSON.stringify(payload)
             });
             const body = await parseJsonResponse(response);
-            const result = body?.resultObj ?? body?.ResultObj ?? null;
+            const result = getResultObject(body);
             if (!response.ok || Number(body?.statusCode ?? body?.StatusCode ?? response.status) >= 400 || !result) {
-                throw new Error(body?.message || body?.Message || "Khong the tao giao dich thanh toan.");
+                throw new Error(body?.message || body?.Message || "Kh�ng th? t?o giao d?ch thanh to�n.");
             }
 
-            setState(body?.message || body?.Message || "Da tao giao dich thanh toan.", false);
+            setState(body?.message || body?.Message || "�� t?o giao d?ch thanh to�n.", false);
             renderResult(result);
-            window.appNotifier?.success?.(body?.message || body?.Message || "Thanh toan thanh cong.");
+            window.appNotifier?.success?.(body?.message || body?.Message || "Thanh to�n th�nh c�ng.");
         } catch (error) {
-            setState(error?.message || "Khong the tao giao dich thanh toan.", true);
-            window.appNotifier?.error(error?.message || "Khong the tao giao dich thanh toan.");
+            setState(error?.message || "Kh�ng th? t?o giao d?ch thanh to�n.", true);
+            window.appNotifier?.error(error?.message || "Kh�ng th? t?o giao d?ch thanh to�n.");
         } finally {
             submitButton.disabled = false;
         }
@@ -268,31 +339,56 @@
         state.bookingId = Number.parseInt(String(query.get("bookingId") || ""), 10) || 0;
     }
 
+    function bindEvents() {
+        methodsContainer.addEventListener("click", event => {
+            const methodCard = event.target.closest(".payment-method");
+            if (!methodCard) {
+                return;
+            }
+
+            state.selectedPaymentId = Number(methodCard.dataset.paymentId || 0);
+            renderMethods();
+            renderSelectedPayment();
+        });
+
+        methodsContainer.addEventListener("change", event => {
+            const input = event.target.closest("input[name='paymentMethodCheckbox']");
+            if (!input) {
+                return;
+            }
+
+            state.selectedPaymentId = Number(input.value || 0);
+            renderMethods();
+            renderSelectedPayment();
+        });
+
+        formElement.addEventListener("submit", submitPayment);
+    }
+
     async function initialize() {
         const session = getSession();
         if (!session?.accessToken) {
-            window.appNotifier?.redirectWithNotification("/Auth/Login", "Vui long dang nhap de tiep tuc thanh toan.", "warning");
+            window.appNotifier?.redirectWithNotification("/Auth/Login", "Vui l�ng dang nh?p d? ti?p t?c thanh to�n.", "warning");
             return;
         }
 
         initializeBookingId();
         if (!state.bookingId) {
-            setState("Khong tim thay booking de thanh toan.", true);
+            setState("Kh�ng t�m th?y booking d? thanh to�n.", true);
             return;
         }
 
         try {
             await Promise.all([
                 loadBookingDetail(),
-                loadPaymentMethods()
+                loadPayments()
             ]);
-            setState("Kiem tra lai thong tin va xac nhan thanh toan.", false);
+            setState("Ch?n c?u h�nh thanh to�n v� x�c nh?n d? t?o giao d?ch.", false);
         } catch (error) {
-            setState(error?.message || "Khong the khoi tao man hinh thanh toan.", true);
+            setState(error?.message || "Kh�ng th? kh?i t?o m�n h�nh thanh to�n.", true);
         }
     }
 
-    bindMethodEvents();
-    formElement.addEventListener("submit", submitPayment);
+    bindEvents();
     initialize();
 })(window, document);

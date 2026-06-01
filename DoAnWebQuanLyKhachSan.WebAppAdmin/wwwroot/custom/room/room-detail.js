@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.roomPage;
@@ -80,7 +80,7 @@
             page.showModal(page.elements.detailModal);
         } catch (error) {
             console.error("Load room detail failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai chi tiet phong.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải chi tiết phòng.");
         }
     };
 
@@ -95,19 +95,19 @@
 
     page.validateDetailPayload = function validateDetailPayload(payload) {
         if (!payload.roomName) {
-            return "Ten phong khong duoc de trong.";
+            return "Tên phòng không được để trống.";
         }
 
         if (!Number.isFinite(payload.price) || payload.price < 0) {
-            return "Gia phong khong hop le.";
+            return "Gia phòng không hợp lệ.";
         }
 
         if (!payload.roomTypeId) {
-            return "Vui long chon loai phong.";
+            return "Vui lòng chon loại phòng.";
         }
 
         if (!payload.roomStatusId) {
-            return "Vui long chon trang thai phong.";
+            return "Vui lòng chon trạng thái phòng.";
         }
 
         return "";
@@ -120,7 +120,7 @@
 
         const roomId = Number(page.elements.detailId.value);
         if (!roomId) {
-            page.notifier?.error("Khong xac dinh duoc phong can cap nhat.");
+            page.notifier?.error("Không xác định được phòng cần cập nhật.");
             return;
         }
 
@@ -137,11 +137,11 @@
         try {
             await apiClient.Put(`${page.roomApiUrl}/${roomId}`, payload);
             page.hideModal(page.elements.detailModal);
-            page.notifier?.success("Cap nhat phong thanh cong.");
+            page.notifier?.success("Cập nhật phòng thành công.");
             await page.loadRooms();
         } catch (error) {
             console.error("Update room failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the cap nhat phong.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể cập nhật phòng.");
         } finally {
             page.state.detailSubmitting = false;
             page.elements.detailUpdateButton.disabled = false;

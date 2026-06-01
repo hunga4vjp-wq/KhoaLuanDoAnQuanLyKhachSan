@@ -117,14 +117,13 @@
                             <th>Tên tài khoản</th>
                             <th>Số tài khoản</th>
                             <th>Ngân hàng</th>
-                            <th>Ghi chú</th>
                             <th>Hóa đơn</th>
                             <th class="text-center" style="width: 176px;">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody id="paymentTableBody">
                         <tr>
-                            <td colspan="8" class="text-center text-muted">Đang tải dữ liệu...</td>
+                            <td colspan="7" class="text-center text-muted">Đang tải dữ liệu...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -170,7 +169,7 @@
                     <div class="col-md-6">
                         <div class="form-group">
                             <label for="paymentFormAccountNumber">Số tài khoản / số ví</label>
-                            <input type="text" class="form-control" id="paymentFormAccountNumber" placeholder="Nhập số tài khoản hoặc số điện thoại">
+                            <input type="text" class="form-control" id="paymentFormAccountNumber" placeholder="Có thể để trống nếu chưa cấu hình">
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -180,17 +179,9 @@
                         </div>
                     </div>
                 </div>
-                <div class="form-group payment-qr-fields">
-                    <label for="paymentFormQrContent">Nội dung QR</label>
-                    <textarea class="form-control" id="paymentFormQrContent" rows="3" placeholder="Có thể để trống để hệ thống tự tạo từ thông tin tài khoản."></textarea>
-                </div>
-                <div class="form-group">
-                    <label for="paymentFormNote">Ghi chú</label>
-                    <textarea class="form-control" id="paymentFormNote" rows="3" placeholder="Ghi chú nội bộ hoặc mô tả cách thanh toán"></textarea>
-                </div>
                 <div class="payment-helper-box">
                     <div class="font-weight-bold text-gray-800 mb-1">Quy tắc nhanh</div>
-                    <div class="small text-muted mb-0" id="paymentFormRuleText">Tiền mặt có thể để trống thông tin tài khoản. Chuyển khoản và Momo cần số tài khoản hoặc số ví và tên ngân hàng hoặc nhà cung cấp.</div>
+                    <div class="small text-muted mb-0" id="paymentFormRuleText">Chỉ cần chọn phương thức. Thông tin tài khoản, tên tài khoản và ngân hàng là tùy chọn để phục vụ chuyển khoản hoặc ví điện tử.</div>
                 </div>
             </div>
             <div class="modal-footer border-0 pt-0">
@@ -224,10 +215,6 @@
                     <div class="payment-detail-item"><span>Số tài khoản</span><strong id="paymentDetailAccountNumber">-</strong></div>
                     <div class="payment-detail-item"><span>Ngân hàng</span><strong id="paymentDetailBankName">-</strong></div>
                     <div class="payment-detail-item"><span>Hóa đơn</span><strong id="paymentDetailInvoiceId">-</strong></div>
-                </div>
-                <div class="payment-detail-panel mt-3">
-                    <div class="payment-detail-panel-title">Ghi chú</div>
-                    <div class="payment-detail-panel-value" id="paymentDetailNote">-</div>
                 </div>
                 <div class="payment-detail-panel mt-3">
                     <div class="payment-detail-panel-title">Nội dung QR</div>

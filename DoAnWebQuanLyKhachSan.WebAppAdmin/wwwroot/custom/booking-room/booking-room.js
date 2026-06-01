@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const bookingRoomApiUrl = "https://localhost:7003/api/admin/booking-room";

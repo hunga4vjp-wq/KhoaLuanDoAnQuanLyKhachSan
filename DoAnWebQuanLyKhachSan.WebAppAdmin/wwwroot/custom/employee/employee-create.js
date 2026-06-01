@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = {
@@ -32,7 +32,7 @@
             return true;
         }
 
-        page.notifier?.redirectWithNotification("/Auth/Login", "Phien dang nhap da het han.", "error");
+        page.notifier?.redirectWithNotification("/Auth/Login", "Phiên đăng nhập đã hết hạn.", "error");
         return false;
     };
 
@@ -99,19 +99,19 @@
 
     page.validatePayload = function validatePayload(payload) {
         if (!payload.userName) {
-            return "Ten dang nhap khong duoc de trong.";
+            return "Tên đăng nhập không được để trống.";
         }
 
         if (!payload.fullName) {
-            return "Ho ten khong duoc de trong.";
+            return "Họ tên không được để trống.";
         }
 
         if (!payload.password) {
-            return "Mat khau khong duoc de trong.";
+            return "Mật khẩu không được để trống.";
         }
 
         if (payload.roleIds.length === 0) {
-            return "Nhan vien phai co it nhat 1 vai tro.";
+            return "Nhân viên phải có ít nhất 1 vai trò.";
         }
 
         return "";
@@ -134,10 +134,10 @@
 
         try {
             await apiClient.Post(page.employeeApiUrl, payload);
-            page.notifier?.redirectWithNotification("/Employee/Employees", "Tao nhan vien thanh cong.", "success");
+            page.notifier?.redirectWithNotification("/Employee/Employees", "Tạo nhân viên thành công.", "success");
         } catch (error) {
             console.error("Create employee failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tao nhan vien.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tạo nhân viên.");
         } finally {
             page.state.isSubmitting = false;
             page.elements.submitButton.disabled = false;
@@ -172,7 +172,7 @@
             page.bindEvents();
         } catch (error) {
             console.error("Create employee page initialization failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the khoi tao man tao nhan vien.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể khởi tạo màn tạo nhân viên.");
         }
     });
 })();

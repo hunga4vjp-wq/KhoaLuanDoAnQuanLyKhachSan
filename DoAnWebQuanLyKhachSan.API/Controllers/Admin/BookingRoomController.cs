@@ -30,7 +30,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		[CustomAuthorize(PrivilegeList.ViewBooking, PrivilegeList.ManageBooking)]
 		public async Task<ApiResult<PagingResult<BookingGridDto>>> GetBookings([FromQuery] BookingGridPagingDto pagingModel)
 		{
-			return Success(await _bookingRoomService.GetBookings(pagingModel), "Lay danh sach dat phong thanh cong.");
+			return Success(await _bookingRoomService.GetBookings(pagingModel), "Lấy danh sách đặt phòng thành công.");
 		}
 
 		/// <summary>
@@ -43,10 +43,10 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 			var booking = await _bookingRoomService.GetBookingById(id);
 			if (booking == null)
 			{
-				return Failure<BookingDetailDto>(404, "Khong tim thay booking.");
+				return Failure<BookingDetailDto>(404, "Không tìm thấy booking.");
 			}
 
-			return Success(booking, "Lay chi tiet booking thanh cong.");
+			return Success(booking, "Lấy chi tiết booking thành công.");
 		}
 
 		/// <summary>
@@ -104,16 +104,16 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		{
 			if (query.DateEnd.Date < query.DateStart.Date)
 			{
-				return Failure<List<AvailableRoomDto>>(400, "Khoang thoi gian kiem tra phong khong hop le.");
+				return Failure<List<AvailableRoomDto>>(400, "Khoảng thời gian kiểm tra phòng không hợp lệ.");
 			}
 
 			var rooms = await _bookingRoomService.CheckAvailableRooms(query);
 			if (rooms == null)
 			{
-				return Failure<List<AvailableRoomDto>>(400, "Khoang thoi gian kiem tra phong khong hop le.");
+				return Failure<List<AvailableRoomDto>>(400, "Khoảng thời gian kiểm tra phòng không hợp lệ.");
 			}
 
-			return Success(rooms, "Kiem tra phong trong thanh cong.");
+			return Success(rooms, "Kiểm tra phòng trống thành công.");
 		}
 
 		[HttpGet("available-rooms-paged")]
@@ -122,16 +122,16 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		{
 			if (pagingModel.DateEnd.Date < pagingModel.DateStart.Date)
 			{
-				return Failure<PagingResult<AvailableRoomDto>>(400, "Khoang thoi gian kiem tra phong khong hop le.");
+				return Failure<PagingResult<AvailableRoomDto>>(400, "Khoảng thời gian kiểm tra phòng không hợp lệ.");
 			}
 
 			var rooms = await _bookingRoomService.CheckAvailableRoomsPaged(pagingModel);
 			if (rooms == null)
 			{
-				return Failure<PagingResult<AvailableRoomDto>>(400, "Khoang thoi gian kiem tra phong khong hop le.");
+				return Failure<PagingResult<AvailableRoomDto>>(400, "Khoảng thời gian kiểm tra phòng không hợp lệ.");
 			}
 
-			return Success(rooms, "Kiem tra phong trong thanh cong.");
+			return Success(rooms, "Kiểm tra phòng trống thành công.");
 		}
 
 		/// <summary>
@@ -143,16 +143,16 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		{
 			if (model.Deposit < 0)
 			{
-				return Failure<bool>(400, "Tien dat coc khong hop le.");
+				return Failure<bool>(400, "Tiền đặt cọc không hợp lệ.");
 			}
 
 			var updated = await _bookingRoomService.UpdateDeposit(id, model.Deposit);
 			if (!updated.HasValue)
 			{
-				return Failure<bool>(404, "Khong tim thay booking.");
+				return Failure<bool>(404, "Không tìm thấy booking.");
 			}
 
-			return Success(true, "Cap nhat dat coc thanh cong.");
+			return Success(true, "Cập nhật đặt cọc thành công.");
 		}
 	}
 }

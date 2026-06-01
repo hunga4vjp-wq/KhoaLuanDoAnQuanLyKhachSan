@@ -20,7 +20,7 @@
 
             passwordInput.type = isPasswordHidden ? "text" : "password";
             passwordToggle.setAttribute("aria-pressed", isPasswordHidden ? "true" : "false");
-            passwordToggle.setAttribute("aria-label", isPasswordHidden ? "An mat khau" : "Hien mat khau");
+            passwordToggle.setAttribute("aria-label", isPasswordHidden ? "Ẩn mật khẩu" : "Hiện mật khẩu");
             passwordToggleIcon.className = isPasswordHidden ? "fa fa-eye-slash" : "fa fa-eye";
         });
     }
@@ -37,7 +37,7 @@
         const password = String(form.password?.value || "");
 
         if (!username || !password) {
-            window.appNotifier?.warning("Vui lòng nhập tên đăng nhập và mật khẩu");
+            window.appNotifier?.warning("Vui lòng nhập tên đăng nhập và mật khẩu.");
             return;
         }
 
@@ -64,10 +64,10 @@
             const data = await response.json();
             const statusCode = Number(data?.statusCode ?? data?.StatusCode ?? response.status);
             const result = data?.resultObj ?? data?.ResultObj ?? null;
-            const message = data?.message || data?.Message || "Đăng nhập thất bại";
+            const message = data?.message || data?.Message || "Đăng nhập thất bại.";
 
             if (!response.ok || statusCode >= 400 || !result?.accessToken) {
-                throw new Error(message || "Đăng nhập thất bại");
+                throw new Error(message || "Đăng nhập thất bại.");
             }
 
             const authSession = {
@@ -87,7 +87,7 @@
             window.webAppClientAuth?.updateNavbar();
             window.appNotifier?.redirectWithNotification("/Home/Index", "Đăng nhập thành công", "success");
         } catch (error) {
-            window.appNotifier?.error(error?.message || "Đăng nhập thất bại");
+            window.appNotifier?.error(error?.message || "Đăng nhập thất bại.");
         } finally {
             submitButton.disabled = false;
         }

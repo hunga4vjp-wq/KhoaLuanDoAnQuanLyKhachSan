@@ -70,5 +70,10 @@ appsettings.*.local.json
 Thumbs.db
 desktop.ini
 
-#
-Bao_Cao_Khoa_Luan_QLKS.docx
+# Report documents
+Bao_Cao_Khoa_Luan_QLKS*.docx
+~$Bao_Cao_Khoa_Luan_QLKS*.docx
+~$*.docx
+
+# Local scripts and generated assets
+/scripts/

@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = {
@@ -44,7 +44,7 @@
             return true;
         }
 
-        page.notifier?.redirectWithNotification("/Auth/Login", "Phien dang nhap da het han.", "error");
+        page.notifier?.redirectWithNotification("/Auth/Login", "Phiên đăng nhập đã hết hạn.", "error");
         return false;
     };
 
@@ -126,8 +126,8 @@
         const startItem = page.state.totalRows === 0 ? 0 : ((page.state.page - 1) * page.state.itemsPerPage) + 1;
         const endItem = page.state.totalRows === 0 ? 0 : Math.min(page.state.page * page.state.itemsPerPage, page.state.totalRows);
 
-        page.elements.paginationInfo.textContent = `Hien thi ${startItem}-${endItem} tren ${page.state.totalRows}`;
-        page.elements.summary.textContent = `Tong ${page.state.totalRows} phong`;
+        page.elements.paginationInfo.textContent = `Hiển thị ${startItem}-${endItem} tren ${page.state.totalRows}`;
+        page.elements.summary.textContent = `Tổng ${page.state.totalRows} phòng`;
 
         const items = [page.createPaginationItem("Prev", page.state.page - 1, page.state.page <= 1, false)];
         const maxVisiblePages = 5;
@@ -150,7 +150,7 @@
         page.state.rooms = Array.isArray(items) ? items : [];
 
         if (!Array.isArray(items) || items.length === 0) {
-            page.elements.customerList.innerHTML = `<div class="text-center text-muted py-5">Khong co phong phu hop.</div>`;
+            page.elements.customerList.innerHTML = `<div class="text-center text-muted py-5">Không có phòng phù hợp.</div>`;
             return;
         }
 
@@ -167,9 +167,9 @@
                         <div>
                             <div class="customer-list-item-title">${page.formatValue(roomName)}</div>
                             <div class="customer-list-item-meta">
-                                <div>Ma phong: #${page.formatValue(id)}</div>
-                                <div>Loai: ${page.formatValue(roomTypeName)}</div>
-                                <div>Trang thai: ${page.formatValue(roomStatusName)}</div>
+                                <div>Mã phòng: #${page.formatValue(id)}</div>
+                                <div>Loại: ${page.formatValue(roomTypeName)}</div>
+                                <div>Trạng thái: ${page.formatValue(roomStatusName)}</div>
                             </div>
                         </div>
                         <div class="customer-list-item-action">
@@ -181,9 +181,9 @@
     };
 
     page.renderLoading = function renderLoading() {
-        page.elements.customerList.innerHTML = `<div class="text-center text-muted py-5">Dang tai danh sach phong...</div>`;
-        page.elements.summary.textContent = "Dang tai du lieu...";
-        page.elements.paginationInfo.textContent = "Dang tai du lieu...";
+        page.elements.customerList.innerHTML = `<div class="text-center text-muted py-5">Đang tải danh sách phòng...</div>`;
+        page.elements.summary.textContent = "Đang tải dữ liệu...";
+        page.elements.paginationInfo.textContent = "Đang tải dữ liệu...";
     };
 
     page.loadRooms = async function loadRooms() {
@@ -210,8 +210,8 @@
             }
         } catch (error) {
             console.error("Load review rooms failed:", error);
-            page.elements.customerList.innerHTML = `<div class="text-center text-danger py-5">Khong the tai danh sach phong.</div>`;
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai danh sach phong.");
+            page.elements.customerList.innerHTML = `<div class="text-center text-danger py-5">Không thể tải danh sách phòng.</div>`;
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải danh sách phòng.");
         }
     };
 
@@ -219,8 +219,8 @@
         page.state.selectedRoom = room;
 
         if (!room) {
-            page.elements.selectedName.textContent = "Chua chon phong";
-            page.elements.selectedMeta.textContent = "Chon mot phong tu danh sach ben trai de tai lich su binh luan.";
+            page.elements.selectedName.textContent = "Chưa chọn phòng";
+            page.elements.selectedMeta.textContent = "Chọn một phòng từ danh sách bên trái để tải lịch sử bình luận.";
             return;
         }
 
@@ -228,7 +228,7 @@
         const roomTypeName = room?.roomTypeName ?? room?.RoomTypeName ?? room?.roomTypeId ?? room?.RoomTypeId ?? "";
         const roomStatusName = room?.roomStatusName ?? room?.RoomStatusName ?? room?.roomStatusId ?? room?.RoomStatusId ?? "";
         page.elements.selectedName.textContent = room?.roomName ?? room?.RoomName ?? "-";
-        page.elements.selectedMeta.textContent = `Ma phong: #${page.formatValue(roomId)} | Loai: ${page.formatValue(roomTypeName)} | Trang thai: ${page.formatValue(roomStatusName)}`;
+        page.elements.selectedMeta.textContent = `Mã phòng: #${page.formatValue(roomId)} | Loại: ${page.formatValue(roomTypeName)} | Trạng thái: ${page.formatValue(roomStatusName)}`;
         page.renderRoomRows(page.state.rooms);
     };
 
@@ -313,7 +313,7 @@
             await page.loadRooms();
         } catch (error) {
             console.error("Review page initialization failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the khoi tao man hinh review.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể khởi tạo màn hình đánh giá.");
         }
     });
 })();

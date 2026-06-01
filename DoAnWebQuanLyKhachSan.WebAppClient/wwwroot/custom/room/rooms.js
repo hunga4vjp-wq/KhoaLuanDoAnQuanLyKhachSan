@@ -155,7 +155,7 @@
                                     </tr>
                                     <tr>
                                         <td class="r-o">Availability:</td>
-                                        <td>${isAvailable ? "Con phong" : "Khong kha dung"}</td>
+                                        <td>${isAvailable ? "Còn phòng" : "Không khả dụng"}</td>
                                     </tr>
                                 </tbody>
                             </table>

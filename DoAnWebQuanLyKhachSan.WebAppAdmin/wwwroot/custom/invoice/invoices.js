@@ -248,10 +248,10 @@
                         <button type="button" class="btn btn-outline-info btn-sm" data-action="detail" data-id="${id}" title="Chi tiet">
                             <i class="fas fa-eye"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="print" data-id="${id}" title="In hoa don">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" data-action="print" data-id="${id}" title="In hóa đơn">
                             <i class="fas fa-print"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-danger btn-sm" data-action="delete" data-id="${id}" title="Xoa hoa don">
+                        <button type="button" class="btn btn-outline-danger btn-sm" data-action="delete" data-id="${id}" title="Xóa hóa đơn">
                             <i class="fas fa-trash-alt"></i>
                         </button>
                     </td>
@@ -284,14 +284,14 @@
             console.error("Load invoices failed:", error);
             page.elements.tableBody.innerHTML = `
                 <tr>
-                    <td colspan="10" class="text-center text-danger">Khong the tai danh sach hoa don.</td>
+                    <td colspan="10" class="text-center text-danger">Không thể tải danh sách hóa đơn.</td>
                 </tr>`;
-            page.elements.summary.textContent = "Tai du lieu that bai";
-            page.elements.paginationInfo.textContent = "Khong the tai du lieu.";
+            page.elements.summary.textContent = "Tải dữ liệu thất bại";
+            page.elements.paginationInfo.textContent = "Không thể tải dữ liệu.";
             page.elements.pageRevenue.textContent = page.formatCurrency(0);
             page.elements.pageRoomCharge.textContent = page.formatCurrency(0);
             page.elements.pageServiceCharge.textContent = page.formatCurrency(0);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai danh sach hoa don.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải danh sách hóa đơn.");
         }
     };
 
@@ -332,14 +332,14 @@
         try {
             await apiClient.Delete(`${page.invoiceApiUrl}/${page.state.pendingDeleteId}`);
             if (typeof page.notifier?.success === "function") {
-                page.notifier.success("Xoa hoa don thanh cong.");
+                page.notifier.success("Xóa hóa đơn thành công.");
             }
 
             page.hideModal(page.elements.deleteModal);
             await page.loadInvoices();
         } catch (error) {
             console.error("Delete invoice failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the xoa hoa don.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể xóa hóa đơn.");
         } finally {
             page.state.isDeleting = false;
             page.updateDeleteButtonState();

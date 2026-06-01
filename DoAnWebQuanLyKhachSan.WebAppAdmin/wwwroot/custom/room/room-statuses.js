@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = {
@@ -20,7 +20,7 @@
             return true;
         }
 
-        page.notifier?.redirectWithNotification("/Auth/Login", "Phien dang nhap da het han.", "error");
+        page.notifier?.redirectWithNotification("/Auth/Login", "Phiên đăng nhập đã hết hạn.", "error");
         return false;
     };
 
@@ -52,19 +52,19 @@
     page.renderLoading = function renderLoading() {
         page.elements.tableBody.innerHTML = `
             <tr>
-                <td colspan="2" class="text-center text-muted">Dang tai du lieu...</td>
+                <td colspan="2" class="text-center text-muted">Đang tải dữ liệu...</td>
             </tr>`;
-        page.elements.summary.textContent = "Dang tai du lieu...";
+        page.elements.summary.textContent = "Đang tải dữ liệu...";
     };
 
     page.renderRows = function renderRows(items) {
         const statuses = Array.isArray(items) ? items : [];
-        page.elements.summary.textContent = `Tong ${statuses.length} trang thai phong`;
+        page.elements.summary.textContent = `Tổng ${statuses.length} trạng thái phòng`;
 
         if (statuses.length === 0) {
             page.elements.tableBody.innerHTML = `
                 <tr>
-                    <td colspan="2" class="text-center text-muted">Chua co trang thai phong nao.</td>
+                    <td colspan="2" class="text-center text-muted">Chưa có trạng thái phòng nào.</td>
                 </tr>`;
             return;
         }
@@ -94,10 +94,10 @@
             console.error("Load room statuses failed:", error);
             page.elements.tableBody.innerHTML = `
                 <tr>
-                    <td colspan="2" class="text-center text-danger">Khong the tai danh sach trang thai phong.</td>
+                    <td colspan="2" class="text-center text-danger">Không thể tải danh sách trạng thái phòng.</td>
                 </tr>`;
-            page.elements.summary.textContent = "Tai du lieu that bai";
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai danh sach trang thai phong.");
+            page.elements.summary.textContent = "Tải dữ liệu thất bại";
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải danh sách trạng thái phòng.");
         }
     };
 
@@ -110,7 +110,7 @@
             await page.loadStatuses();
         } catch (error) {
             console.error("Room status page initialization failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the khoi tao man trang thai phong.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể khởi tạo màn trạng thái phòng.");
         }
     });
 })();

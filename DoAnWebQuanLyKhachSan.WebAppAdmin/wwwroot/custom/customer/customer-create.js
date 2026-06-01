@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = {
@@ -29,7 +29,7 @@
             return true;
         }
 
-        page.notifier?.redirectWithNotification("/Auth/Login", "Phien dang nhap da het han.", "error");
+        page.notifier?.redirectWithNotification("/Auth/Login", "Phiên đăng nhập đã hết hạn.", "error");
         return false;
     };
 
@@ -54,7 +54,7 @@
             name: item?.name ?? item?.Name ?? ""
         }));
 
-        page.renderOptions(page.elements.type, page.state.customerTypes, "Chon loai khach hang");
+        page.renderOptions(page.elements.type, page.state.customerTypes, "Chọn loại khách hàng");
     };
 
     page.buildPayload = function buildPayload() {
@@ -70,7 +70,7 @@
 
     page.validatePayload = function validatePayload(payload) {
         if (!payload.fullName) {
-            return "Ten khach hang khong duoc de trong.";
+            return "Tên khách hàng không được để trống.";
         }
 
         return "";
@@ -93,10 +93,10 @@
 
         try {
             await apiClient.Post(page.customerApiUrl, payload);
-            page.notifier?.redirectWithNotification("/Customer/Customers", "Tao khach hang thanh cong.", "success");
+            page.notifier?.redirectWithNotification("/Customer/Customers", "Tạo khách hàng thành công.", "success");
         } catch (error) {
             console.error("Create customer failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tao khach hang.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tạo khách hàng.");
         } finally {
             page.state.isSubmitting = false;
             page.elements.submitButton.disabled = false;
@@ -125,7 +125,7 @@
             page.bindEvents();
         } catch (error) {
             console.error("Create customer page initialization failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the khoi tao man tao khach hang.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể khởi tạo màn tạo khách hàng.");
         }
     });
 })();

@@ -3,6 +3,9 @@ namespace DoAnWebQuanLyKhachSan.Data.Entities
     public partial class Payment
     {
         public int id { get; set; }
-        public string? payment_details { get; set; }
+        public string method { get; set; } = string.Empty;
+        public string? account_number { get; set; }
+        public string? name_account { get; set; }
+        public string? bank_name { get; set; }
     }
 }

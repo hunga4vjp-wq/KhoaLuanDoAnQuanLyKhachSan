@@ -22,7 +22,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 		[HttpGet("methods")]
 		public async Task<ApiResult<List<PaymentMethodDto>>> GetPaymentMethods()
 		{
-			return Success(await _clientPaymentService.GetPaymentMethods(), "Lay danh sach phuong thuc thanh toan thanh cong.");
+			return Success(await _clientPaymentService.GetPaymentMethods(), "Lấy danh sách phương thức thanh toán thành công.");
 		}
 
 		[HttpGet("{id:int}")]
@@ -31,10 +31,16 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 			var payment = await _clientPaymentService.GetPaymentById(id);
 			if (payment == null)
 			{
-				return Failure<PaymentDetailDto>(404, "Khong tim thay thanh toan.");
+				return Failure<PaymentDetailDto>(404, "Không tìm thấy thanh toán.");
 			}
 
-			return Success(payment, "Lay chi tiet thanh toan thanh cong.");
+			return Success(payment, "Lấy chi tiết thanh toán thành công.");
+		}
+
+		[HttpGet("checkout-options")]
+		public async Task<ApiResult<List<PaymentDetailDto>>> GetCheckoutPayments()
+		{
+			return Success(await _clientPaymentService.GetCheckoutPayments(), "Lấy danh sách thanh toán cho checkout thành công.");
 		}
 
 		[HttpPost("online")]
@@ -42,37 +48,37 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 		{
 			if (!ModelState.IsValid || model.BookingId <= 0)
 			{
-				return Failure<ClientOnlinePaymentResultDto>(400, "Du lieu thanh toan online khong hop le.");
+				return Failure<ClientOnlinePaymentResultDto>(400, "Dữ liệu thanh toán online không hợp lệ.");
 			}
 
 			var invoiceId = await _clientPaymentService.CreateOnlinePayment(model);
 			if (!invoiceId.HasValue)
 			{
-				return Failure<ClientOnlinePaymentResultDto>(404, "Khong tim thay booking.");
+				return Failure<ClientOnlinePaymentResultDto>(404, "Không tìm thấy booking.");
 			}
 
 			if (invoiceId.Value == -2)
 			{
-				return Failure<ClientOnlinePaymentResultDto>(400, "Thong tin thanh toan khong hop le.");
+				return Failure<ClientOnlinePaymentResultDto>(400, "Thông tin thanh toán không hợp lệ.");
 			}
 
 			if (invoiceId.Value == -3)
 			{
-				return Failure<ClientOnlinePaymentResultDto>(400, "Booking nay da co giao dich thanh toan.");
+				return Failure<ClientOnlinePaymentResultDto>(400, "Booking nay da co giao dich thanh toán.");
 			}
 
 			if (invoiceId.Value == -4)
 			{
-				return Failure<ClientOnlinePaymentResultDto>(400, "Phuong thuc thanh toan khong hop le.");
+				return Failure<ClientOnlinePaymentResultDto>(400, "Phương thức thanh toán không hợp lệ.");
 			}
 
 			var result = await _clientPaymentService.GetOnlinePaymentResult(invoiceId.Value);
 			if (result == null)
 			{
-				return Failure<ClientOnlinePaymentResultDto>(500, "Khong the tai ket qua thanh toan.");
+				return Failure<ClientOnlinePaymentResultDto>(500, "Không thể tải kết quả thanh toán.");
 			}
 
-			return Success(result, "Thanh toan online thanh cong.", 201);
+			return Success(result, "Thanh toán online thành công.", 201);
 		}
 	}
 }

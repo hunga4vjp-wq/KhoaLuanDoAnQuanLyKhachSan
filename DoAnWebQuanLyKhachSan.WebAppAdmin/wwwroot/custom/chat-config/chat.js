@@ -1,4 +1,4 @@
-(function (window, document) {
+﻿(function (window, document) {
     "use strict";
 
     const apiBaseUrl = "https://localhost:7003";
@@ -153,10 +153,10 @@
             ? state.threads.filter(item => `${item.customerName || item.CustomerName} ${item.lastMessage || item.LastMessage}`.toLowerCase().includes(keyword))
             : state.threads;
 
-        elements.threadSummary.textContent = `${filteredThreads.length} hoi thoai`;
+        elements.threadSummary.textContent = `${filteredThreads.length} hội thoại`;
 
         if (!filteredThreads.length) {
-            elements.threadList.innerHTML = `<div class="text-center text-muted py-5">Khong co hoi thoai phu hop.</div>`;
+            elements.threadList.innerHTML = `<div class="text-center text-muted py-5">Không có hội thoại phù hợp.</div>`;
             return;
         }
 
@@ -179,9 +179,9 @@
                     <div class="message-thread-preview">${escapeHtml(item.lastMessage || item.LastMessage || "")}</div>
                     <div class="message-thread-meta">
                         <span>${escapeHtml((item.assignedAdminName || item.AssignedAdminName)
-                            ? `Dang phu trach: ${item.assignedAdminName || item.AssignedAdminName}`
+                            ? `Đang phụ trách: ${item.assignedAdminName || item.AssignedAdminName}`
                             : (isGuest ? "Khach vang lai" : "Chua gan admin"))}</span>
-                        ${isGuest ? `<span>${escapeHtml(guestEmail || guestPhone || (verificationStatus === "Verified" ? "Da xac minh" : "Chua xac minh"))}</span>` : ""}
+                        ${isGuest ? `<span>${escapeHtml(guestEmail || guestPhone || (verificationStatus === "Verified" ? "Đã xác minh" : "Chưa xác minh"))}</span>` : ""}
                         ${unseenCount > 0 ? `<span class="message-priority-badge">${unseenCount} chua doc</span>` : `<span>Da doc</span>`}
                     </div>
                 </div>`;
@@ -190,13 +190,13 @@
 
     function renderMessages() {
         if (!state.selectedConversationKey) {
-            elements.history.innerHTML = `<div class="text-center text-muted py-5">Chua chon hoi thoai.</div>`;
-            elements.chatSummary.textContent = "Chua chon hoi thoai.";
+            elements.history.innerHTML = `<div class="text-center text-muted py-5">Chưa chọn hội thoại.</div>`;
+            elements.chatSummary.textContent = "Chưa chọn hội thoại.";
             return;
         }
 
         if (!state.messages.length) {
-            elements.history.innerHTML = `<div class="text-center text-muted py-5">Chua co tin nhan nao trong hoi thoai nay.</div>`;
+            elements.history.innerHTML = `<div class="text-center text-muted py-5">Chưa có tin nhắn nào trong hội thoại này.</div>`;
             elements.chatSummary.textContent = "0 tin nhan";
             return;
         }
@@ -205,7 +205,7 @@
             const isAdmin = String(item.senderRole || item.SenderRole || "").toLowerCase() === "admin";
             const isPending = Boolean(item?.isPending ?? item?.IsPending);
             const timeLabel = isPending
-                ? "Dang gui..."
+                ? "Đang gửi..."
                 : escapeHtml(formatDateTime(item.createDate || item.CreateDate));
             return `
                 <div class="message-bubble ${isAdmin ? "is-admin is-read" : "is-customer is-unread"}${isPending ? " is-pending" : ""}">
@@ -308,7 +308,7 @@
                     elements.selectedName.textContent = selectedThread?.customerName ?? selectedThread?.CustomerName ?? `#${customerId || "guest"}`;
                     elements.selectedMeta.textContent = [
                         selectedThread?.assignedAdminName || selectedThread?.AssignedAdminName
-                            ? `Dang phu trach: ${selectedThread.assignedAdminName || selectedThread.AssignedAdminName}`
+                            ? `Đang phụ trách: ${selectedThread.assignedAdminName || selectedThread.AssignedAdminName}`
                             : "Chua gan admin.",
                         customerId <= 0
                             ? `Xac minh: ${verificationStatus || "Unverified"}`
@@ -336,7 +336,7 @@
         elements.selectedName.textContent = thread?.customerName ?? thread?.CustomerName ?? `#${customerId || "guest"}`;
         elements.selectedMeta.textContent = [
             thread?.assignedAdminName || thread?.AssignedAdminName
-                ? `Dang phu trach: ${thread.assignedAdminName || thread.AssignedAdminName}`
+                ? `Đang phụ trách: ${thread.assignedAdminName || thread.AssignedAdminName}`
                 : "Chua gan admin.",
             customerId <= 0
                 ? `Xac minh: ${verificationStatus || "Unverified"}`
@@ -382,7 +382,7 @@
             }
 
             elements.composer.value = content;
-            window.appNotifier?.error(error?.message || "Khong the gui tin nhan.");
+            window.appNotifier?.error(error?.message || "Không thể gui tin nhan.");
         }
     }
 
@@ -395,7 +395,7 @@
 
         const conversationKey = decodeURIComponent(item.getAttribute("data-conversation-key") || "");
         selectThread(conversationKey).catch(error => {
-            window.appNotifier?.error(error?.message || "Khong the tai hoi thoai.");
+            window.appNotifier?.error(error?.message || "Không thể tải hội thoại.");
         });
     });
 
@@ -417,7 +417,7 @@
 
     if (elements.attachmentButton) {
         elements.attachmentButton.addEventListener("click", () => {
-            window.appNotifier?.warning?.("Ban dau cau hinh chat realtime chi ho tro noi dung text.");
+            window.appNotifier?.warning?.("Bản đầu cấu hình chat realtime chỉ hỗ trợ nội dung text.");
         });
     }
 
@@ -432,7 +432,7 @@
     document.addEventListener("DOMContentLoaded", async () => {
         const currentUser = getCurrentUser();
         if (!currentUser?.userId) {
-            window.appNotifier?.redirectWithNotification("/Auth/Login", "Phien dang nhap da het han.", "error");
+            window.appNotifier?.redirectWithNotification("/Auth/Login", "Phiên đăng nhập đã hết hạn.", "error");
             return;
         }
 

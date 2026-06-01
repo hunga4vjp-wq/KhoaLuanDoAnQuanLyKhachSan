@@ -24,10 +24,10 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 		{
 			if (!query.UserId.HasValue || query.UserId.Value <= 0)
 			{
-				return Failure<PagingResult<ClientBookingHistoryDto>>(400, "Can cung cap userId de xem lich su booking.");
+				return Failure<PagingResult<ClientBookingHistoryDto>>(400, "Cần cung cấp userId để xem lịch sử booking.");
 			}
 
-			return Success(await _clientBookingHistoryService.GetBookingHistories(query), "Lay lich su booking thanh cong.");
+			return Success(await _clientBookingHistoryService.GetBookingHistories(query), "Lấy lịch sử booking thành công.");
 		}
 	}
 }

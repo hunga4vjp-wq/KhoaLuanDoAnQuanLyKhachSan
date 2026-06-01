@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = {
@@ -44,7 +44,7 @@
             return true;
         }
 
-        page.notifier?.redirectWithNotification("/Auth/Login", "Phien dang nhap da het han.", "error");
+        page.notifier?.redirectWithNotification("/Auth/Login", "Phiên đăng nhập đã hết hạn.", "error");
         return false;
     };
 
@@ -124,8 +124,8 @@
         const startItem = page.state.totalRows === 0 ? 0 : ((page.state.page - 1) * page.state.itemsPerPage) + 1;
         const endItem = page.state.totalRows === 0 ? 0 : Math.min(page.state.page * page.state.itemsPerPage, page.state.totalRows);
 
-        page.elements.paginationInfo.textContent = `Hien thi ${startItem}-${endItem} tren ${page.state.totalRows} ket qua | Trang ${page.state.page}/${totalPages}`;
-        page.elements.summary.textContent = `Tong ${page.state.totalRows} dich vu`;
+        page.elements.paginationInfo.textContent = `Hiển thị ${startItem}-${endItem} tren ${page.state.totalRows} ket qua | Trang ${page.state.page}/${totalPages}`;
+        page.elements.summary.textContent = `Tổng ${page.state.totalRows} dịch vụ`;
         page.elements.totalCount.textContent = String(page.state.totalRows);
 
         const items = [page.createPaginationItem("Prev", page.state.page - 1, page.state.page <= 1, false)];
@@ -159,7 +159,7 @@
         if (!Array.isArray(items) || items.length === 0) {
             page.elements.tableBody.innerHTML = `
                 <tr>
-                    <td colspan="8" class="text-center text-muted">Khong co dich vu phu hop.</td>
+                    <td colspan="8" class="text-center text-muted">Không có dịch vụ phù hợp.</td>
                 </tr>`;
             return;
         }
@@ -186,7 +186,7 @@
                         <button type="button" class="btn btn-outline-info btn-sm" data-action="detail" data-id="${id}" title="Chi tiet">
                             <i class="fas fa-eye"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-danger btn-sm" data-action="delete" data-id="${id}" title="Xoa">
+                        <button type="button" class="btn btn-outline-danger btn-sm" data-action="delete" data-id="${id}" title="Xóa">
                             <i class="fas fa-trash-alt"></i>
                         </button>
                     </td>
@@ -197,10 +197,10 @@
     page.renderLoading = function renderLoading() {
         page.elements.tableBody.innerHTML = `
             <tr>
-                <td colspan="8" class="text-center text-muted">Dang tai du lieu...</td>
+                <td colspan="8" class="text-center text-muted">Đang tải dữ liệu...</td>
             </tr>`;
-        page.elements.summary.textContent = "Dang tai du lieu...";
-        page.elements.paginationInfo.textContent = "Dang tai du lieu...";
+        page.elements.summary.textContent = "Đang tải dữ liệu...";
+        page.elements.paginationInfo.textContent = "Đang tải dữ liệu...";
     };
 
     page.loadServices = async function loadServices() {
@@ -223,12 +223,12 @@
             console.error("Load services failed:", error);
             page.elements.tableBody.innerHTML = `
                 <tr>
-                    <td colspan="8" class="text-center text-danger">Khong the tai danh sach dich vu.</td>
+                    <td colspan="8" class="text-center text-danger">Không thể tải danh sách dịch vụ.</td>
                 </tr>`;
-            page.elements.summary.textContent = "Tai du lieu that bai";
-            page.elements.paginationInfo.textContent = "Khong the tai du lieu.";
+            page.elements.summary.textContent = "Tải dữ liệu thất bại";
+            page.elements.paginationInfo.textContent = "Không thể tải dữ liệu.";
             page.renderStats([]);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai danh sach dich vu.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải danh sách dịch vụ.");
         }
     };
 
@@ -317,7 +317,7 @@
             await page.loadServices();
         } catch (error) {
             console.error("Service page initialization failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the khoi tao man dich vu.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể khởi tạo màn dịch vụ.");
         }
     });
 })();

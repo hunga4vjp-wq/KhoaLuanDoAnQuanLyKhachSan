@@ -5,7 +5,6 @@ using DoAnWebQuanLyKhachSan.Service.Dtos.Payments;
 using DoAnWebQuanLyKhachSan.Utils.Repository;
 using DoAnWebQuanLyKhachSan.Utils.Service;
 using Microsoft.EntityFrameworkCore;
-using System.Text.Json;
 
 namespace DoAnWebQuanLyKhachSan.Service
 {
@@ -35,6 +34,15 @@ namespace DoAnWebQuanLyKhachSan.Service
 			return await _baseService.FindAsync<PaymentGridView, PaymentDetailDto>(x => x.Id == id);
 		}
 
+		public async Task<List<PaymentDetailDto>> GetCheckoutPayments()
+		{
+			return await _baseService.All<PaymentGridView, PaymentDetailDto>()
+				.OrderBy(x => x.Method)
+				.ThenBy(x => x.AccountName)
+				.ThenBy(x => x.Id)
+				.ToListAsync();
+		}
+
 		public async Task<int?> CreatePayment(PaymentCreateDto model)
 		{
 			var normalizedMethod = NormalizeMethod(model.Method);
@@ -43,22 +51,12 @@ namespace DoAnWebQuanLyKhachSan.Service
 				return null;
 			}
 
-			if (!IsValidPaymentModel(normalizedMethod, model.AccountNumber, model.BankName, model.QrContent))
-			{
-				return -2;
-			}
-
 			var payment = new Payment
 			{
-				payment_details = SerializePaymentMetadata(new PaymentMetadata
-				{
-					Method = normalizedMethod,
-					AccountName = Normalize(model.AccountName),
-					AccountNumber = Normalize(model.AccountNumber),
-					BankName = Normalize(model.BankName),
-					QrContent = BuildQrContent(normalizedMethod, model.QrContent, model.AccountNumber, model.BankName, model.AccountName),
-					Note = Normalize(model.Note)
-				})
+				method = normalizedMethod,
+				name_account = Normalize(model.AccountName),
+				account_number = Normalize(model.AccountNumber),
+				bank_name = Normalize(model.BankName)
 			};
 
 			GetDbContext().Payments.Add(payment);
@@ -80,20 +78,10 @@ namespace DoAnWebQuanLyKhachSan.Service
 				return false;
 			}
 
-			if (!IsValidPaymentModel(normalizedMethod, model.AccountNumber, model.BankName, model.QrContent))
-			{
-				return false;
-			}
-
-			payment.payment_details = SerializePaymentMetadata(new PaymentMetadata
-			{
-				Method = normalizedMethod,
-				AccountName = Normalize(model.AccountName),
-				AccountNumber = Normalize(model.AccountNumber),
-				BankName = Normalize(model.BankName),
-				QrContent = BuildQrContent(normalizedMethod, model.QrContent, model.AccountNumber, model.BankName, model.AccountName),
-				Note = Normalize(model.Note)
-			});
+			payment.method = normalizedMethod;
+			payment.name_account = Normalize(model.AccountName);
+			payment.account_number = Normalize(model.AccountNumber);
+			payment.bank_name = Normalize(model.BankName);
 
 			await GetDbContext().SaveChangesAsync();
 			return true;
@@ -153,7 +141,7 @@ namespace DoAnWebQuanLyKhachSan.Service
 				Id = payment.Id,
 				Method = payment.Method,
 				AccountNumber = payment.AccountNumber,
-				QrContent = payment.QrContent
+				QrContent = BuildQrContent(payment.Method, payment.AccountNumber, payment.BankName, payment.AccountName)
 			};
 		}
 
@@ -173,27 +161,7 @@ namespace DoAnWebQuanLyKhachSan.Service
 			};
 		}
 
-		private static bool IsValidPaymentModel(string method, string? accountNumber, string? bankName, string? qrContent)
-		{
-			if (method == CashMethod)
-			{
-				return true;
-			}
-
-			if (string.IsNullOrWhiteSpace(accountNumber) || string.IsNullOrWhiteSpace(bankName))
-			{
-				return false;
-			}
-
-			if (method == MomoCodeMethod)
-			{
-				return !string.IsNullOrWhiteSpace(qrContent) || (!string.IsNullOrWhiteSpace(accountNumber) && !string.IsNullOrWhiteSpace(bankName));
-			}
-
-			return true;
-		}
-
-		private static string BuildQrContent(string method, string? qrContent, string? accountNumber, string? bankName, string? accountName)
+		private static string BuildQrContent(string method, string? accountNumber, string? bankName, string? accountName)
 		{
 			if (!method.Equals(MomoCodeMethod, StringComparison.OrdinalIgnoreCase) &&
 				!method.Equals(BankTransferMethod, StringComparison.OrdinalIgnoreCase))
@@ -201,32 +169,17 @@ namespace DoAnWebQuanLyKhachSan.Service
 				return string.Empty;
 			}
 
-			if (!string.IsNullOrWhiteSpace(qrContent))
+			if (string.IsNullOrWhiteSpace(accountNumber))
 			{
-				return qrContent.Trim();
+				return string.Empty;
 			}
 
 			return $"BANK:{Normalize(bankName)}|ACCOUNT:{Normalize(accountNumber)}|NAME:{Normalize(accountName)}";
 		}
 
-		private static string SerializePaymentMetadata(PaymentMetadata metadata)
-		{
-			return JsonSerializer.Serialize(metadata);
-		}
-
 		private static string? Normalize(string? value)
 		{
 			return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
-		}
-
-		private sealed class PaymentMetadata
-		{
-			public string Method { get; set; } = CashMethod;
-			public string? AccountName { get; set; }
-			public string? AccountNumber { get; set; }
-			public string? BankName { get; set; }
-			public string? QrContent { get; set; }
-			public string? Note { get; set; }
 		}
 	}
 }

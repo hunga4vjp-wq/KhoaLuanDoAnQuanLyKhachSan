@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     "use strict";
 
     const apiBaseUrl = window.appConfig?.apiBaseUrl || (window.location.protocol === "https:" ? "https://localhost:7003" : "http://localhost:5010");
@@ -51,7 +51,7 @@
 
     function formatPrice(value) {
         return value === null || value === undefined
-            ? "Lien he"
+            ? "Liên hệ"
             : `${Number(value).toLocaleString("vi-VN")} VND`;
     }
 
@@ -179,16 +179,16 @@
                         <div>
                             <div class="room-result-card__type">${escapeHtml(roomTypeId || "ROOM")}</div>
                             <h3>${escapeHtml(roomName)}</h3>
-                            <p>${escapeHtml(roomTypeName || "Phong san sang de dat ngay.")}</p>
+                            <p>${escapeHtml(roomTypeName || "Phòng sẵn sàng để đặt ngay.")}</p>
                         </div>
                         <div class="room-result-card__price">
                             <strong>${escapeHtml(formatPrice(price))}</strong>
-                            <span>Moi dem</span>
+                            <span>Mỗi đêm</span>
                         </div>
                     </div>
                     <div class="room-result-card__footer">
                         <div class="room-result-card__meta">
-                            <span>Ma phong</span>
+                            <span>Mã phòng</span>
                             <strong>#${escapeHtml(roomId)}</strong>
                         </div>
                         <a class="room-result-card__action" href="/BookingRoom/CreateBooking?${bookingQuery.toString()}">
@@ -208,7 +208,7 @@
         const data = await response.json();
 
         if (!response.ok) {
-            throw new Error(data?.message || data?.Message || "Khong the tai danh sach loai phong.");
+            throw new Error(data?.message || data?.Message || "Không thể tải danh sách loại phòng.");
         }
 
         const result = Array.isArray(data?.resultObj) ? data.resultObj : Array.isArray(data?.ResultObj) ? data.ResultObj : [];
@@ -231,9 +231,9 @@
         const itemsPerPage = state.itemsPerPage;
 
         if (!dateStart || !dateEnd) {
-            dateRangeElement.textContent = "Chua chon ngay";
+            dateRangeElement.textContent = "Chưa chọn ngày";
             roomTypeElement.textContent = roomTypeId || "Tất cả loại phòng";
-            const message = "Vui long chon ngay nhan phong va ngay tra phong.";
+            const message = "Vui lòng chọn ngày nhận phòng và ngày trả phòng.";
             notifier?.warning(message);
             setState(message, true);
             return;
@@ -242,7 +242,7 @@
         if (dateEnd < dateStart) {
             dateRangeElement.textContent = `${formatDisplayDate(dateStart)} - ${formatDisplayDate(dateEnd)}`;
             roomTypeElement.textContent = roomTypeId || "Tất cả loại phòng";
-            const message = "Ngay tra phong phai lon hon hoac bang ngay nhan phong.";
+            const message = "Ngày trả phòng phải lớn hơn hoặc bằng ngày nhận phòng.";
             notifier?.warning(message);
             setState(message, true);
             return;
@@ -272,7 +272,7 @@
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data?.message || data?.Message || "Khong the kiem tra phong trong.");
+                throw new Error(data?.message || data?.Message || "Không thể kiểm tra phòng trống.");
             }
 
             const pageResult = data?.resultObj ?? data?.ResultObj ?? {};
@@ -282,13 +282,13 @@
             const resolvedPageSize = parsePositiveInteger(pageResult?.pageSize ?? pageResult?.PageSize, itemsPerPage);
             const message = totalRows > 0
                 ? `Tìm thấy ${totalRows} phòng trống.`
-                : "Khong co phong trong phu hop voi khoang thoi gian da chon.";
+                : "Không có phòng trống phù hợp với khoảng thời gian đã chọn.";
 
             syncQueryString();
             renderRooms(rooms, totalRows, resolvedCurrentPage, resolvedPageSize, message);
         } catch (error) {
             roomTypeElement.textContent = roomTypeId || "Tất cả loại phòng";
-            const message = error?.message || "Khong the kiem tra phong trong.";
+            const message = error?.message || "Không thể kiểm tra phòng trống.";
             notifier?.error(message);
             setState(message, true);
         }

@@ -89,7 +89,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers
                 await _emailService.SendForgotPasswordEmail(model.Email, displayName, a[1]);
 
                 result.ResultObj = string.Empty;
-                result.Message = "Mat khau moi da duoc gui vao email cua ban.";
+                result.Message = "Mat khẩu mới đã được gửi vào email của bạn.";
                 result.statusCode = 200;
                 return result;
             }

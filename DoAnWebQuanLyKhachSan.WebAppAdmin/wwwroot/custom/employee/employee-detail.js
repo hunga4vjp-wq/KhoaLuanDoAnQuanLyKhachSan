@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.employeePage;
@@ -110,7 +110,7 @@
             page.showModal(page.elements.detailModal);
         } catch (error) {
             console.error("Load employee detail failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai chi tiet nhan vien.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải chi tiết nhân viên.");
         }
     };
 
@@ -129,15 +129,15 @@
 
     page.validateDetailPayload = function validateDetailPayload(payload) {
         if (!payload.userName) {
-            return "Ten dang nhap khong duoc de trong.";
+            return "Tên đăng nhập không được để trống.";
         }
 
         if (!payload.fullName) {
-            return "Ho ten khong duoc de trong.";
+            return "Họ tên không được để trống.";
         }
 
         if (payload.roleIds.length === 0) {
-            return "Nhan vien phai co it nhat 1 vai tro.";
+            return "Nhân viên phải có ít nhất 1 vai trò.";
         }
 
         return "";
@@ -150,7 +150,7 @@
 
         const employeeId = Number(page.elements.detailId.value);
         if (!employeeId) {
-            page.notifier?.error("Khong xac dinh duoc nhan vien can cap nhat.");
+            page.notifier?.error("Không xác định được nhân viên cần cập nhật.");
             return;
         }
 
@@ -167,11 +167,11 @@
         try {
             await apiClient.Put(`${page.employeeApiUrl}/${employeeId}`, payload);
             page.hideModal(page.elements.detailModal);
-            page.notifier?.success("Cap nhat nhan vien thanh cong.");
+            page.notifier?.success("Cập nhật nhân viên thành công.");
             await page.loadEmployees();
         } catch (error) {
             console.error("Update employee failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the cap nhat nhan vien.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể cập nhật nhân viên.");
         } finally {
             page.state.detailSubmitting = false;
             page.elements.detailSaveButton.disabled = false;

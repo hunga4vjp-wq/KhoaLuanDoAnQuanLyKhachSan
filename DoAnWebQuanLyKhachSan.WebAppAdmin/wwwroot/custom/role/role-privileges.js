@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.rolePage;
@@ -118,7 +118,7 @@
             page.showModal(page.elements.privilegeModal);
         } catch (error) {
             console.error("Load role privileges failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai danh sach quyen.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải danh sách quyền.");
         }
     };
 
@@ -129,7 +129,7 @@
 
         const roleId = Number(page.elements.privilegeRoleId.value);
         if (!roleId) {
-            page.notifier?.error("Khong xac dinh duoc vai tro can phan quyen.");
+            page.notifier?.error("Không xác định được vai trò cần phân quyền.");
             return;
         }
 
@@ -144,11 +144,11 @@
         try {
             await apiClient.Put(`${page.roleApiUrl}/${roleId}/saveroles`, payload);
             page.hideModal(page.elements.privilegeModal);
-            page.notifier?.success("Luu phan quyen thanh cong.");
+            page.notifier?.success("Luu phan quyen thành công.");
             await page.loadRoles();
         } catch (error) {
             console.error("Save role privileges failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the luu phan quyen.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể lưu phân quyền.");
         } finally {
             page.state.privilegeSubmitting = false;
             page.elements.privilegeSaveButton.disabled = false;

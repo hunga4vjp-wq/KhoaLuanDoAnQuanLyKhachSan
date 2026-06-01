@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const bookingRoomApiUrl = "https://localhost:7003/api/admin/booking-room";
@@ -209,7 +209,7 @@
     }
 
     function renderRoomTypes(roomTypes) {
-        const options = ['<option value="">Tất cả loại phòng</option>'];
+        const options = ['<option value="">Tất cả lo?i phòng</option>'];
 
         roomTypes.forEach(roomType => {
             const id = roomType?.id ?? roomType?.Id ?? "";

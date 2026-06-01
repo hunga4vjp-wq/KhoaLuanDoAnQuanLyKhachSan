@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = {
@@ -30,7 +30,7 @@
             return true;
         }
 
-        page.notifier?.redirectWithNotification("/Auth/Login", "Phien dang nhap da het han.", "error");
+        page.notifier?.redirectWithNotification("/Auth/Login", "Phiên đăng nhập đã hết hạn.", "error");
         return false;
     };
 
@@ -56,12 +56,12 @@
 
     page.renderTypeList = function renderTypeList() {
         if (!page.state.customerTypes.length) {
-            page.elements.typeList.innerHTML = `<div class="text-center text-muted py-5">Khong co loai khach hang.</div>`;
-            page.elements.listSummary.textContent = "0 loai";
+            page.elements.typeList.innerHTML = `<div class="text-center text-muted py-5">Không có loại khách hàng.</div>`;
+            page.elements.listSummary.textContent = "0 loại";
             return;
         }
 
-        page.elements.listSummary.textContent = `${page.state.customerTypes.length} loai`;
+        page.elements.listSummary.textContent = `${page.state.customerTypes.length} loại`;
         page.elements.typeList.innerHTML = page.state.customerTypes.map(item => {
             const isActive = Number(page.state.selectedType?.id) === Number(item.id);
             return `
@@ -69,7 +69,7 @@
                     <div class="customer-type-card-main">
                         <div>
                             <div class="customer-type-card-title">${page.formatValue(item.name)}</div>
-                            <div class="customer-type-card-meta">Nhan vao de xem danh sach khach hang thuoc nhom nay.</div>
+                            <div class="customer-type-card-meta">Nhan vao de xem danh sách khách hàng thuộc nhóm nay.</div>
                         </div>
                         <div class="customer-type-card-action">
                             <button type="button" class="btn btn-outline-primary btn-sm" data-action="select" data-id="${item.id}">Chon</button>
@@ -81,10 +81,10 @@
 
     page.setSelectedType = function setSelectedType(type) {
         page.state.selectedType = type;
-        page.elements.selectedName.textContent = type?.name || "Chua chon loai khach hang";
+        page.elements.selectedName.textContent = type?.name || "Chưa chọn loại khách hàng";
         page.elements.selectedDescription.textContent = type
-            ? `Dang hien thi danh sach khach hang thuoc nhom ${type.name}.`
-            : "Chon mot loai o cot ben trai de xem danh sach khach hang thuoc nhom nay.";
+            ? `Đang hiển thị danh sách khách hàng thuộc nhóm ${type.name}.`
+            : "Chon mot loại o cot ben trai de xem danh sách khách hàng thuộc nhóm nay.";
         page.renderTypeList();
     };
 
@@ -122,8 +122,8 @@
             page.bindEvents();
         } catch (error) {
             console.error("Customer types page initialization failed:", error);
-            page.elements.typeList.innerHTML = `<div class="text-center text-danger py-5">Khong the tai loai khach hang.</div>`;
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the khoi tao man hinh loai khach hang.");
+            page.elements.typeList.innerHTML = `<div class="text-center text-danger py-5">Không thể tải loại khách hàng.</div>`;
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể khởi tạo màn hình loại khách hàng.");
         }
     });
 })();

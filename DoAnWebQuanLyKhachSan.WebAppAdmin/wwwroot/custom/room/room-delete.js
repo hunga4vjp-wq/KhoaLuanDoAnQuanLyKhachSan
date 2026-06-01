@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.roomPage;
@@ -46,7 +46,7 @@
         }
 
         if (!page.state.pendingDeleteId) {
-            page.notifier?.error("Khong xac dinh duoc phong can xoa.");
+            page.notifier?.error("Không xác định được phòng cần xóa.");
             return;
         }
 
@@ -56,12 +56,12 @@
         try {
             await apiClient.Delete(`${page.roomApiUrl}/${page.state.pendingDeleteId}`);
             page.hideModal(page.elements.deleteModal);
-            page.notifier?.success("Xoa phong thanh cong.");
+            page.notifier?.success("Xóa phòng thành công.");
             page.state.pendingDeleteId = null;
             await page.loadRooms();
         } catch (error) {
             console.error("Delete room failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the xoa phong.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể xóa phòng.");
         } finally {
             page.state.isDeleting = false;
             page.elements.deleteConfirmButton.disabled = false;

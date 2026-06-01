@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const dashboardSummaryApiUrl = "https://localhost:7003/api/admin/dashboard/summary";
@@ -68,7 +68,7 @@
             { cardClass: "bg-dark text-white", metaClass: "text-white-50", code: "#5a5c69" }
         ];
         const fakeDescriptions = {
-            "Ăn uống": "Thực đơn phong phú, phục vụ nhanh trong ngày.",
+            "Ăn uống": "Thực đơn phòng phụ, phục vụ nhanh trong ngày.",
             "Giặt là": "Nhận và trả đồ đúng giờ, hỗ trợ theo yêu cầu.",
             "Spa": "Không gian thư giãn với liệu trình chăm sóc cao cấp.",
             "Minibar": "Đồ uống và đồ ăn nhẹ luôn sẵn sàng trong phòng.",
@@ -81,7 +81,7 @@
         if (!Array.isArray(serviceTypes) || serviceTypes.length === 0) {
             serviceTypeListElement.innerHTML = `
                 <div class="col-12">
-                    <div class="text-muted small">Khong co service nao de hien thi.</div>
+                    <div class="text-muted small">Không có service nao de hien thi.</div>
                 </div>`;
             return;
         }
@@ -89,7 +89,7 @@
         serviceTypeListElement.innerHTML = serviceTypes.map((item, index) => {
             const color = palette[index % palette.length];
             const name = item?.name || item?.Name || item?.serviceTypeName || item?.ServiceTypeName || item?.nameService || item?.NameService || "Service";
-            const description = fakeDescriptions[name] || "Dich vu bo tro duoc thiet ke de nang cao trai nghiem luu tru.";
+            const description = fakeDescriptions[name] || "Dịch vụ bổ trợ được thiết kế để nâng cao trải nghiệm lưu trú.";
 
             return `
                 <div class="col-lg-6 mb-4">
@@ -125,7 +125,7 @@
             const responseData = isJson ? await response.json() : null;
 
             if (!response.ok) {
-                throw new Error(responseData?.message || response.statusText || "Khong the tai du lieu dashboard.");
+                throw new Error(responseData?.message || response.statusText || "Không thể tải dữ liệu dashboard.");
             }
 
             const summary = getSummaryPayload(responseData);
@@ -143,11 +143,11 @@
             occupiedRoomsRatioElement.textContent = `${occupiedRoomsRatio}%`;
             occupiedRoomsProgressElement.style.width = `${occupiedRoomsRatio}%`;
             occupiedRoomsProgressElement.setAttribute("aria-valuenow", occupiedRoomsRatio.toString());
-            occupiedRoomsProgressElement.setAttribute("title", `${occupiedRooms}/${totalRooms} phong dang thue`);
+            occupiedRoomsProgressElement.setAttribute("title", `${occupiedRooms}/${totalRooms} phòng dang thue`);
             renderServiceTypes(serviceTypes);
         } catch (error) {
             console.error("Load dashboard summary failed:", error);
-            notifier?.error(error?.message || "Khong the tai du lieu dashboard.");
+            notifier?.error(error?.message || "Không thể tải dữ liệu dashboard.");
         }
     }
 

@@ -25,8 +25,7 @@ namespace DoAnWebQuanLyKhachSan.Service.Dtos.Payments
 					x.Method.Contains(keyword) ||
 					x.AccountName.Contains(keyword) ||
 					x.AccountNumber.Contains(keyword) ||
-					x.BankName.Contains(keyword) ||
-					x.Note.Contains(keyword));
+					x.BankName.Contains(keyword));
 			}
 
 			return predicates;

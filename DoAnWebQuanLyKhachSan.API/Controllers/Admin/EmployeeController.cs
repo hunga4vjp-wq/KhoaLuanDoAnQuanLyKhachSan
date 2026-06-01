@@ -23,7 +23,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		[CustomAuthorize(PrivilegeList.ViewEmployee)]
 		public async Task<ApiResult<PagingResult<UserGridDto>>> GetEmployees([FromQuery] UserGridPagingDto pagingModel)
 		{
-			return Success(await _authorizationService.GetEmployees(pagingModel), "Lay danh sach nhan vien thanh cong.");
+			return Success(await _authorizationService.GetEmployees(pagingModel), "Lấy danh sách nhân viên thành công.");
 		}
 
 		[HttpGet("{id:int}")]
@@ -33,10 +33,10 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 			var employee = await _authorizationService.GetEmployeeById(id);
 			if (employee == null)
 			{
-				return Failure<UserDetailDto>(404, "Khong tim thay nhan vien.");
+				return Failure<UserDetailDto>(404, "Không tìm thấy nhân viên.");
 			}
 
-			return Success(employee, "Lay thong tin nhan vien thanh cong.");
+			return Success(employee, "Lấy thông tin nhân viên thành công.");
 		}
 
 		[HttpPost]

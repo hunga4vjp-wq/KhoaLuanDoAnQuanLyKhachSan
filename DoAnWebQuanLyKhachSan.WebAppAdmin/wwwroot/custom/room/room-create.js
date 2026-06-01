@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = {
@@ -28,7 +28,7 @@
             return true;
         }
 
-        page.notifier?.redirectWithNotification("/Auth/Login", "Phien dang nhap da het han.", "error");
+        page.notifier?.redirectWithNotification("/Auth/Login", "Phiên đăng nhập đã hết hạn.", "error");
         return false;
     };
 
@@ -62,8 +62,8 @@
             name: item?.name ?? item?.Name ?? ""
         }));
 
-        page.renderOptions(page.elements.type, page.state.roomTypes, "Chon loai phong");
-        page.renderOptions(page.elements.status, page.state.roomStatuses, "Chon trang thai");
+        page.renderOptions(page.elements.type, page.state.roomTypes, "Chon loại phòng");
+        page.renderOptions(page.elements.status, page.state.roomStatuses, "Chọn trạng thái");
     };
 
     page.buildPayload = function buildPayload() {
@@ -77,19 +77,19 @@
 
     page.validatePayload = function validatePayload(payload) {
         if (!payload.roomName) {
-            return "Ten phong khong duoc de trong.";
+            return "Tên phòng không được để trống.";
         }
 
         if (!Number.isFinite(payload.price) || payload.price < 0) {
-            return "Gia phong khong hop le.";
+            return "Giá phòng không hợp lệ.";
         }
 
         if (!payload.roomTypeId) {
-            return "Vui long chon loai phong.";
+            return "Vui lòng chọn loại phòng.";
         }
 
         if (!payload.roomStatusId) {
-            return "Vui long chon trang thai phong.";
+            return "Vui lòng chọn trạng thái phòng.";
         }
 
         return "";
@@ -112,10 +112,10 @@
 
         try {
             await apiClient.Post(page.roomApiUrl, payload);
-            page.notifier?.redirectWithNotification("/Room/Rooms", "Tao phong thanh cong.", "success");
+            page.notifier?.redirectWithNotification("/Room/Rooms", "Tạo phòng thành công.", "success");
         } catch (error) {
             console.error("Create room failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tao phong.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tạo phòng.");
         } finally {
             page.state.isSubmitting = false;
             page.elements.submitButton.disabled = false;
@@ -144,7 +144,7 @@
             page.bindEvents();
         } catch (error) {
             console.error("Create room page initialization failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the khoi tao man tao phong.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể khởi tạo màn tạo phòng.");
         }
     });
 })();

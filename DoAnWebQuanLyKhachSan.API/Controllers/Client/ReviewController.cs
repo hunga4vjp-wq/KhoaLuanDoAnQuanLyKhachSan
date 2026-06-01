@@ -25,10 +25,10 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
         {
             if (roomId <= 0)
             {
-                return Failure<List<ReviewGridDto>>(400, "Ma phong khong hop le.");
+                return Failure<List<ReviewGridDto>>(400, "Mã phòng không hợp lệ.");
             }
 
-            return Success(await _clientReviewService.GetReviewsByRoom(roomId, take), "Lay review theo phong thanh cong.");
+            return Success(await _clientReviewService.GetReviewsByRoom(roomId, take), "Lấy review theo phòng thành công.");
         }
 
 		[HttpPost]
@@ -36,32 +36,32 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 		{
 			if (!ModelState.IsValid || model.BookingId <= 0 || model.Rating < 1m || model.Rating > 5m || string.IsNullOrWhiteSpace(model.Feedback))
 			{
-				return Failure<ClientReviewResultDto>(400, "Du lieu danh gia khong hop le.");
+				return Failure<ClientReviewResultDto>(400, "Dữ liệu đánh giá không hợp lệ.");
 			}
 
 			var historyId = await _clientReviewService.SubmitReview(model);
 			if (!historyId.HasValue)
 			{
-				return Failure<ClientReviewResultDto>(404, "Khong tim thay booking.");
+				return Failure<ClientReviewResultDto>(404, "Không tìm thấy booking.");
 			}
 
 			if (historyId.Value == -2)
 			{
-				return Failure<ClientReviewResultDto>(400, "Chi co the danh gia sau khi ky nghi ket thuc.");
+				return Failure<ClientReviewResultDto>(400, "Chỉ có thể đánh giá sau khi kỳ nghỉ kết thúc.");
 			}
 
 			if (historyId.Value == -3)
 			{
-				return Failure<ClientReviewResultDto>(403, "Thong tin xac thuc khach hang khong khop voi booking.");
+				return Failure<ClientReviewResultDto>(403, "Thông tin xác thực khách hàng không khớp với booking.");
 			}
 
 			var result = await _clientReviewService.GetReviewResult(historyId.Value);
 			if (result == null)
 			{
-				return Failure<ClientReviewResultDto>(500, "Khong the tai lai noi dung danh gia.");
+				return Failure<ClientReviewResultDto>(500, "Không thể tải lại nội dung đánh giá.");
 			}
 
-			return Success(result, "Gui danh gia thanh cong.", 201);
+			return Success(result, "Gửi đánh giá thành công.", 201);
 		}
 	}
 }

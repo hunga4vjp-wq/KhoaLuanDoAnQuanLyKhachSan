@@ -29,7 +29,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		[CustomAuthorize(PrivilegeList.ViewDashboard, PrivilegeList.ViewReport, PrivilegeList.ViewRevenueReport)]
 		public async Task<ApiResult<DashboardSummaryDto>> GetSummary()
 		{
-			return Success(await _dashboardService.GetSummary(), "Lay du lieu tong quan thanh cong.");
+			return Success(await _dashboardService.GetSummary(), "Lấy dữ liệu tong quan thành công.");
 		}
 
 		/// <summary>
@@ -39,7 +39,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		[CustomAuthorize(PrivilegeList.ViewDashboard, PrivilegeList.ViewReport, PrivilegeList.ViewRevenueReport)]
 		public async Task<ApiResult<RevenueSummaryDto>> GetRevenue()
 		{
-			return Success(await _dashboardService.GetRevenueSummary(), "Lay thong ke doanh thu thanh cong.");
+			return Success(await _dashboardService.GetRevenueSummary(), "Lấy thống kê doanh thu thành công.");
 		}
 
 		/// <summary>
@@ -49,7 +49,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		[CustomAuthorize(PrivilegeList.ViewDashboard, PrivilegeList.ViewReport)]
 		public async Task<ApiResult<RoomOccupancySummaryDto>> GetRooms()
 		{
-			return Success(await _dashboardService.GetRoomOccupancySummary(), "Lay thong ke phong thanh cong.");
+			return Success(await _dashboardService.GetRoomOccupancySummary(), "Lấy thống kê phòng thành công.");
 		}
 
 		/// <summary>
@@ -59,7 +59,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		[CustomAuthorize(PrivilegeList.ViewDashboard, PrivilegeList.ViewReport, PrivilegeList.ViewCustomer)]
 		public async Task<ApiResult<List<StayingGuestDto>>> GetStayingGuests()
 		{
-			return Success(await _dashboardService.GetStayingGuests(), "Lay danh sach khach dang luu tru thanh cong.");
+			return Success(await _dashboardService.GetStayingGuests(), "Lấy danh sách khách đang lưu trú thành công.");
 		}
 	}
 }

@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.customerPage;
@@ -76,7 +76,7 @@
             page.showModal(page.elements.detailModal);
         } catch (error) {
             console.error("Load customer detail failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai chi tiet khach hang.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải chi tiết khách hàng.");
         }
     };
 
@@ -92,7 +92,7 @@
 
     page.validateDetailPayload = function validateDetailPayload(payload) {
         if (!payload.fullName) {
-            return "Ten khach hang khong duoc de trong.";
+            return "Tên khách hàng không được để trống.";
         }
 
         return "";
@@ -105,7 +105,7 @@
 
         const customerId = Number(page.elements.detailId.value);
         if (!customerId) {
-            page.notifier?.error("Khong xac dinh duoc khach hang can cap nhat.");
+            page.notifier?.error("Không xác định được khách hàng cần cập nhật.");
             return;
         }
 
@@ -122,11 +122,11 @@
         try {
             await apiClient.Put(`${page.customerApiUrl}/${customerId}`, payload);
             page.hideModal(page.elements.detailModal);
-            page.notifier?.success("Cap nhat khach hang thanh cong.");
+            page.notifier?.success("Cập nhật khách hàng thành công.");
             await page.loadCustomers();
         } catch (error) {
             console.error("Update customer failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the cap nhat khach hang.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể cập nhật khách hàng.");
         } finally {
             page.state.detailSubmitting = false;
             page.elements.detailSaveButton.disabled = false;

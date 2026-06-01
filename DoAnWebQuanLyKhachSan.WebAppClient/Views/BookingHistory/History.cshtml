@@ -1,6 +1,6 @@
 ﻿
 @{
-    ViewData["Title"] = "Lich su dat phong";
+    ViewData["Title"] = "Lịch sử đặt phòng";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -349,8 +349,8 @@
 <section class="history-hero">
     <div class="container">
         <span class="history-hero__eyebrow">Booking Timeline</span>
-        <h1>Lich su dat phong</h1>
-        <p>Theo doi toan bo don dat, lich nhan phong, thanh toan va phan hoi cua ban trong mot man hinh.</p>
+        <h1>Lịch sử đặt phòng</h1>
+        <p>Theo dõi toàn bộ đơn đặt, lịch nhận phòng, thanh toán và phản hồi của bạn trong một màn hình.</p>
     </div>
 </section>
 
@@ -359,32 +359,32 @@
         <div class="history-toolbar">
             <div class="history-toolbar__header">
                 <div>
-                    <h2 class="history-toolbar__title">Ban dieu khien lich su</h2>
-                    <p class="history-toolbar__text">Loc nhanh theo ma booking, ten phong hoac doi kieu sap xep ma khong can roi khoi trang.</p>
+                    <h2 class="history-toolbar__title">Bảng điều khiển lịch sử</h2>
+                    <p class="history-toolbar__text">Lọc nhanh theo mã booking, tên phòng hoặc đổi kiểu sắp xếp mà không cần rời khỏi trang.</p>
                 </div>
             </div>
             <form id="bookingHistoryFilterForm" class="history-toolbar__grid">
                 <div class="history-field history-field--search">
-                    <label for="historyKeyword">Tim kiem</label>
-                    <input id="historyKeyword" name="keyword" type="text" placeholder="Ma booking, ten phong, trang thai..." />
+                    <label for="historyKeyword">Tìm kiếm</label>
+                    <input id="historyKeyword" name="keyword" type="text" placeholder="Mã booking, tên phòng, trạng thái..." />
                 </div>
                 <div class="history-field">
-                    <label for="historySort">Sap xep</label>
+                    <label for="historySort">Sắp xếp</label>
                     <select id="historySort" name="sort">
-                        <option value="DateBooking_desc">Moi nhat</option>
-                        <option value="DateBooking_asc">Cu nhat</option>
-                        <option value="DateStart_desc">Nhan phong gan nhat</option>
-                        <option value="DateStart_asc">Nhan phong xa nhat</option>
+                        <option value="DateBooking_desc">Mới nhất</option>
+                        <option value="DateBooking_asc">Cũ nhất</option>
+                        <option value="DateStart_desc">Nhận phòng gần nhất</option>
+                        <option value="DateStart_asc">Nhận phòng xa nhất</option>
                     </select>
                 </div>
-                <button id="bookingHistorySearchButton" class="history-button" type="submit">Lam moi</button>
+                <button id="bookingHistorySearchButton" class="history-button" type="submit">Làm mới</button>
             </form>
         </div>
 
         <div class="history-meta">
             <div>
-                <strong id="bookingHistorySummary">Dang tai lich su dat phong...</strong>
-                <div id="bookingHistoryCustomerMeta">Thong tin khach hang se hien tai day sau khi tai xong.</div>
+                <strong id="bookingHistorySummary">Đang tải lịch sử đặt phòng...</strong>
+                <div id="bookingHistoryCustomerMeta">Thông tin khách hàng sẽ hiện tại đây sau khi tải xong.</div>
             </div>
             <div id="bookingHistoryPagingMeta">Trang 1</div>
         </div>
@@ -395,24 +395,24 @@
                     <thead>
                         <tr>
                             <th>Booking</th>
-                            <th>Phong</th>
-                            <th>Ngay dat</th>
-                            <th>Luu tru</th>
-                            <th>Tai chinh</th>
-                            <th>Trang thai</th>
-                            <th>Phan hoi</th>
-                            <th>Hanh dong</th>
+                            <th>Phòng</th>
+                            <th>Ngày đặt</th>
+                            <th>Lưu trú</th>
+                            <th>Tài chính</th>
+                            <th>Trạng thái</th>
+                            <th>Phản hồi</th>
+                            <th>Hành động</th>
                         </tr>
                     </thead>
                     <tbody id="bookingHistoryTableBody">
                         <tr>
-                            <td class="history-loading" colspan="8">Dang tai du lieu...</td>
+                            <td class="history-loading" colspan="8">Đang tải dữ liệu...</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
             <div class="history-pagination">
-                <button id="bookingHistoryPrevButton" type="button" disabled>Trang truoc</button>
+                <button id="bookingHistoryPrevButton" type="button" disabled>Trang trước</button>
                 <button id="bookingHistoryNextButton" type="button" disabled>Trang sau</button>
             </div>
         </div>

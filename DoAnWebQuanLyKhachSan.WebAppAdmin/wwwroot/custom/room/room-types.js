@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = {
@@ -37,7 +37,7 @@
             return true;
         }
 
-        page.notifier?.redirectWithNotification("/Auth/Login", "Phien dang nhap da het han.", "error");
+        page.notifier?.redirectWithNotification("/Auth/Login", "Phiên đăng nhập đã hết hạn.", "error");
         return false;
     };
 
@@ -64,19 +64,19 @@
     page.renderLoading = function renderLoading() {
         page.elements.tableBody.innerHTML = `
             <tr>
-                <td colspan="3" class="text-center text-muted">Dang tai du lieu...</td>
+                <td colspan="3" class="text-center text-muted">Đang tải dữ liệu...</td>
             </tr>`;
-        page.elements.summary.textContent = "Dang tai du lieu...";
+        page.elements.summary.textContent = "Đang tải dữ liệu...";
     };
 
     page.renderRows = function renderRows(items) {
         page.state.roomTypes = Array.isArray(items) ? items : [];
-        page.elements.summary.textContent = `Tong ${page.state.roomTypes.length} loai phong`;
+        page.elements.summary.textContent = `Tổng ${page.state.roomTypes.length} loại phòng`;
 
         if (page.state.roomTypes.length === 0) {
             page.elements.tableBody.innerHTML = `
                 <tr>
-                    <td colspan="3" class="text-center text-muted">Chua co loai phong nao.</td>
+                    <td colspan="3" class="text-center text-muted">Chưa có loại phòng nào.</td>
                 </tr>`;
             return;
         }
@@ -92,7 +92,7 @@
                         <button type="button" class="btn btn-outline-primary btn-sm" data-action="edit" data-id="${id}" title="Sua">
                             <i class="fas fa-pen"></i>
                         </button>
-                        <button type="button" class="btn btn-outline-danger btn-sm" data-action="delete" data-id="${id}" title="Xoa">
+                        <button type="button" class="btn btn-outline-danger btn-sm" data-action="delete" data-id="${id}" title="Xóa">
                             <i class="fas fa-trash-alt"></i>
                         </button>
                     </td>
@@ -114,10 +114,10 @@
             console.error("Load room types failed:", error);
             page.elements.tableBody.innerHTML = `
                 <tr>
-                    <td colspan="3" class="text-center text-danger">Khong the tai danh sach loai phong.</td>
+                    <td colspan="3" class="text-center text-danger">Không thể tải danh sách loại phòng.</td>
                 </tr>`;
-            page.elements.summary.textContent = "Tai du lieu that bai";
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai danh sach loai phong.");
+            page.elements.summary.textContent = "Tải dữ liệu thất bại";
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải danh sách loại phòng.");
         }
     };
 
@@ -138,7 +138,7 @@
     page.openEditModal = function openEditModal(typeId) {
         const item = page.state.roomTypes.find(type => String(type?.id ?? type?.Id) === String(typeId));
         if (!item) {
-            page.notifier?.error("Khong tim thay loai phong can sua.");
+            page.notifier?.error("Không tìm thấy loại phòng cần sửa.");
             return;
         }
 
@@ -160,11 +160,11 @@
 
     page.validatePayload = function validatePayload(payload) {
         if (!payload.id) {
-            return "Ma loai phong khong duoc de trong.";
+            return "Mã loại phòng không được để trống.";
         }
 
         if (!payload.name) {
-            return "Ten loai phong khong duoc de trong.";
+            return "Tên loại phòng không được để trống.";
         }
 
         return "";
@@ -188,17 +188,17 @@
         try {
             if (page.state.editingId) {
                 await apiClient.Put(`${page.roomApiUrl}/types/${page.state.editingId}`, payload);
-                page.notifier?.success("Cap nhat loai phong thanh cong.");
+                page.notifier?.success("Cập nhật loại phòng thành công.");
             } else {
                 await apiClient.Post(`${page.roomApiUrl}/types`, payload);
-                page.notifier?.success("Them loai phong thanh cong.");
+                page.notifier?.success("Thêm loại phòng thành công.");
             }
 
             page.hideModal(page.elements.formModal);
             await page.loadRoomTypes();
         } catch (error) {
             console.error("Submit room type failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the luu loai phong.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể luu loại phòng.");
         } finally {
             page.state.isSubmitting = false;
             page.elements.submitButton.disabled = false;
@@ -208,7 +208,7 @@
     page.openDeleteModal = function openDeleteModal(typeId) {
         const item = page.state.roomTypes.find(type => String(type?.id ?? type?.Id) === String(typeId));
         if (!item) {
-            page.notifier?.error("Khong tim thay loai phong can xoa.");
+            page.notifier?.error("Không tìm thấy loại phòng cần xóa.");
             return;
         }
 
@@ -223,7 +223,7 @@
         }
 
         if (!page.state.deletingId) {
-            page.notifier?.error("Khong xac dinh duoc loai phong can xoa.");
+            page.notifier?.error("Không xác định được loại phòng cần xóa.");
             return;
         }
 
@@ -233,12 +233,12 @@
         try {
             await apiClient.Delete(`${page.roomApiUrl}/types/${page.state.deletingId}`);
             page.hideModal(page.elements.deleteModal);
-            page.notifier?.success("Xoa loai phong thanh cong.");
+            page.notifier?.success("Xóa loại phòng thành công.");
             page.state.deletingId = "";
             await page.loadRoomTypes();
         } catch (error) {
             console.error("Delete room type failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the xoa loai phong.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể xóa loại phòng.");
         } finally {
             page.state.isDeleting = false;
             page.elements.deleteButton.disabled = false;
@@ -282,7 +282,7 @@
             await page.loadRoomTypes();
         } catch (error) {
             console.error("Room type page initialization failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the khoi tao man loai phong.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể khởi tạo man loại phòng.");
         }
     });
 })();

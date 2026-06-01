@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.employeePage;
@@ -49,7 +49,7 @@
         }
 
         if (!page.state.pendingDeleteId) {
-            page.notifier?.error("Khong xac dinh duoc nhan vien can xoa.");
+            page.notifier?.error("Không xác định được nhân viên cần xóa.");
             return;
         }
 
@@ -59,12 +59,12 @@
         try {
             await apiClient.Delete(`${page.employeeApiUrl}/${page.state.pendingDeleteId}`);
             page.hideModal(page.elements.deleteModal);
-            page.notifier?.success("Xoa nhan vien thanh cong.");
+            page.notifier?.success("Xóa nhân viên thành công.");
             page.state.pendingDeleteId = null;
             await page.loadEmployees();
         } catch (error) {
             console.error("Delete employee failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the xoa nhan vien.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể xóa nhân viên.");
         } finally {
             page.state.isDeleting = false;
             page.elements.deleteConfirmButton.disabled = false;

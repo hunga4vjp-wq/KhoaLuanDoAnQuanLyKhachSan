@@ -31,6 +31,11 @@ namespace DoAnWebQuanLyKhachSan.Service
             return _paymentService.GetPaymentById(id);
         }
 
+        public Task<List<PaymentDetailDto>> GetCheckoutPayments()
+        {
+            return _paymentService.GetCheckoutPayments();
+        }
+
         public async Task<int?> CreateOnlinePayment(ClientOnlinePaymentCreateDto model)
         {
             var booking = await GetDbContext().Bookings.AsNoTracking().FirstOrDefaultAsync(x => x.id == model.BookingId);
@@ -50,15 +55,29 @@ namespace DoAnWebQuanLyKhachSan.Service
 
             using var transaction = _repository.BeginTransaction();
 
-            var paymentId = await _paymentService.CreatePayment(new PaymentCreateDto
+            int? paymentId;
+            if (model.PaymentId.HasValue && model.PaymentId.Value > 0)
             {
-                Method = model.Method,
-                AccountName = model.AccountName,
-                AccountNumber = model.AccountNumber,
-                BankName = model.BankName,
-                QrContent = model.QrContent,
-                Note = model.Note
-            });
+                var existingPayment = await GetDbContext().Payments
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.id == model.PaymentId.Value);
+                if (existingPayment == null)
+                {
+                    return -2;
+                }
+
+                paymentId = existingPayment.id;
+            }
+            else
+            {
+                paymentId = await _paymentService.CreatePayment(new PaymentCreateDto
+                {
+                    Method = model.Method,
+                    AccountName = model.AccountName,
+                    AccountNumber = model.AccountNumber,
+                    BankName = model.BankName
+                });
+            }
 
             if (!paymentId.HasValue)
             {

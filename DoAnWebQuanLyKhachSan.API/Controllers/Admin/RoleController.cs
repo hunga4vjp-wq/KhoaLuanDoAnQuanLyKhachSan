@@ -94,7 +94,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 
 			if (dto == -1)
 			{
-				return Failure<int>(400, "Ten role da ton tai !");
+				return Failure<int>(400, "Tên role da tồn tại !");
 			}
 
 			return Failure<int>(500, "Đã có lỗi xẩy ra với hệ thống vui lòng thử lại !");
@@ -146,7 +146,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 		{
 			if (string.IsNullOrEmpty(ids))
 			{
-				return Failure<int>(400, "Danh sách role k được để trống !");
+				return Failure<int>(400, "Danh sách role không được để trống!");
 			}
 
 			try

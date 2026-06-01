@@ -744,7 +744,8 @@ namespace DoAnWebQuanLyKhachSan.Data
 			{
 				var payment = new Payment
 				{
-					payment_details = paymentDetails
+					method = "Cash",
+					name_account = paymentDetails
 				};
 
 				context.Payments.Add(payment);
@@ -770,7 +771,8 @@ namespace DoAnWebQuanLyKhachSan.Data
 				{
 					var payment = new Payment
 					{
-						payment_details = paymentDetails
+						method = "Cash",
+						name_account = paymentDetails
 					};
 
 					context.Payments.Add(payment);
@@ -782,7 +784,10 @@ namespace DoAnWebQuanLyKhachSan.Data
 					var payment = context.Payments.FirstOrDefault(x => x.id == invoice.payment_id.Value);
 					if (payment != null)
 					{
-						payment.payment_details = paymentDetails;
+						payment.method = "Cash";
+						payment.name_account = paymentDetails;
+						payment.account_number = null;
+						payment.bank_name = null;
 					}
 				}
 

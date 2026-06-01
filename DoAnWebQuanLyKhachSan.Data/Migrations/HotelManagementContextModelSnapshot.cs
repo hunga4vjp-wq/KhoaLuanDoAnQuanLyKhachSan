@@ -264,10 +264,6 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Note")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<int>("PaymentId")
                         .HasColumnType("int");
 
@@ -841,13 +837,23 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
 
             modelBuilder.Entity("DoAnWebQuanLyKhachSan.Data.Entities.Payment", b =>
                 {
+                    b.Property<string>("account_number")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("bank_name")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<int>("id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("id"));
 
-                    b.Property<string>("payment_details")
+                    b.Property<string>("method")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("name_account")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("id");
@@ -876,10 +882,6 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("Method")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Note")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 

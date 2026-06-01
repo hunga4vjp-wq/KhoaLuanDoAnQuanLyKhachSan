@@ -87,7 +87,8 @@ namespace DoAnWebQuanLyKhachSan.Service
 			{
 				var payment = new Payment
 				{
-					payment_details = string.IsNullOrWhiteSpace(model.PaymentDetails) ? null : model.PaymentDetails.Trim()
+					method = "Cash",
+					name_account = string.IsNullOrWhiteSpace(model.PaymentDetails) ? null : model.PaymentDetails.Trim()
 				};
 
 				GetDbContext().Payments.Add(payment);

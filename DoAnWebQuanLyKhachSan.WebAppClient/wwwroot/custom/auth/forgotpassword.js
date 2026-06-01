@@ -15,7 +15,7 @@
         const email = String(form.email?.value || "").trim();
 
         if (!email) {
-            window.appNotifier?.warning("Vui long nhap email");
+            window.appNotifier?.warning("Vui lòng nhập email.");
             return;
         }
 
@@ -35,7 +35,7 @@
 
             const data = await response.json();
             const statusCode = Number(data?.statusCode ?? data?.StatusCode ?? response.status);
-            const message = data?.message || data?.Message || "Khoi phuc mat khau that bai";
+            const message = data?.message || data?.Message || "Khôi phục mật khẩu thất bại.";
 
             if (!response.ok || statusCode >= 400) {
                 throw new Error(message);
@@ -43,7 +43,7 @@
 
             window.appNotifier?.redirectWithNotification("/Auth/Login", message, "success", 4000);
         } catch (error) {
-            window.appNotifier?.error(error?.message || "Khoi phuc mat khau that bai");
+            window.appNotifier?.error(error?.message || "Khôi phục mật khẩu thất bại.");
         } finally {
             submitButton.disabled = false;
         }

@@ -28,10 +28,10 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 			var rooms = await _clientRoomService.GetRooms(pagingModel);
 			if (rooms == null)
 			{
-				return Failure<PagingResult<ClientRoomDto>>(400, "Khoang thoi gian tim phong khong hop le.");
+				return Failure<PagingResult<ClientRoomDto>>(400, "Khoảng thời gian tìm phòng không hợp lệ.");
 			}
 
-			return Success(rooms, "Lay danh sach phong thanh cong.");
+			return Success(rooms, "Lấy danh sách phòng thành công.");
 		}
 
 		[HttpGet("{id:int}")]
@@ -40,22 +40,22 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
 			var room = await _clientRoomService.GetRoomById(id);
 			if (room == null)
 			{
-				return Failure<ClientRoomDto>(404, "Khong tim thay phong.");
+				return Failure<ClientRoomDto>(404, "Không tìm thấy phòng.");
 			}
 
-			return Success(room, "Lay chi tiet phong thanh cong.");
+			return Success(room, "Lấy chi tiết phòng thành công.");
 		}
 
 		[HttpGet("types")]
 		public async Task<ApiResult<List<RoomTypeDto>>> GetRoomTypes()
 		{
-			return Success(await _clientRoomService.GetRoomTypes(), "Lay danh sach loai phong thanh cong.");
+			return Success(await _clientRoomService.GetRoomTypes(), "Lấy danh sách loại phòng thành công.");
 		}
 
 		[HttpGet("featured-by-type")]
 		public async Task<ApiResult<List<ClientRoomTypeGroupDto>>> GetFeaturedRoomsByType([FromQuery] int roomsPerType = 4)
 		{
-			return Success(await _clientRoomService.GetFeaturedRoomsByType(roomsPerType), "Lay danh sach phong noi bat theo loai thanh cong.");
+			return Success(await _clientRoomService.GetFeaturedRoomsByType(roomsPerType), "Lấy danh sách phòng nổi bật theo loại thành công.");
 		}
 
 
@@ -67,16 +67,16 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Client
         {
             if (pagingModel.DateEnd.Date < pagingModel.DateStart.Date)
             {
-                return Failure<PagingResult<AvailableRoomDto>>(400, "Khoang thoi gian kiem tra phong khong hop le.");
+                return Failure<PagingResult<AvailableRoomDto>>(400, "Khoảng thời gian kiểm tra phòng không hợp lệ.");
             }
 
             var rooms = await _bookingRoomService.CheckAvailableRoomsPaged(pagingModel);
             if (rooms == null)
             {
-                return Failure<PagingResult<AvailableRoomDto>>(400, "Khoang thoi gian kiem tra phong khong hop le.");
+                return Failure<PagingResult<AvailableRoomDto>>(400, "Khoảng thời gian kiểm tra phòng không hợp lệ.");
             }
 
-            return Success(rooms, "Kiem tra phong trong thanh cong.");
+            return Success(rooms, "Kiểm tra phòng trong thành công.");
         }
     }
 }

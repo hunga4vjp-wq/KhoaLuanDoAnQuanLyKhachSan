@@ -1,5 +1,5 @@
 @{
-    ViewData["Title"] = "Thanh toan";
+    ViewData["Title"] = "Thanh toán";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
 
@@ -60,6 +60,10 @@
         border-top: 1px solid #edf2f7;
     }
 
+    .payment-card--compact .payment-card__section {
+        padding: 22px 24px;
+    }
+
     .payment-kicker {
         display: inline-block;
         margin-bottom: 10px;
@@ -113,101 +117,238 @@
 
     .payment-methods {
         display: grid;
+        grid-template-columns: 1fr;
         gap: 12px;
     }
 
     .payment-method {
-        position: relative;
-        border: 1px solid #eadbcc;
-        border-radius: 20px;
-        overflow: hidden;
-        background: #fcfaf7;
-        transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease;
-    }
-
-    .payment-method:hover {
-        transform: translateY(-1px);
-        border-color: #dfa974;
-        box-shadow: 0 16px 28px rgba(223, 169, 116, 0.12);
-    }
-
-    .payment-method input {
-        position: absolute;
-        inset: 0;
-        opacity: 0;
+        border: 1px solid #d7c0aa;
+        border-radius: 22px;
+        background: #fff;
+        transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease, transform 160ms ease;
         cursor: pointer;
     }
 
+    .payment-method:hover {
+        border-color: #dfa974;
+        transform: translateY(-1px);
+        box-shadow: 0 14px 24px rgba(223, 169, 116, 0.12);
+    }
+
     .payment-method__body {
-        padding: 18px 18px 16px;
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+    }
+
+    .payment-method__content {
+        min-width: 0;
     }
 
     .payment-method__name {
         display: block;
-        margin-bottom: 6px;
         color: #111827;
         font-weight: 700;
+        font-size: 18px;
+        line-height: 1.5;
+        margin-bottom: 2px;
     }
 
-    .payment-method__text {
-        color: #6b7280;
+    .payment-method__line {
+        display: block;
+        margin-top: 2px;
+        color: #64748b;
         font-size: 14px;
-        line-height: 1.6;
+        line-height: 1.5;
+        word-break: break-word;
     }
 
     .payment-method.is-selected {
         border-color: #dfa974;
-        background: linear-gradient(180deg, #fffaf4 0%, #ffffff 100%);
-        box-shadow: 0 18px 28px rgba(223, 169, 116, 0.14);
+        background: #fffaf4;
+        box-shadow: 0 0 0 4px rgba(223, 169, 116, 0.16);
     }
 
-    .payment-form-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px 16px;
-    }
-
-    .payment-field--full {
-        grid-column: 1 / -1;
-    }
-
-    .payment-field label {
-        display: block;
-        margin-bottom: 8px;
-        font-size: 11px;
-        letter-spacing: .12em;
-        text-transform: uppercase;
-        color: #6b7280;
-        font-weight: 700;
-    }
-
-    .payment-field input,
-    .payment-field textarea {
-        width: 100%;
-        border: 1px solid #e7d9c9;
-        border-radius: 18px;
-        background: #fcfaf7;
-        color: #111827;
-        font-size: 15px;
-        padding: 16px 18px;
-        outline: none;
+    .payment-method__check {
+        width: 24px;
+        height: 24px;
+        margin: 0;
+        flex-shrink: 0;
+        appearance: none;
+        -webkit-appearance: none;
+        border-radius: 999px;
+        border: 2px solid #c7b29c;
+        background: #fff;
+        position: relative;
         transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
     }
 
-    .payment-field textarea {
-        min-height: 116px;
-        resize: vertical;
+    .payment-method__check:checked {
+        border-color: #dfa974;
+        box-shadow: 0 0 0 4px rgba(223, 169, 116, 0.12);
     }
 
-    .payment-field input:focus,
-    .payment-field textarea:focus {
-        border-color: #dfa974;
+    .payment-method__check:checked::after {
+        content: "";
+        position: absolute;
+        inset: 5px;
+        border-radius: 999px;
+        background: #dfa974;
+    }
+
+    .payment-selection-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .payment-panel {
+        border: 1px solid #efe3d5;
+        border-radius: 22px;
+        background: #fcfaf7;
+        padding: 18px 20px;
+    }
+
+    .payment-panel__title {
+        margin: 0 0 12px;
+        font-size: 24px;
+        color: #111827;
+    }
+
+    .payment-panel__grid {
+        display: grid;
+        gap: 12px;
+    }
+
+    .payment-selected-overview {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 16px;
+        border-radius: 16px;
         background: #fff;
-        box-shadow: 0 0 0 4px rgba(223, 169, 116, 0.15);
+        border: 1px solid #efe3d5;
+    }
+
+    .payment-selected-overview strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #111827;
+        font-size: 16px;
+        line-height: 1.4;
+        word-break: break-word;
+    }
+
+    .payment-selected-overview span {
+        color: #6b7280;
+        line-height: 1.6;
+        word-break: break-word;
+    }
+
+    .payment-method__badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 72px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: #fff;
+        border: 1px solid #efe3d5;
+        color: #8b5e34;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        flex-shrink: 0;
+    }
+
+    .payment-subtitle {
+        margin: 0 0 12px;
+        font-size: 18px;
+        color: #111827;
+    }
+
+    .payment-detail-grid {
+        display: grid;
+        gap: 12px;
+    }
+
+    .payment-panel__item {
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: #fff;
+        border: 1px solid #efe3d5;
+    }
+
+    .payment-panel__item strong {
+        display: block;
+        margin-bottom: 6px;
+        color: #8b5e34;
+        font-size: 11px;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+    }
+
+    .payment-panel__item span {
+        color: #111827;
+        line-height: 1.7;
+        word-break: break-word;
+    }
+
+    .payment-qr-box {
+        display: grid;
+        gap: 14px;
+    }
+
+    .payment-qr-preview {
+        min-height: 260px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 20px;
+        border: 1px dashed #d7c0aa;
+        background: #fff;
+        overflow: hidden;
+    }
+
+    .payment-qr-preview img {
+        max-width: 100%;
+        width: 220px;
+        height: 220px;
+        object-fit: contain;
+    }
+
+    .payment-qr-empty {
+        color: #8b5e34;
+        text-align: center;
+        line-height: 1.7;
+        padding: 24px;
+        max-width: 320px;
+        font-size: 15px;
+    }
+
+    .payment-qr-content {
+        padding: 14px 16px;
+        border-radius: 16px;
+        background: #fff;
+        border: 1px solid #efe3d5;
+        color: #111827;
+        white-space: pre-wrap;
+        word-break: break-word;
+        min-height: 88px;
+    }
+
+    .payment-methods-panel {
+        display: grid;
+        gap: 12px;
     }
 
     .payment-actions {
         display: flex;
+        margin-top: 18px;
         gap: 14px;
         align-items: center;
         justify-content: space-between;
@@ -293,8 +434,12 @@
 
     @@media (max-width: 991.98px) {
         .payment-layout,
-        .payment-form-grid,
+        .payment-selection-grid,
         .payment-summary {
+            grid-template-columns: 1fr;
+        }
+
+        .payment-methods {
             grid-template-columns: 1fr;
         }
     }
@@ -303,8 +448,8 @@
 <section class="payment-hero">
     <div class="container">
         <span class="payment-hero__eyebrow">Checkout</span>
-        <h1>Hoan tat thanh toan</h1>
-        <p>Chon phuong thuc thanh toan phu hop, xac nhan thong tin va luu lai giao dich ngay sau khi dat phong.</p>
+        <h1>Hoàn tất thanh toán</h1>
+        <p>Chọn phương thức thanh toán phù hợp, xác nhận thông tin và lưu lại giao dịch ngay sau khi đặt phòng.</p>
     </div>
 </section>
 
@@ -314,104 +459,99 @@
             <div class="payment-card">
                 <div class="payment-card__section">
                     <span class="payment-kicker">Booking</span>
-                    <h2 class="payment-title">Thong tin dat phong</h2>
-                    <p class="payment-text">Trang nay su dung du lieu booking de tao giao dich thanh toan va hoa don lien quan.</p>
+                    <h2 class="payment-title">Thông tin đặt phòng</h2>
+                    <p class="payment-text">Trang này sử dụng dữ liệu booking để tạo giao dịch thanh toán và hóa đơn liên quan.</p>
                 </div>
                 <div class="payment-card__section">
                     <div class="payment-summary" id="paymentBookingSummary">
                         <div class="payment-summary__item">
-                            <span class="payment-summary__label">Ma booking</span>
+                            <span class="payment-summary__label">Mã booking</span>
                             <span class="payment-summary__value" id="paymentBookingId">--</span>
                         </div>
                         <div class="payment-summary__item">
-                            <span class="payment-summary__label">Khach hang</span>
+                            <span class="payment-summary__label">Khách hàng</span>
                             <span class="payment-summary__value" id="paymentCustomerName">--</span>
                         </div>
                         <div class="payment-summary__item">
-                            <span class="payment-summary__label">Phong</span>
+                            <span class="payment-summary__label">Phòng</span>
                             <span class="payment-summary__value" id="paymentRoomName">--</span>
                         </div>
                         <div class="payment-summary__item">
-                            <span class="payment-summary__label">Gia phong</span>
+                            <span class="payment-summary__label">Giá phòng</span>
                             <span class="payment-summary__value" id="paymentRoomPrice">--</span>
                         </div>
                         <div class="payment-summary__item">
-                            <span class="payment-summary__label">Ngay luu tru</span>
+                            <span class="payment-summary__label">Ngày lưu trú</span>
                             <span class="payment-summary__value" id="paymentStayDates">--</span>
                         </div>
                         <div class="payment-summary__item">
-                            <span class="payment-summary__label">Tien coc</span>
+                            <span class="payment-summary__label">Tiền cọc</span>
                             <span class="payment-summary__value" id="paymentDeposit">--</span>
                         </div>
+                    </div>
+                </div>
+                <div class="payment-card__section">
+                    <h3 class="payment-subtitle">Chọn phương thức</h3>
+                    <div class="payment-methods" id="paymentMethodsContainer">
+                        <div class="payment-text">Đang tải phương thức thanh toán...</div>
                     </div>
                 </div>
             </div>
 
             <div class="payment-card">
                 <div class="payment-card__section">
-                    <span class="payment-kicker">Thanh toan</span>
-                    <h2 class="payment-title">Chon phuong thuc</h2>
-                    <p class="payment-text">Sau khi xac nhan, he thong se tao giao dich va tra ve thong tin hoa don de ban luu lai.</p>
-                </div>
-                <div class="payment-card__section">
-                    <div class="payment-methods" id="paymentMethodsContainer">
-                        <div class="payment-text">Dang tai phuong thuc thanh toan...</div>
-                    </div>
-                </div>
-                <div class="payment-card__section">
                     <form id="paymentCheckoutForm">
-                        <div class="payment-form-grid">
-                            <div class="payment-field">
-                                <label for="paymentAccountName">Ten tai khoan</label>
-                                <input id="paymentAccountName" type="text" placeholder="Ten nguoi chuyen khoan / chu vi" />
+                        <div class="payment-selection-grid">
+                            <div class="payment-panel payment-qr-box">
+                                <h3 class="payment-panel__title">QR thanh toán</h3>
+                                <div class="payment-qr-preview">
+                                    <img id="paymentQrImage" alt="QR thanh toán" hidden />
+                                    <div class="payment-qr-empty" id="paymentQrEmpty">
+                                        Chọn một cấu hình chuyển khoản để hiện QR thanh toán.
+                                    </div>
+                                </div>
+                                <div class="payment-qr-content" id="paymentQrContent">--</div>
                             </div>
-                            <div class="payment-field">
-                                <label for="paymentAccountNumber">So tai khoan / so vi</label>
-                                <input id="paymentAccountNumber" type="text" placeholder="0988xxxxxx / 123456789" />
-                            </div>
-                            <div class="payment-field">
-                                <label for="paymentBankName">Ngan hang / Vi</label>
-                                <input id="paymentBankName" type="text" placeholder="VCB / Momo" />
-                            </div>
-                            <div class="payment-field">
-                                <label for="paymentQrContent">Noi dung QR</label>
-                                <input id="paymentQrContent" type="text" placeholder="BOOKING-001 / ma noi dung chuyen khoan" />
-                            </div>
-                            <div class="payment-field payment-field--full">
-                                <label for="paymentNote">Ghi chu</label>
-                                <textarea id="paymentNote" placeholder="Them ghi chu cho giao dich neu can."></textarea>
+                            <div class="payment-panel">
+                                <h3 class="payment-panel__title">Xác nhận giao dịch</h3>
+                                <div class="payment-panel__grid">
+                                    <div class="payment-panel__item">
+                                        <strong>Lưu ý</strong>
+                                        <span>Vui lòng kiểm tra đúng booking, phương thức và thông tin tài khoản trước khi tạo giao dịch.</span>
+                                    </div>
+                                    <div class="payment-panel__item">
+                                        <strong>Hướng dẫn</strong>
+                                        <span>Nếu thanh toán chuyển khoản, bạn có thể quét QR hoặc sao chép nội dung bên trái để thực hiện thanh toán.</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div class="payment-actions">
-                            <a class="payment-secondary" href="/BookingHistory/History">Ve lich su dat phong</a>
-                            <button class="payment-primary" id="paymentSubmitButton" type="submit">Xac nhan thanh toan</button>
+                            <a class="payment-secondary" href="/BookingHistory/History">Về lịch sử đặt phòng</a>
+                            <button class="payment-primary" id="paymentSubmitButton" type="submit">Xác nhận thanh toán</button>
                         </div>
                         <div class="payment-state" id="paymentState"></div>
                     </form>
                 </div>
                 <div class="payment-card__section" id="paymentResultSection" hidden>
                     <div class="payment-result">
-                        <span class="payment-result__badge">Da tao giao dich</span>
+                        <span class="payment-result__badge">Đã tạo giao dịch</span>
                         <div class="payment-result__grid">
                             <div class="payment-result__item">
-                                <strong>Hoa don</strong>
+                                <strong>Hóa đơn</strong>
                                 <span id="paymentResultInvoiceId">--</span>
                             </div>
                             <div class="payment-result__item">
-                                <strong>Phuong thuc</strong>
+                                <strong>Phương thức</strong>
                                 <span id="paymentResultMethod">--</span>
                             </div>
                             <div class="payment-result__item">
-                                <strong>Tong tien</strong>
+                                <strong>Tổng tiền</strong>
                                 <span id="paymentResultTotalAmount">--</span>
                             </div>
                             <div class="payment-result__item">
-                                <strong>Noi dung / QR</strong>
+                                <strong>Nội dung / QR</strong>
                                 <span id="paymentResultQr">--</span>
-                            </div>
-                            <div class="payment-result__item">
-                                <strong>Ghi chu</strong>
-                                <span id="paymentResultNote">--</span>
                             </div>
                         </div>
                     </div>

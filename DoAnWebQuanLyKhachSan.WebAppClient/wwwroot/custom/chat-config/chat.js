@@ -139,15 +139,15 @@
         input.disabled = !enabled;
         submitButton.disabled = !enabled;
         input.placeholder = enabled
-            ? "Nhap tin nhan..."
-            : "Dien thong tin va bam Bat dau chat";
+            ? "Nhập tin nhắn..."
+            : "Điền thông tin và bấm Bắt đầu chat";
     }
 
     function renderIntroMessage() {
         messagesElement.innerHTML = `
             <div class="client-chat-panel__message is-support">
-                <div class="client-chat-panel__bubble">Xin chao, ban can ho tro dat phong hay tu van loai phong?</div>
-                <span class="client-chat-panel__time">Vua xong</span>
+                <div class="client-chat-panel__bubble">Xin chào, bạn cần hỗ trợ đặt phòng hay tư vấn loại phòng?</div>
+                <span class="client-chat-panel__time">Vừa xong</span>
             </div>`;
     }
 
@@ -185,7 +185,7 @@
         const session = getSession();
         const currentUserId = Number(session?.userId || 0);
         const conversationKey = String(state.context?.conversationKey ?? state.context?.ConversationKey ?? "");
-        const customerName = String(state.context?.customerName ?? state.context?.CustomerName ?? "Khach vang lai");
+        const customerName = String(state.context?.customerName ?? state.context?.CustomerName ?? "Khách vãng lai");
         const guestToken = String(state.context?.guestToken ?? state.context?.GuestToken ?? getGuestToken());
         const tempId = state.tempMessageSeed--;
 
@@ -223,7 +223,7 @@
         }
 
         guestCard.hidden = false;
-        guestStatus.textContent = "Nhap day du ten, email va so dien thoai de bat dau chat.";
+        guestStatus.textContent = "Nhập đầy đủ tên, email và số điện thoại để bắt đầu chat.";
     }
 
     function renderMessages() {
@@ -245,7 +245,7 @@
                     || (currentUserId <= 0 && guestToken && guestToken === messageGuestToken));
             const isPending = Boolean(item?.isPending ?? item?.IsPending);
             const timeLabel = isPending
-                ? "Dang gui..."
+                ? "Đang gửi..."
                 : escapeHtml(formatTime(item?.createDate ?? item?.CreateDate));
 
             return `
@@ -268,7 +268,7 @@
         const payload = await response.json();
         const result = payload?.resultObj ?? payload?.ResultObj ?? null;
         if (!response.ok || Number(payload?.statusCode ?? payload?.StatusCode ?? response.status) >= 400 || !result) {
-            throw new Error(payload?.message || payload?.Message || "Khong the tai thong tin chat.");
+            throw new Error(payload?.message || payload?.Message || "Không thể tải thông tin chat.");
         }
 
         state.context = result;
@@ -283,7 +283,7 @@
         };
 
         if (!payload.guestDisplayName || !payload.guestEmail || !payload.guestPhone) {
-            throw new Error("Thong tin guest khong day du.");
+            throw new Error("Thông tin khách chưa đầy đủ.");
         }
 
         const response = await fetch(`${apiBaseUrl}/api/client/chat/guest/bootstrap`, {
@@ -298,7 +298,7 @@
         const body = await response.json();
         const result = body?.resultObj ?? body?.ResultObj ?? null;
         if (!response.ok || Number(body?.statusCode ?? body?.StatusCode ?? response.status) >= 400 || !result) {
-            throw new Error(body?.message || body?.Message || "Khong the khoi tao hoi thoai guest.");
+            throw new Error(body?.message || body?.Message || "Không thể khởi tạo hội thoại khách.");
         }
 
         state.context = result.context ?? result.Context ?? null;
@@ -316,8 +316,8 @@
         if (!options.silent) {
             const matchedExistingConversation = Boolean(result.matchedExistingConversation ?? result.MatchedExistingConversation);
             window.appNotifier?.success?.(matchedExistingConversation
-                ? "Da tim thay lich su chat truoc do."
-                : "Da tao hoi thoai moi. Ban co the bat dau chat.");
+                ? "Đã tìm thấy lịch sử chat trước đó."
+                : "Đã tạo hội thoại mới. Bạn có thể bắt đầu chat.");
         }
 
         return result;
@@ -331,7 +331,7 @@
         const payload = await response.json();
         const result = payload?.resultObj ?? payload?.ResultObj ?? [];
         if (!response.ok || Number(payload?.statusCode ?? payload?.StatusCode ?? response.status) >= 400) {
-            throw new Error(payload?.message || payload?.Message || "Khong the tai lich su chat.");
+            throw new Error(payload?.message || payload?.Message || "Không thể tải lịch sử chat.");
         }
 
         state.messages = Array.isArray(result) ? result : [];
@@ -445,7 +445,7 @@
         };
 
         if (!payload.guestDisplayName || !payload.guestEmail || !payload.guestPhone) {
-            window.appNotifier?.error("Vui long nhap day du ten, email va so dien thoai.");
+            window.appNotifier?.error("Vui lòng nhập đầy đủ tên, email và số điện thoại.");
             return;
         }
 
@@ -453,7 +453,7 @@
             const result = await bootstrapGuestConversationByProfile(payload);
             input.focus();
         } catch (error) {
-            window.appNotifier?.error(error?.message || "Khong the khoi tao hoi thoai guest.");
+            window.appNotifier?.error(error?.message || "Không thể khởi tạo hội thoại khách.");
         }
     }
 
@@ -466,7 +466,7 @@
             initializeAuthenticatedChat()
                 .then(() => input.focus())
                 .catch(error => {
-                    window.appNotifier?.error(error?.message || "Khong the khoi tao khung chat.");
+                    window.appNotifier?.error(error?.message || "Không thể khởi tạo khung chat.");
                 });
             return;
         }
@@ -505,7 +505,7 @@
         event.preventDefault();
 
         if (!isAuthenticated() && !state.isGuestResolved) {
-            window.appNotifier?.error("Vui long nhap thong tin va bam Bat dau chat truoc.");
+            window.appNotifier?.error("Vui lòng nhập thông tin và bấm Bắt đầu chat trước.");
             return;
         }
 
@@ -544,7 +544,7 @@
 
             input.value = content;
             input.focus();
-            window.appNotifier?.error(error?.message || "Khong the gui tin nhan.");
+            window.appNotifier?.error(error?.message || "Không thể gửi tin nhắn.");
         }
     }
 

@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.messagePage;
@@ -143,14 +143,14 @@
         const attachment = page.state.attachment;
 
         if (!text && !attachment) {
-            page.notifier?.warning?.("Vui long nhap noi dung hoac dinh kem mot hinh anh.") || page.notifier?.error("Vui long nhap noi dung hoac dinh kem mot hinh anh.");
+            page.notifier?.warning?.("Vui lòng nhập nội dung hoặc đính kèm một hình ảnh.") || page.notifier?.error("Vui lòng nhập nội dung hoặc đính kèm một hình ảnh.");
             return;
         }
 
         const currentUser = page.getCurrentUser();
         const userId = Number(currentUser?.userId || 0);
         if (!userId) {
-            page.notifier?.error("Khong xac dinh duoc tai khoan dang dang nhap.");
+            page.notifier?.error("Không xác định được tài khoản đang đăng nhập.");
             return;
         }
 
@@ -174,7 +174,7 @@
             page.renderChat();
         } catch (error) {
             console.error("Send message failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the gui tin nhan.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể gui tin nhan.");
         } finally {
             page.state.isSending = false;
             page.elements.sendButton.disabled = false;
@@ -184,7 +184,7 @@
     page.bindChatEvents = function bindChatEvents() {
         page.elements.attachmentButton.addEventListener("click", () => {
             if (!page.state.selectedCustomerName) {
-                page.notifier?.warning?.("Vui long chon hoi thoai truoc khi dinh kem anh.") || page.notifier?.error("Vui long chon hoi thoai truoc khi dinh kem anh.");
+                page.notifier?.warning?.("Vui lòng chọn hội thoại trước khi đính kèm ảnh.") || page.notifier?.error("Vui lòng chọn hội thoại trước khi đính kèm ảnh.");
                 return;
             }
 
@@ -198,7 +198,7 @@
             }
 
             if (!file.type.startsWith("image/")) {
-                page.notifier?.warning?.("Chi ho tro dinh kem tep hinh anh.") || page.notifier?.error("Chi ho tro dinh kem tep hinh anh.");
+                page.notifier?.warning?.("Chỉ hỗ trợ đính kèm tệp hình ảnh.") || page.notifier?.error("Chỉ hỗ trợ đính kèm tệp hình ảnh.");
                 page.resetAttachment();
                 return;
             }

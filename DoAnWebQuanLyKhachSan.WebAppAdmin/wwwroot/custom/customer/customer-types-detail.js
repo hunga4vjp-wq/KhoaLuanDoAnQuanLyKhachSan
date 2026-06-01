@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.customerTypePage;
@@ -38,13 +38,13 @@
         page.elements.selectedEmailCount.textContent = String(emailCount);
         page.elements.selectedPhoneCount.textContent = String(phoneCount);
         page.elements.detailSummary.textContent = page.state.selectedType
-            ? `${customers.length} khach hang thuoc loai ${page.state.selectedType.name}`
-            : "Chua chon loai khach hang.";
+            ? `${customers.length} khách hàng thuộc loại ${page.state.selectedType.name}`
+            : "Chưa chọn loại khách hàng.";
 
         if (!customers.length) {
             page.elements.tableBody.innerHTML = `
                 <tr>
-                    <td colspan="6" class="text-center text-muted">Khong co khach hang thuoc loai nay.</td>
+                    <td colspan="6" class="text-center text-muted">Không có khách hàng thuộc loại nay.</td>
                 </tr>`;
             return;
         }
@@ -67,9 +67,9 @@
 
         page.elements.tableBody.innerHTML = `
             <tr>
-                <td colspan="6" class="text-center text-muted">Dang tai danh sach khach hang...</td>
+                <td colspan="6" class="text-center text-muted">Đang tải danh sách khách hàng...</td>
             </tr>`;
-        page.elements.detailSummary.textContent = "Dang tai du lieu...";
+        page.elements.detailSummary.textContent = "Đang tải dữ liệu...";
 
         try {
             const response = await apiClient.Get(`${page.customerApiUrl}?page=1&itemsPerPage=200&customerTypeId=${typeId}&sortBy=fullName&sortDesc=false`);
@@ -80,10 +80,10 @@
             console.error("Load customers by type failed:", error);
             page.elements.tableBody.innerHTML = `
                 <tr>
-                    <td colspan="6" class="text-center text-danger">Khong the tai danh sach khach hang.</td>
+                    <td colspan="6" class="text-center text-danger">Không thể tải danh sách khách hàng.</td>
                 </tr>`;
-            page.elements.detailSummary.textContent = "Tai du lieu that bai";
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai danh sach khach hang theo loai.");
+            page.elements.detailSummary.textContent = "Tải dữ liệu thất bại";
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải danh sách khách hàng theo loại.");
         }
     };
 })();

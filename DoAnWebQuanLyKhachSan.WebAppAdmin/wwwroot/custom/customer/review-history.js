@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.customerReviewPage;
@@ -27,7 +27,7 @@
         page.elements.reviewCount.textContent = String(count);
         page.elements.reviewAverageRating.textContent = average;
         page.elements.reviewLatestDate.textContent = page.formatDate(latest);
-        page.elements.historySummary.textContent = count > 0 ? `${count} review cua phong dang chon` : "Phong nay chua co review.";
+        page.elements.historySummary.textContent = count > 0 ? `${count} đánh giá của phòng đang chọn` : "Phòng này chưa có đánh giá.";
     };
 
     page.renderHistoryRows = function renderHistoryRows(items) {
@@ -35,7 +35,7 @@
         page.renderReviewStats(reviews);
 
         if (reviews.length === 0) {
-            page.elements.historyList.innerHTML = `<div class="text-center text-muted py-5">Phong nay chua co lich su review.</div>`;
+            page.elements.historyList.innerHTML = `<div class="text-center text-muted py-5">Phòng nay chua co lich su review.</div>`;
             return;
         }
 
@@ -55,8 +55,8 @@
                             <div class="review-history-item-title">Booking #${bookingId} | ${page.formatValue(customerName)}</div>
                             <div class="review-history-item-meta">
                                 <div>SDT: ${page.formatValue(customerPhone)}</div>
-                                <div>Ngay tao: ${page.formatDate(createdAt)}</div>
-                                <div>Cap nhat: ${page.formatDate(updatedAt)}</div>
+                                <div>Ngày tạo: ${page.formatDate(createdAt)}</div>
+                                <div>Cập nhật: ${page.formatDate(updatedAt)}</div>
                             </div>
                         </div>
                         <div class="review-rating-badge">
@@ -74,8 +74,8 @@
             return;
         }
 
-        page.elements.historyList.innerHTML = `<div class="text-center text-muted py-5">Dang tai lich su review...</div>`;
-        page.elements.historySummary.textContent = "Dang tai review...";
+        page.elements.historyList.innerHTML = `<div class="text-center text-muted py-5">Đang tải lich su review...</div>`;
+        page.elements.historySummary.textContent = "Đang tải review...";
         page.elements.reviewCount.textContent = "0";
         page.elements.reviewAverageRating.textContent = "0.0";
         page.elements.reviewLatestDate.textContent = "-";
@@ -87,9 +87,9 @@
             page.renderHistoryRows(items);
         } catch (error) {
             console.error("Load review history failed:", error);
-            page.elements.historyList.innerHTML = `<div class="text-center text-danger py-5">Khong the tai lich su review.</div>`;
-            page.elements.historySummary.textContent = "Tai review that bai";
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai lich su review.");
+            page.elements.historyList.innerHTML = `<div class="text-center text-danger py-5">Không thể tải lịch sử đánh giá.</div>`;
+            page.elements.historySummary.textContent = "Tải đánh giá thất bại";
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải lịch sử đánh giá.");
         }
     };
 })();

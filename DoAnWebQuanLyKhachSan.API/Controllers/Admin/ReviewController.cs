@@ -24,7 +24,7 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
         [CustomAuthorize(PrivilegeList.ViewCustomer, PrivilegeList.ManageCustomer)]
         public async Task<ApiResult<PagingResult<ReviewGridDto>>> GetReviews([FromQuery] ReviewGridPagingDto pagingModel)
         {
-            return Success(await _reviewService.GetReviews(pagingModel), "Lay danh sach review thanh cong.");
+            return Success(await _reviewService.GetReviews(pagingModel), "Lấy danh sách review thành công.");
         }
 
         [HttpGet("{id:int}")]
@@ -34,10 +34,10 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
             var review = await _reviewService.GetReviewById(id);
             if (review == null)
             {
-                return Failure<ReviewDetailDto>(404, "Khong tim thay review.");
+                return Failure<ReviewDetailDto>(404, "Không tìm thấy review.");
             }
 
-            return Success(review, "Lay chi tiet review thanh cong.");
+            return Success(review, "Lấy chi tiết review thành công.");
         }
 
         [HttpDelete("{id:int}")]
@@ -47,10 +47,10 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
             var deletedId = await _reviewService.DeleteReview(id);
             if (!deletedId.HasValue)
             {
-                return Failure<int>(404, "Khong tim thay review.");
+                return Failure<int>(404, "Không tìm thấy review.");
             }
 
-            return Success(deletedId.Value, "Xoa review thanh cong.");
+            return Success(deletedId.Value, "Xóa review thành công.");
         }
     }
 }

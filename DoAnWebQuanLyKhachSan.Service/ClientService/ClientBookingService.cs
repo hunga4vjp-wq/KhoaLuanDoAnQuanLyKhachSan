@@ -25,6 +25,32 @@ namespace DoAnWebQuanLyKhachSan.Service
             return await _baseService.FindAsync<BookingDetailView, ClientBookingDetailDto>(x => x.Id == id);
         }
 
+        public async Task<ClientRoomAvailabilityDto?> CheckRoomAvailability(ClientRoomAvailabilityQueryDto model)
+        {
+            var room = await GetDbContext().Rooms
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.id == model.RoomId);
+            if (room == null)
+            {
+                return null;
+            }
+
+            var hasConflict = await GetDbContext().Bookings
+                .AsNoTracking()
+                .AnyAsync(x => x.room_id == model.RoomId
+                    && x.date_start.HasValue
+                    && x.date_end.HasValue
+                    && x.date_start.Value.Date < model.DateEnd.Date
+                    && model.DateStart.Date < x.date_end.Value.Date);
+
+            return new ClientRoomAvailabilityDto
+            {
+                RoomId = model.RoomId,
+                IsAvailable = !hasConflict,
+                StatusLabel = hasConflict ? "BOOKED_IN_SELECTED_DATES" : "AVAILABLE"
+            };
+        }
+
         public async Task<int?> CreateBooking(ClientBookingCreateDto model)
         {
             var db = GetDbContext();
@@ -51,8 +77,8 @@ namespace DoAnWebQuanLyKhachSan.Service
                 .AnyAsync(x => x.room_id == model.RoomId
                     && x.date_start.HasValue
                     && x.date_end.HasValue
-                    && x.date_start.Value.Date <= model.DateEnd.Date
-                    && model.DateStart.Date <= x.date_end.Value.Date);
+                    && x.date_start.Value.Date < model.DateEnd.Date
+                    && model.DateStart.Date < x.date_end.Value.Date);
             if (hasConflict)
             {
                 return -4;

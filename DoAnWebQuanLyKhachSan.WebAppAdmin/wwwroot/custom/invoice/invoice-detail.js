@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.invoicePage;
@@ -30,7 +30,7 @@
     }
 
     page.setDetailLoading = function setDetailLoading() {
-        page.detailElements.id.textContent = "Dang tai...";
+        page.detailElements.id.textContent = "Đang tải...";
         page.detailElements.issueDate.textContent = "-";
         page.detailElements.totalAmount.textContent = page.formatCurrency(0);
         page.detailElements.customerName.textContent = "-";
@@ -42,10 +42,10 @@
         page.detailElements.nights.textContent = "0";
         page.detailElements.roomCharge.textContent = page.formatCurrency(0);
         page.detailElements.serviceCharge.textContent = page.formatCurrency(0);
-        page.detailElements.serviceCount.textContent = "0 dong";
+        page.detailElements.serviceCount.textContent = "0 dòng";
         page.detailElements.serviceLines.innerHTML = `
             <tr>
-                <td colspan="6" class="text-center text-muted">Dang tai du lieu...</td>
+                <td colspan="6" class="text-center text-muted">Đang tải dữ liệu...</td>
             </tr>`;
     };
 
@@ -64,12 +64,12 @@
         page.detailElements.serviceCharge.textContent = page.formatCurrency(detail?.serviceCharge ?? detail?.ServiceCharge ?? 0);
 
         const lines = detail?.serviceLines ?? detail?.ServiceLines ?? [];
-        page.detailElements.serviceCount.textContent = `${Array.isArray(lines) ? lines.length : 0} dong`;
+        page.detailElements.serviceCount.textContent = `${Array.isArray(lines) ? lines.length : 0} dòng`;
 
         if (!Array.isArray(lines) || lines.length === 0) {
             page.detailElements.serviceLines.innerHTML = `
                 <tr>
-                    <td colspan="6" class="text-center text-muted">Khong co dich vu phat sinh.</td>
+                    <td colspan="6" class="text-center text-muted">Không có dịch vụ phat sinh.</td>
                 </tr>`;
             return;
         }
@@ -99,7 +99,7 @@
             page.renderDetail(page.getResultObject(response));
         } catch (error) {
             console.error("Load invoice detail failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the tai chi tiet hoa don.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể tải chi tiết hóa đơn.");
         }
     };
 
@@ -115,14 +115,14 @@
                     <td>${page.formatDate(line?.useDate ?? line?.UseDate)}</td>
                     <td style="text-align:right;">${page.formatCurrency(line?.lineTotal ?? line?.LineTotal ?? 0)}</td>
                 </tr>`).join("")
-            : `<tr><td colspan="6" style="text-align:center;color:#64748b;">Khong co dich vu phat sinh.</td></tr>`;
+            : `<tr><td colspan="6" style="text-align:center;color:#64748b;">Không có dịch vụ phat sinh.</td></tr>`;
 
         return `
             <!DOCTYPE html>
             <html lang="vi">
             <head>
                 <meta charset="utf-8">
-                <title>Hoa don #${detail?.id ?? detail?.Id ?? ""}</title>
+                <title>Hóa đơn #${detail?.id ?? detail?.Id ?? ""}</title>
                 <style>
                     body{font-family:Arial,Helvetica,sans-serif;padding:24px;color:#111827}
                     .hero{display:flex;justify-content:space-between;gap:16px;padding:20px;border-radius:16px;background:#eff6ff;margin-bottom:24px}
@@ -141,39 +141,39 @@
             <body>
                 <div class="hero">
                     <div>
-                        <div>Hoa don</div>
+                        <div>Hóa đơn</div>
                         <strong>#${detail?.id ?? detail?.Id ?? "-"}</strong>
-                        <div>Ngay lap: ${page.formatDate(detail?.issueDate ?? detail?.IssueDate)}</div>
+                        <div>Ngày lập: ${page.formatDate(detail?.issueDate ?? detail?.IssueDate)}</div>
                     </div>
                     <div style="text-align:right;">
-                        <div>Tong thanh toan</div>
+                        <div>Tổng thanh toán</div>
                         <strong>${page.formatCurrency(detail?.totalAmount ?? detail?.TotalAmount ?? 0)}</strong>
                     </div>
                 </div>
                 <div class="grid">
                     <div class="card">
-                        <h3>Khach hang</h3>
+                        <h3>Khách hàng</h3>
                         <div class="field"><span>Ten</span><strong>${page.formatValue(detail?.customerName ?? detail?.CustomerName)}</strong></div>
                         <div class="field"><span>So dien thoai</span><strong>${page.formatValue(detail?.customerPhone ?? detail?.CustomerPhone)}</strong></div>
                         <div class="field"><span>Booking ID</span><strong>${page.formatValue(detail?.bookingId ?? detail?.BookingId)}</strong></div>
                     </div>
                     <div class="card">
                         <h3>Luu tru</h3>
-                        <div class="field"><span>Phong</span><strong>${page.formatValue(detail?.roomName ?? detail?.RoomName)}</strong></div>
+                        <div class="field"><span>Phòng</span><strong>${page.formatValue(detail?.roomName ?? detail?.RoomName)}</strong></div>
                         <div class="field"><span>So dem</span><strong>${page.formatValue(detail?.nights ?? detail?.Nights)}</strong></div>
-                        <div class="field"><span>Nhan vien</span><strong>${page.formatValue(detail?.employeeName ?? detail?.EmployeeName)}</strong></div>
+                        <div class="field"><span>Nhân viên</span><strong>${page.formatValue(detail?.employeeName ?? detail?.EmployeeName)}</strong></div>
                     </div>
                     <div class="card">
                         <h3>Chi phi</h3>
-                        <div class="field"><span>Tien phong</span><strong>${page.formatCurrency(detail?.roomCharge ?? detail?.RoomCharge ?? 0)}</strong></div>
-                        <div class="field"><span>Tien dich vu</span><strong>${page.formatCurrency(detail?.serviceCharge ?? detail?.ServiceCharge ?? 0)}</strong></div>
-                        <div class="field"><span>Thanh toan</span><strong>${page.formatValue(detail?.paymentDetails ?? detail?.PaymentDetails)}</strong></div>
+                        <div class="field"><span>Tien phòng</span><strong>${page.formatCurrency(detail?.roomCharge ?? detail?.RoomCharge ?? 0)}</strong></div>
+                        <div class="field"><span>Tien dịch vụ</span><strong>${page.formatCurrency(detail?.serviceCharge ?? detail?.ServiceCharge ?? 0)}</strong></div>
+                        <div class="field"><span>Thanh toán</span><strong>${page.formatValue(detail?.paymentDetails ?? detail?.PaymentDetails)}</strong></div>
                     </div>
                 </div>
                 <table>
                     <thead>
                         <tr>
-                            <th>Dich vu</th>
+                            <th>Dịch vụ</th>
                             <th>So luong</th>
                             <th>Don gia</th>
                             <th>Giam gia</th>
@@ -184,7 +184,7 @@
                     <tbody>${serviceRows}</tbody>
                 </table>
                 <div class="total">
-                    <span>Tong tien</span>
+                    <span>Tổng tien</span>
                     <span>${page.formatCurrency(detail?.totalAmount ?? detail?.TotalAmount ?? 0)}</span>
                 </div>
             </body>
@@ -202,7 +202,7 @@
             const printWindow = window.open("", "_blank", "width=980,height=720");
 
             if (!printWindow) {
-                page.notifier?.error("Khong mo duoc cua so in hoa don.");
+                page.notifier?.error("Không mở được cửa sổ in hóa đơn.");
                 return;
             }
 
@@ -213,7 +213,7 @@
             printWindow.print();
         } catch (error) {
             console.error("Print invoice failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the in hoa don.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể in hóa đơn.");
         }
     };
 

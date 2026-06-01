@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.otherServicePage;
@@ -46,7 +46,7 @@
         }
 
         if (!page.state.pendingDeleteId) {
-            page.notifier?.error("Khong xac dinh duoc dich vu can xoa.");
+            page.notifier?.error("Không xác định được dịch vụ cần xóa.");
             return;
         }
 
@@ -56,12 +56,12 @@
         try {
             await apiClient.Delete(`${page.otherApiUrl}/services/${page.state.pendingDeleteId}`);
             page.hideModal(page.elements.deleteModal);
-            page.notifier?.success("Xoa dich vu thanh cong.");
+            page.notifier?.success("Xóa dịch vụ thành công.");
             page.state.pendingDeleteId = null;
             await page.loadServices();
         } catch (error) {
             console.error("Delete service failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the xoa dich vu.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể xóa dịch vụ.");
         } finally {
             page.state.isDeleting = false;
             page.elements.deleteConfirmButton.disabled = false;

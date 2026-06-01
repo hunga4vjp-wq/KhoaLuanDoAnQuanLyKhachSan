@@ -1,4 +1,4 @@
-﻿(function () {
+(function () {
     "use strict";
 
     const apiBaseUrl = window.appConfig?.apiBaseUrl || (window.location.protocol === "https:" ? "https://localhost:7003" : "http://localhost:5010");
@@ -60,7 +60,7 @@
                 const data = await parseJsonResponse(response);
 
                 if (!response.ok) {
-                    throw new Error(data?.message || data?.Message || "Khong the tai du lieu.");
+                    throw new Error(data?.message || data?.Message || "Không thể tải dữ liệu.");
                 }
 
                 return data;
@@ -74,7 +74,7 @@
             }
         }
 
-        throw lastError || new Error("Khong the tai du lieu.");
+        throw lastError || new Error("Không thể tải dữ liệu.");
     }
 
     function parseDateInput(value) {
@@ -129,8 +129,8 @@
             }
         } catch (error) {
             const message = isNetworkError(error)
-                ? "Khong ket noi duoc den he thong loai phong. Vui long doi trong giay lat."
-                : (error?.message || "Khong the tai loai phong.");
+                ? "Không kết nối được đến hệ thống loại phòng. Vui lòng đợi trong giây lát."
+                : (error?.message || "Không thể tải loại phòng.");
             setInlineState(message, "error");
         }
     }
@@ -142,14 +142,14 @@
         const dateEnd = parseDateInput(dateEndInput.value);
 
         if (!dateStart || !dateEnd) {
-            const message = "Vui long chon ngay nhan phong va ngay tra phong.";
+            const message = "Vui lòng chọn ngày nhận phòng và ngày trả phòng.";
             notifier?.warning(message);
             setInlineState(message, "error");
             return;
         }
 
         if (dateEnd < dateStart) {
-            const message = "Ngay tra phong phai lon hon hoac bang ngay nhan phong.";
+            const message = "Ngày trả phòng phải lớn hơn hoặc bằng ngày nhận phòng.";
             notifier?.warning(message);
             setInlineState(message, "error");
             return;

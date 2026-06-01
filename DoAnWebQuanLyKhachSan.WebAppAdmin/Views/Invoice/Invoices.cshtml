@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Invoices";
     Layout = "~/Views/Shared/_Layout.cshtml";
 }
@@ -36,7 +36,7 @@
         <div class="col-xl-3 col-md-6 mb-4">
             <div class="card border-left-info shadow h-100 py-2 invoice-stat-card">
                 <div class="card-body">
-                    <div class="text-xs font-weight-bold text-info text-uppercase mb-2">Tổng tiên phòng</div>
+                    <div class="text-xs font-weight-bold text-info text-uppercase mb-2">Tổng tiền phòng</div>
                     <div class="h4 mb-0 font-weight-bold text-gray-800" id="invoicePageRoomCharge">0 VND</div>
                 </div>
             </div>
@@ -119,7 +119,7 @@
                             <th>Phòng</th>
                             <th>Nhân viên</th>
                             <th>Ngày lập</th>
-                            <th>Tiền phong</th>
+                            <th>Tiền phòng</th>
                             <th>Tiền dịch vụ</th>
                             <th>Tổng tiền</th>
                             <th class="text-center" style="width: 132px;">Thao tác</th>
@@ -146,12 +146,12 @@
             <div class="modal-header border-0 pb-0">
                 <div>
                     <div class="invoice-modal-kicker">Invoice Detail</div>
-                    <h5 class="modal-title" id="invoiceDetailModalLabel">Chi tiet hoa don</h5>
-                    <div class="text-muted small">Thong tin tong quan va cac dong dich vu trong hoa don.</div>
+                    <h5 class="modal-title" id="invoiceDetailModalLabel">Chi tiết hóa đơn</h5>
+                    <div class="text-muted small">Thông tin tổng quan và các dòng dịch vụ trong hóa đơn.</div>
                 </div>
                 <div class="d-flex align-items-center">
                     <button type="button" class="btn btn-outline-primary btn-sm mr-2" id="invoicePrintButton">
-                        <i class="fas fa-print fa-sm mr-1"></i> In hoa don
+                        <i class="fas fa-print fa-sm mr-1"></i> In hóa đơn
                     </button>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">&times;</span>
@@ -161,12 +161,12 @@
             <div class="modal-body pt-3">
                 <div class="invoice-detail-hero mb-4">
                     <div>
-                        <div class="invoice-detail-kicker">Hoa don</div>
+                        <div class="invoice-detail-kicker">Hóa đơn</div>
                         <div class="invoice-detail-id" id="invoiceDetailId">-</div>
-                        <div class="invoice-detail-meta">Ngay lap: <strong id="invoiceDetailIssueDate">-</strong></div>
+                        <div class="invoice-detail-meta">Ngày lập: <strong id="invoiceDetailIssueDate">-</strong></div>
                     </div>
                     <div class="invoice-detail-total">
-                        <span>Tong tien</span>
+                        <span>Tổng tiền</span>
                         <strong id="invoiceDetailTotalAmount">0 VND</strong>
                     </div>
                 </div>
@@ -174,13 +174,13 @@
                 <div class="row">
                     <div class="col-lg-4 mb-4">
                         <div class="invoice-detail-card">
-                            <div class="invoice-detail-card-title">Khach hang</div>
+                            <div class="invoice-detail-card-title">Khách hàng</div>
                             <div class="invoice-detail-field">
-                                <span>Ten khach hang</span>
+                                <span>Tên khách hàng</span>
                                 <strong id="invoiceDetailCustomerName">-</strong>
                             </div>
                             <div class="invoice-detail-field">
-                                <span>So dien thoai</span>
+                                <span>Số điện thoại</span>
                                 <strong id="invoiceDetailCustomerPhone">-</strong>
                             </div>
                             <div class="invoice-detail-field">
@@ -191,34 +191,34 @@
                     </div>
                     <div class="col-lg-4 mb-4">
                         <div class="invoice-detail-card">
-                            <div class="invoice-detail-card-title">Phong va nhan vien</div>
+                            <div class="invoice-detail-card-title">Phòng và nhân viên</div>
                             <div class="invoice-detail-field">
-                                <span>Phong</span>
+                                <span>Phòng</span>
                                 <strong id="invoiceDetailRoomName">-</strong>
                             </div>
                             <div class="invoice-detail-field">
-                                <span>Nhan vien lap</span>
+                                <span>Nhân viên lập</span>
                                 <strong id="invoiceDetailEmployeeName">-</strong>
                             </div>
                             <div class="invoice-detail-field">
-                                <span>Thanh toan</span>
+                                <span>Thanh toán</span>
                                 <strong id="invoiceDetailPaymentDetails">-</strong>
                             </div>
                         </div>
                     </div>
                     <div class="col-lg-4 mb-4">
                         <div class="invoice-detail-card">
-                            <div class="invoice-detail-card-title">Tong hop chi phi</div>
+                            <div class="invoice-detail-card-title">Tổng hợp chi phí</div>
                             <div class="invoice-detail-field">
-                                <span>So dem</span>
+                                <span>Số đêm</span>
                                 <strong id="invoiceDetailNights">0</strong>
                             </div>
                             <div class="invoice-detail-field">
-                                <span>Tien phong</span>
+                                <span>Tiền phòng</span>
                                 <strong id="invoiceDetailRoomCharge">0 VND</strong>
                             </div>
                             <div class="invoice-detail-field">
-                                <span>Tien dich vu</span>
+                                <span>Tiền dịch vụ</span>
                                 <strong id="invoiceDetailServiceCharge">0 VND</strong>
                             </div>
                         </div>
@@ -227,24 +227,24 @@
 
                 <div class="invoice-detail-table-wrapper">
                     <div class="d-flex justify-content-between align-items-center mb-3">
-                        <div class="invoice-detail-card-title mb-0">Cac dong dich vu</div>
-                        <span class="badge badge-light" id="invoiceDetailServiceCount">0 dong</span>
+                        <div class="invoice-detail-card-title mb-0">Các dòng dịch vụ</div>
+                        <span class="badge badge-light" id="invoiceDetailServiceCount">0 dòng</span>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-sm table-hover mb-0">
                             <thead class="thead-light">
                                 <tr>
-                                    <th>Dich vu</th>
-                                    <th>So luong</th>
-                                    <th>Don gia</th>
-                                    <th>Giam gia</th>
-                                    <th>Ngay dung</th>
-                                    <th class="text-right">Thanh tien</th>
+                                    <th>Dịch vụ</th>
+                                    <th>Số lượng</th>
+                                    <th>Đơn giá</th>
+                                    <th>Giảm giá</th>
+                                    <th>Ngày dùng</th>
+                                    <th class="text-right">Thành tiền</th>
                                 </tr>
                             </thead>
                             <tbody id="invoiceDetailServiceLines">
                                 <tr>
-                                    <td colspan="6" class="text-center text-muted">Dang tai du lieu...</td>
+                                    <td colspan="6" class="text-center text-muted">Đang tải dữ liệu...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -252,7 +252,7 @@
                 </div>
             </div>
             <div class="modal-footer border-0 pt-0">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Dong</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Đóng</button>
             </div>
         </div>
     </div>
@@ -292,7 +292,6 @@
         </div>
     </div>
 </div>
-
 
 @section Scripts {
     <script src="~/custom/invoice/invoices.js" asp-append-version="true"></script>

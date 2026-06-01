@@ -5,8 +5,8 @@ using DoAnWebQuanLyKhachSan.Service.Dtos.Bookings;
 using DoAnWebQuanLyKhachSan.Service.Helpers;
 using DoAnWebQuanLyKhachSan.Utils.Repository.Audit;
 using DoAnWebQuanLyKhachSan.Utils.Service;
-using System.Linq.Dynamic.Core;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Dynamic.Core;
 
 namespace DoAnWebQuanLyKhachSan.Service
 {
@@ -91,11 +91,11 @@ namespace DoAnWebQuanLyKhachSan.Service
 				{
 					await _emailService.SendBookingCreatedEmail(
 						customer.mail,
-						customer.fullname ?? "Khách hàng",
+						customer.fullname ?? "Khach hang",
 						booking.id,
-						room.room_name ?? $"Phòng {room.id}",
+						room.room_name ?? $"Phong {room.id}",
 						room.price,
-					model.DateStart,
+						model.DateStart,
 						model.DateEnd,
 						model.Deposit,
 						voucherCode);
@@ -132,8 +132,8 @@ namespace DoAnWebQuanLyKhachSan.Service
 					x.room_id.HasValue &&
 					x.date_start.HasValue &&
 					x.date_end.HasValue &&
-					x.date_start.Value.Date <= query.DateEnd.Date &&
-					query.DateStart.Date <= x.date_end.Value.Date)
+					x.date_start.Value.Date < query.DateEnd.Date &&
+					query.DateStart.Date < x.date_end.Value.Date)
 				.Select(x => x.room_id!.Value)
 				.Distinct()
 				.ToListAsync();
@@ -183,8 +183,8 @@ namespace DoAnWebQuanLyKhachSan.Service
 					x.room_id.HasValue &&
 					x.date_start.HasValue &&
 					x.date_end.HasValue &&
-					x.date_start.Value.Date <= query.DateEnd.Date &&
-					query.DateStart.Date <= x.date_end.Value.Date)
+					x.date_start.Value.Date < query.DateEnd.Date &&
+					query.DateStart.Date < x.date_end.Value.Date)
 				.Select(x => x.room_id!.Value)
 				.Distinct()
 				.ToListAsync();
@@ -260,8 +260,8 @@ namespace DoAnWebQuanLyKhachSan.Service
 					x.room_id == roomId &&
 					x.date_start.HasValue &&
 					x.date_end.HasValue &&
-					x.date_start.Value.Date <= dateEnd.Date &&
-					dateStart.Date <= x.date_end.Value.Date);
+					x.date_start.Value.Date < dateEnd.Date &&
+					dateStart.Date < x.date_end.Value.Date);
 		}
 
 		private static bool IsVoucherActive(Voucher voucher, DateTime referenceDate)

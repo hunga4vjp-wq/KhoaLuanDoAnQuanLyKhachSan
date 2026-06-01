@@ -1,4 +1,4 @@
-(() => {
+﻿(() => {
     "use strict";
 
     const page = window.rolePage;
@@ -46,7 +46,7 @@
         }
 
         if (!page.state.pendingDeleteId) {
-            page.notifier?.error("Khong xac dinh duoc vai tro can xoa.");
+            page.notifier?.error("Không xác định được vai trò cần xóa.");
             return;
         }
 
@@ -56,12 +56,12 @@
         try {
             await apiClient.Delete(`${page.roleApiUrl}/${page.state.pendingDeleteId}`);
             page.hideModal(page.elements.deleteModal);
-            page.notifier?.success("Xoa vai tro thanh cong.");
+            page.notifier?.success("Xóa vai trò thành công.");
             page.state.pendingDeleteId = null;
             await page.loadRoles();
         } catch (error) {
             console.error("Delete role failed:", error);
-            page.notifier?.error(error?.data?.message || error?.message || "Khong the xoa vai tro.");
+            page.notifier?.error(error?.data?.message || error?.message || "Không thể xóa vai trò.");
         } finally {
             page.state.isDeleting = false;
             page.elements.deleteConfirmButton.disabled = false;

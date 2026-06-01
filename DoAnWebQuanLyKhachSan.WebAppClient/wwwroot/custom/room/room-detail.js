@@ -1,4 +1,4 @@
-﻿
+
 (function () {
     "use strict";
 
@@ -54,7 +54,7 @@
 
     function formatPrice(value) {
         return value === null || value === undefined
-            ? "Lien he"
+            ? "Li�n h?"
             : `${Number(value).toLocaleString("vi-VN")} VND`;
     }
 
@@ -193,7 +193,7 @@
 
     function getResponseMessage(response, data, fallbackMessage) {
         if (response.status === 401) {
-            return "Phien dang nhap da het han hoac ban chua dang nhap.";
+            return "Phi�n dang nh?p d� h?t h?n ho?c b?n chua dang nh?p.";
         }
 
         return data?.message || data?.Message || fallbackMessage;
@@ -225,13 +225,13 @@
     async function findReviewableBooking(roomId) {
         const session = getAuthSession();
         if (!session?.accessToken) {
-            throw new Error("Vui long dang nhap de gui danh gia.");
+            throw new Error("Vui l�ng dang nh?p d? g?i d�nh gi�.");
         }
 
         const mail = String(session.email || "").trim();
         const phone = String(session.phoneNumber || "").trim();
         if (!mail && !phone) {
-            throw new Error("Khong tim thay thong tin tai khoan de doi chieu booking.");
+            throw new Error("Kh�ng t�m th?y th�ng tin t�i kho?n d? d?i chi?u booking.");
         }
 
         const params = new URLSearchParams({
@@ -254,7 +254,7 @@
         const data = await parseJsonResponse(response);
 
         if (!response.ok) {
-            throw new Error(getResponseMessage(response, data, "Khong the kiem tra lich su dat phong."));
+            throw new Error(getResponseMessage(response, data, "Kh�ng th? ki?m tra l?ch s? d?t ph�ng."));
         }
 
         const result = data?.resultObj ?? data?.ResultObj ?? {};
@@ -265,7 +265,7 @@
         });
 
         if (!matchedBooking) {
-            throw new Error("Ban chi co the review sau khi da hoan tat luu tru cho phong nay.");
+            throw new Error("B?n ch? c� th? review sau khi d� ho�n t?t luu tr� cho ph�ng n�y.");
         }
 
         return {
@@ -280,24 +280,24 @@
     async function submitReview() {
         const session = getAuthSession();
         if (!session?.accessToken) {
-            notifier?.warning("Vui long dang nhap truoc khi gui danh gia.");
+            notifier?.warning("Vui l�ng dang nh?p tru?c khi g?i d�nh gi�.");
             return;
         }
 
         if (!pageState.roomId) {
-            notifier?.error("Khong xac dinh duoc phong de gui danh gia.");
+            notifier?.error("Kh�ng x�c d?nh du?c ph�ng d? g?i d�nh gi�.");
             return;
         }
 
         const ratingValue = normalizeRatingInput(reviewRatingInputElement?.value);
         if (ratingValue === null) {
-            notifier?.warning("Vui long nhap so sao hop le tu 1 den 5.");
+            notifier?.warning("Vui l�ng nh?p s? sao h?p l? t? 1 d?n 5.");
             return;
         }
 
         const feedback = String(reviewFeedbackElement?.value || "").trim();
         if (!feedback) {
-            notifier?.warning("Vui long nhap noi dung danh gia.");
+            notifier?.warning("Vui l�ng nh?p n?i dung d�nh gi�.");
             return;
         }
 
@@ -330,17 +330,17 @@
             const data = await parseJsonResponse(response);
 
             if (!response.ok) {
-                throw new Error(getResponseMessage(response, data, "Khong the gui danh gia."));
+                throw new Error(getResponseMessage(response, data, "Kh�ng th? g?i d�nh gi�."));
             }
 
-            notifier?.success(data?.message || data?.Message || "Gui danh gia thanh cong.");
+            notifier?.success(data?.message || data?.Message || "G?i d�nh gi� th�nh c�ng.");
             if (reviewFeedbackElement) {
                 reviewFeedbackElement.value = "";
             }
 
             await loadReviews(pageState.roomId);
         } catch (error) {
-            notifier?.error(error?.message || "Khong the gui danh gia.");
+            notifier?.error(error?.message || "Kh�ng th? g?i d�nh gi�.");
         } finally {
             submitReviewButtonElement.disabled = false;
         }
@@ -364,7 +364,7 @@
 
         const normalizedReviews = Array.isArray(reviews) ? reviews : [];
         if (normalizedReviews.length === 0) {
-            setReviewsState("Phong nay chua co review.", false);
+            setReviewsState("Ph�ng n�y chua c� review.", false);
             return;
         }
 
@@ -386,7 +386,7 @@
                             ${renderStars(rating)}
                         </div>
                         <h5>${escapeHtml(customerName)}</h5>
-                        <p>${escapeHtml(feedback || "Khach hang chua de lai noi dung danh gia.")}</p>
+                        <p>${escapeHtml(feedback || "Kh�ch h�ng chua d? l?i n?i dung d�nh gi�.")}</p>
                     </div>
                 </div>`;
         }).join("");
@@ -399,14 +399,14 @@
             return;
         }
 
-        setReviewsState("Dang tai review...", false);
+        setReviewsState("�ang t?i review...", false);
 
         try {
             const response = await fetch(`${apiBaseUrl}/api/client/review/room/${encodeURIComponent(String(roomId))}?take=10`);
             const data = await parseJsonResponse(response);
 
             if (!response.ok) {
-                throw new Error(getResponseMessage(response, data, "Khong the tai review cua phong."));
+                throw new Error(getResponseMessage(response, data, "Kh�ng th? t?i review c?a ph�ng."));
             }
 
             const reviews = Array.isArray(data?.resultObj)
@@ -417,7 +417,7 @@
 
             renderReviews(reviews);
         } catch (error) {
-            setReviewsState(error?.message || "Khong the tai review cua phong.", true);
+            setReviewsState(error?.message || "Kh�ng th? t?i review c?a ph�ng.", true);
         }
     }
 
@@ -426,10 +426,10 @@
         const roomName = room?.roomName ?? room?.RoomName ?? `Room #${roomId}`;
         const roomTypeId = room?.roomTypeId ?? room?.RoomTypeId ?? "";
         const roomStatusId = room?.roomStatusId ?? room?.RoomStatusId ?? "";
-        const roomStatusName = room?.roomStatusName ?? room?.RoomStatusName ?? "Dang cap nhat";
+        const roomStatusName = room?.roomStatusName ?? room?.RoomStatusName ?? "�ang c?p nh?t";
         const isAvailable = isRoomAvailableByStatus(roomStatusId);
         const price = room?.price ?? room?.Price ?? null;
-        const availabilityText = isAvailable ? "Con phong" : "Khong kha dung";
+        const availabilityText = isAvailable ? "C�n ph�ng" : "Kh�ng kh? d?ng";
         const createBookingUrl = buildCreateBookingUrl(room);
 
         if (breadcrumbTitleElement) {
@@ -470,16 +470,16 @@
         }
 
         if (summaryElement) {
-            summaryElement.textContent = `${roomName} thuoc loai ${roomTypeId || "--"}, phu hop cho khach can mot lua chon ro rang ve gia va tinh trang phong truoc khi dat.`;
+            summaryElement.textContent = `${roomName} thu?c lo?i ${roomTypeId || "--"}, ph� h?p cho kh�ch c?n m?t l?a ch?n r� r�ng v? gi� v� t�nh tr?ng ph�ng tru?c khi d?t.`;
         }
 
         if (descriptionElement) {
-            descriptionElement.textContent = `Phong hien dang o trang thai ${String(roomStatusName || "--").toLowerCase()} va ${availabilityText.toLowerCase()}. De xem them lua chon cung loai, ban co the quay lai danh sach phong.`;
+            descriptionElement.textContent = `Ph�ng hi?n dang ? tr?ng th�i ${String(roomStatusName || "--").toLowerCase()} v� ${availabilityText.toLowerCase()}. �? xem th�m l?a ch?n c�ng lo?i, b?n c� th? quay l?i danh s�ch ph�ng.`;
         }
 
         if (bookingActionElement) {
             bookingActionElement.href = isAvailable ? createBookingUrl : "#";
-            bookingActionElement.textContent = isAvailable ? "DAT PHONG NGAY" : "KHONG KHA DUNG";
+            bookingActionElement.textContent = isAvailable ? "�?T PH�NG NGAY" : "KH�NG KH? D?NG";
             bookingActionElement.setAttribute("aria-disabled", isAvailable ? "false" : "true");
             bookingActionElement.classList.toggle("disabled", !isAvailable);
             bookingActionElement.tabIndex = isAvailable ? 0 : -1;
@@ -503,7 +503,7 @@
 
         if (sidebarActionElement) {
             sidebarActionElement.href = isAvailable ? createBookingUrl : "#";
-            sidebarActionElement.textContent = isAvailable ? "DAT PHONG NGAY" : "KHONG KHA DUNG";
+            sidebarActionElement.textContent = isAvailable ? "�?T PH�NG NGAY" : "KH�NG KH? D?NG";
             sidebarActionElement.setAttribute("aria-disabled", isAvailable ? "false" : "true");
             sidebarActionElement.classList.toggle("disabled", !isAvailable);
             sidebarActionElement.tabIndex = isAvailable ? 0 : -1;
@@ -520,7 +520,7 @@
         const roomId = String(query.get("roomId") || "").trim();
 
         if (!roomId) {
-            const message = "Khong tim thay ma phong trong duong dan.";
+            const message = "Kh�ng t�m th?y m� ph�ng trong du?ng d?n.";
             notifier?.warning(message);
             setState(message, true);
             return;
@@ -541,25 +541,25 @@
             }
         }
 
-        setState("Dang tai chi tiet phong...", false);
+        setState("�ang t?i chi ti?t ph�ng...", false);
 
         try {
             const response = await fetch(`${apiBaseUrl}/api/client/room/${encodeURIComponent(roomId)}`);
             const data = await parseJsonResponse(response);
 
             if (!response.ok) {
-                throw new Error(getResponseMessage(response, data, "Khong the tai chi tiet phong."));
+                throw new Error(getResponseMessage(response, data, "Kh�ng th? t?i chi ti?t ph�ng."));
             }
 
             const room = data?.resultObj ?? data?.ResultObj;
             if (!room) {
-                throw new Error("Khong tim thay chi tiet phong.");
+                throw new Error("Kh�ng t�m th?y chi ti?t ph�ng.");
             }
 
             renderRoom(room);
             loadReviews(roomId);
         } catch (error) {
-            const message = error?.message || "Khong the tai chi tiet phong.";
+            const message = error?.message || "Kh�ng th? t?i chi ti?t ph�ng.";
             notifier?.error(message);
             setState(message, true);
         }
