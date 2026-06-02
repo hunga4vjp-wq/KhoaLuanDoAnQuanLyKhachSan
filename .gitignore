@@ -37,8 +37,8 @@ artifacts/
 
 # EF / migration temp files and local diagnostics
 *.tmp
-*.bak
 *.log
+!*.bak
 /logs/
 
 # NuGet
