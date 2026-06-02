@@ -54,7 +54,7 @@
 
     function formatPrice(value) {
         return value === null || value === undefined
-            ? "Li�n h?"
+            ? "Liên hệ"
             : `${Number(value).toLocaleString("vi-VN")} VND`;
     }
 
@@ -193,7 +193,7 @@
 
     function getResponseMessage(response, data, fallbackMessage) {
         if (response.status === 401) {
-            return "Phi�n dang nh?p d� h?t h?n ho?c b?n chua dang nh?p.";
+            return "Phiên đăng nhập đã hết hạn hoặc bạn chưa đăng nhập.";
         }
 
         return data?.message || data?.Message || fallbackMessage;
@@ -225,13 +225,13 @@
     async function findReviewableBooking(roomId) {
         const session = getAuthSession();
         if (!session?.accessToken) {
-            throw new Error("Vui l�ng dang nh?p d? g?i d�nh gi�.");
+            throw new Error("Vui lòng đăng nhập để gửi đánh giá.");
         }
 
         const mail = String(session.email || "").trim();
         const phone = String(session.phoneNumber || "").trim();
         if (!mail && !phone) {
-            throw new Error("Kh�ng t�m th?y th�ng tin t�i kho?n d? d?i chi?u booking.");
+            throw new Error("Không tìm thấy thông tin tài khoản để đối chiếu booking.");
         }
 
         const params = new URLSearchParams({
@@ -254,7 +254,7 @@
         const data = await parseJsonResponse(response);
 
         if (!response.ok) {
-            throw new Error(getResponseMessage(response, data, "Kh�ng th? ki?m tra l?ch s? d?t ph�ng."));
+            throw new Error(getResponseMessage(response, data, "Không thể kiểm tra lịch sử đặt phòng."));
         }
 
         const result = data?.resultObj ?? data?.ResultObj ?? {};
@@ -265,7 +265,7 @@
         });
 
         if (!matchedBooking) {
-            throw new Error("B?n ch? c� th? review sau khi d� ho�n t?t luu tr� cho ph�ng n�y.");
+            throw new Error("Bạn chỉ có thể review sau khi đã hoàn tất lưu trú cho phòng này.");
         }
 
         return {
@@ -280,24 +280,24 @@
     async function submitReview() {
         const session = getAuthSession();
         if (!session?.accessToken) {
-            notifier?.warning("Vui l�ng dang nh?p tru?c khi g?i d�nh gi�.");
+            notifier?.warning("Vui lòng đăng nhập trước khi gửi đánh giá.");
             return;
         }
 
         if (!pageState.roomId) {
-            notifier?.error("Kh�ng x�c d?nh du?c ph�ng d? g?i d�nh gi�.");
+            notifier?.error("Không xác định được phòng để gửi đánh giá.");
             return;
         }
 
         const ratingValue = normalizeRatingInput(reviewRatingInputElement?.value);
         if (ratingValue === null) {
-            notifier?.warning("Vui l�ng nh?p s? sao h?p l? t? 1 d?n 5.");
+            notifier?.warning("Vui lòng nhập số sao hợp lệ từ 1 đến 5.");
             return;
         }
 
         const feedback = String(reviewFeedbackElement?.value || "").trim();
         if (!feedback) {
-            notifier?.warning("Vui l�ng nh?p n?i dung d�nh gi�.");
+            notifier?.warning("Vui lòng nhập nội dung đánh giá.");
             return;
         }
 
@@ -330,17 +330,17 @@
             const data = await parseJsonResponse(response);
 
             if (!response.ok) {
-                throw new Error(getResponseMessage(response, data, "Kh�ng th? g?i d�nh gi�."));
+                throw new Error(getResponseMessage(response, data, "Không thể gửi đánh giá."));
             }
 
-            notifier?.success(data?.message || data?.Message || "G?i d�nh gi� th�nh c�ng.");
+            notifier?.success(data?.message || data?.Message || "Gửi đánh giá thành công.");
             if (reviewFeedbackElement) {
                 reviewFeedbackElement.value = "";
             }
 
             await loadReviews(pageState.roomId);
         } catch (error) {
-            notifier?.error(error?.message || "Kh�ng th? g?i d�nh gi�.");
+            notifier?.error(error?.message || "Không thể gửi đánh giá.");
         } finally {
             submitReviewButtonElement.disabled = false;
         }
@@ -364,12 +364,12 @@
 
         const normalizedReviews = Array.isArray(reviews) ? reviews : [];
         if (normalizedReviews.length === 0) {
-            setReviewsState("Ph�ng n�y chua c� review.", false);
+            setReviewsState("Phòng này chưa có review.", false);
             return;
         }
 
         reviewsListElement.innerHTML = normalizedReviews.map((review, index) => {
-            const customerName = review?.customerName ?? review?.CustomerName ?? "Khach hang";
+            const customerName = review?.customerName ?? review?.CustomerName ?? "Khách hàng";
             const feedback = review?.feedback ?? review?.Feedback ?? "";
             const rating = review?.rating ?? review?.Rating ?? 0;
             const createdAt = review?.createdAt ?? review?.CreatedAt ?? "";
@@ -386,7 +386,7 @@
                             ${renderStars(rating)}
                         </div>
                         <h5>${escapeHtml(customerName)}</h5>
-                        <p>${escapeHtml(feedback || "Kh�ch h�ng chua d? l?i n?i dung d�nh gi�.")}</p>
+                        <p>${escapeHtml(feedback || "Khách hàng chưa để lại nội dung đánh giá.")}</p>
                     </div>
                 </div>`;
         }).join("");
@@ -399,14 +399,14 @@
             return;
         }
 
-        setReviewsState("�ang t?i review...", false);
+        setReviewsState("Đang tải review...", false);
 
         try {
             const response = await fetch(`${apiBaseUrl}/api/client/review/room/${encodeURIComponent(String(roomId))}?take=10`);
             const data = await parseJsonResponse(response);
 
             if (!response.ok) {
-                throw new Error(getResponseMessage(response, data, "Kh�ng th? t?i review c?a ph�ng."));
+                throw new Error(getResponseMessage(response, data, "Không thể tải review của phòng."));
             }
 
             const reviews = Array.isArray(data?.resultObj)
@@ -417,7 +417,7 @@
 
             renderReviews(reviews);
         } catch (error) {
-            setReviewsState(error?.message || "Kh�ng th? t?i review c?a ph�ng.", true);
+            setReviewsState(error?.message || "Không thể tải review của phòng.", true);
         }
     }
 
@@ -426,10 +426,10 @@
         const roomName = room?.roomName ?? room?.RoomName ?? `Room #${roomId}`;
         const roomTypeId = room?.roomTypeId ?? room?.RoomTypeId ?? "";
         const roomStatusId = room?.roomStatusId ?? room?.RoomStatusId ?? "";
-        const roomStatusName = room?.roomStatusName ?? room?.RoomStatusName ?? "�ang c?p nh?t";
+        const roomStatusName = room?.roomStatusName ?? room?.RoomStatusName ?? "Đang cập nhật";
         const isAvailable = isRoomAvailableByStatus(roomStatusId);
         const price = room?.price ?? room?.Price ?? null;
-        const availabilityText = isAvailable ? "C�n ph�ng" : "Kh�ng kh? d?ng";
+        const availabilityText = isAvailable ? "Còn phòng" : "Không khả dụng";
         const createBookingUrl = buildCreateBookingUrl(room);
 
         if (breadcrumbTitleElement) {
@@ -470,16 +470,16 @@
         }
 
         if (summaryElement) {
-            summaryElement.textContent = `${roomName} thu?c lo?i ${roomTypeId || "--"}, ph� h?p cho kh�ch c?n m?t l?a ch?n r� r�ng v? gi� v� t�nh tr?ng ph�ng tru?c khi d?t.`;
+            summaryElement.textContent = `${roomName} thuộc loại ${roomTypeId || "--"}, phù hợp cho khách cần một lựa chọn rõ ràng về giá và tình trạng phòng trước khi đặt.`;
         }
 
         if (descriptionElement) {
-            descriptionElement.textContent = `Ph�ng hi?n dang ? tr?ng th�i ${String(roomStatusName || "--").toLowerCase()} v� ${availabilityText.toLowerCase()}. �? xem th�m l?a ch?n c�ng lo?i, b?n c� th? quay l?i danh s�ch ph�ng.`;
+            descriptionElement.textContent = `Phòng hiện đang ở trạng thái ${String(roomStatusName || "--").toLowerCase()} và ${availabilityText.toLowerCase()}. Để xem thêm lựa chọn cùng loại, bạn có thể quay lại danh sách phòng.`;
         }
 
         if (bookingActionElement) {
             bookingActionElement.href = isAvailable ? createBookingUrl : "#";
-            bookingActionElement.textContent = isAvailable ? "�?T PH�NG NGAY" : "KH�NG KH? D?NG";
+            bookingActionElement.textContent = isAvailable ? "ĐẶT PHÒNG NGAY" : "KHÔNG KHẢ DỤNG";
             bookingActionElement.setAttribute("aria-disabled", isAvailable ? "false" : "true");
             bookingActionElement.classList.toggle("disabled", !isAvailable);
             bookingActionElement.tabIndex = isAvailable ? 0 : -1;
@@ -503,7 +503,7 @@
 
         if (sidebarActionElement) {
             sidebarActionElement.href = isAvailable ? createBookingUrl : "#";
-            sidebarActionElement.textContent = isAvailable ? "�?T PH�NG NGAY" : "KH�NG KH? D?NG";
+            sidebarActionElement.textContent = isAvailable ? "ĐẶT PHÒNG NGAY" : "KHÔNG KHẢ DỤNG";
             sidebarActionElement.setAttribute("aria-disabled", isAvailable ? "false" : "true");
             sidebarActionElement.classList.toggle("disabled", !isAvailable);
             sidebarActionElement.tabIndex = isAvailable ? 0 : -1;
@@ -520,7 +520,7 @@
         const roomId = String(query.get("roomId") || "").trim();
 
         if (!roomId) {
-            const message = "Kh�ng t�m th?y m� ph�ng trong du?ng d?n.";
+            const message = "Không tìm thấy mã phòng trong đường dẫn.";
             notifier?.warning(message);
             setState(message, true);
             return;
@@ -541,25 +541,25 @@
             }
         }
 
-        setState("�ang t?i chi ti?t ph�ng...", false);
+        setState("Đang tải chi tiết phòng...", false);
 
         try {
             const response = await fetch(`${apiBaseUrl}/api/client/room/${encodeURIComponent(roomId)}`);
             const data = await parseJsonResponse(response);
 
             if (!response.ok) {
-                throw new Error(getResponseMessage(response, data, "Kh�ng th? t?i chi ti?t ph�ng."));
+                throw new Error(getResponseMessage(response, data, "Không thể tải chi tiết phòng."));
             }
 
             const room = data?.resultObj ?? data?.ResultObj;
             if (!room) {
-                throw new Error("Kh�ng t�m th?y chi ti?t ph�ng.");
+                throw new Error("Không tìm thấy chi tiết phòng.");
             }
 
             renderRoom(room);
             loadReviews(roomId);
         } catch (error) {
-            const message = error?.message || "Kh�ng th? t?i chi ti?t ph�ng.";
+            const message = error?.message || "Không thể tải chi tiết phòng.";
             notifier?.error(message);
             setState(message, true);
         }

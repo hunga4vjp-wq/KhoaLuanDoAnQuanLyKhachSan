@@ -93,11 +93,11 @@
     function formatMethod(method) {
         const normalized = normalizeMethodKey(method);
         if (normalized === "cash" || normalized === "tienmat") {
-            return "Ti?n m?t";
+            return "Tiền mặt";
         }
 
         if (normalized === "banktransfer" || normalized === "chuyenkhoan") {
-            return "Chuy?n kho?n";
+            return "Chuyển khoản";
         }
 
         if (normalized === "momo") {
@@ -183,7 +183,7 @@
 
     function renderMethods() {
         if (!state.payments.length) {
-            methodsContainer.innerHTML = "<div class='payment-text'>Kh�ng c� c?u h�nh thanh to�n kh? d?ng.</div>";
+            methodsContainer.innerHTML = "<div class='payment-text'>Không có cấu hình thanh toán khả dụng.</div>";
             return;
         }
 
@@ -195,17 +195,17 @@
             const bankName = payment?.bankName ?? payment?.BankName ?? "";
             const selected = id === state.selectedPaymentId;
             const title = formatMethod(method);
-            const provider = bankName || "Kh�ng c� nh� cung c?p";
-            const reference = accountNumber || "Kh�ng y�u c?u s? t�i kho?n";
+            const provider = bankName || "Không có nhà cung cấp";
+            const reference = accountNumber || "Không yêu cầu số tài khoản";
 
             return `
                 <label class="payment-method${selected ? " is-selected" : ""}" data-payment-id="${id}">
                     <div class="payment-method__body">
                         <div class="payment-method__content">
                             <strong class="payment-method__name">${title}</strong>
-                            <span class="payment-method__line">T�n t�i kho?n: ${formatValue(accountName || "--")}</span>
-                            <span class="payment-method__line">S? t�i kho?n / S? v�: ${formatValue(reference)}</span>
-                            <span class="payment-method__line">Ng�n h�ng / Nh� cung c?p: ${formatValue(provider)}</span>
+                            <span class="payment-method__line">Tên tài khoản: ${formatValue(accountName || "--")}</span>
+                            <span class="payment-method__line">Số tài khoản / Số ví: ${formatValue(reference)}</span>
+                            <span class="payment-method__line">Ngân hàng / Nhà cung cấp: ${formatValue(provider)}</span>
                         </div>
                         <input class="payment-method__check" type="checkbox" name="paymentMethodCheckbox" value="${id}" ${selected ? "checked" : ""}>
                     </div>
@@ -238,7 +238,7 @@
         const payload = await parseJsonResponse(response);
         const result = getResultObject(payload);
         if (!response.ok || Number(payload?.statusCode ?? payload?.StatusCode ?? response.status) >= 400 || !result) {
-            throw new Error(payload?.message || payload?.Message || "Kh�ng th? t?i th�ng tin booking.");
+            throw new Error(payload?.message || payload?.Message || "Không thể tải thông tin booking.");
         }
 
         bookingIdElement.textContent = `#${result.id ?? result.Id ?? state.bookingId}`;
@@ -256,7 +256,7 @@
         const payload = await parseJsonResponse(response);
         const result = getResultObject(payload);
         if (!response.ok || Number(payload?.statusCode ?? payload?.StatusCode ?? response.status) >= 400 || !Array.isArray(result)) {
-            throw new Error(payload?.message || payload?.Message || "Kh�ng th? t?i danh s�ch thanh to�n.");
+            throw new Error(payload?.message || payload?.Message || "Không thể tải danh sách thanh toán.");
         }
 
         state.payments = result;
@@ -279,11 +279,11 @@
 
     function validatePayload(payload) {
         if (!state.bookingId) {
-            return "Kh�ng t�m th?y booking d? thanh to�n.";
+            return "Không tìm thấy booking để thanh toán.";
         }
 
         if (!payload.PaymentId) {
-            return "Vui l�ng ch?n m?t c?u h�nh thanh to�n.";
+            return "Vui lòng chọn một cấu hình thanh toán.";
         }
 
         return "";
@@ -309,7 +309,7 @@
         }
 
         submitButton.disabled = true;
-        setState("�ang t?o giao d?ch thanh to�n...", false);
+        setState("Đang tạo giao dịch thanh toán...", false);
 
         try {
             const response = await fetch(`${apiBaseUrl}/api/client/payment/online`, {
@@ -320,15 +320,15 @@
             const body = await parseJsonResponse(response);
             const result = getResultObject(body);
             if (!response.ok || Number(body?.statusCode ?? body?.StatusCode ?? response.status) >= 400 || !result) {
-                throw new Error(body?.message || body?.Message || "Kh�ng th? t?o giao d?ch thanh to�n.");
+                throw new Error(body?.message || body?.Message || "Không thể tạo giao dịch thanh toán.");
             }
 
-            setState(body?.message || body?.Message || "�� t?o giao d?ch thanh to�n.", false);
+            setState(body?.message || body?.Message || "Đã tạo giao dịch thanh toán.", false);
             renderResult(result);
-            window.appNotifier?.success?.(body?.message || body?.Message || "Thanh to�n th�nh c�ng.");
+            window.appNotifier?.success?.(body?.message || body?.Message || "Thanh toán thành công.");
         } catch (error) {
-            setState(error?.message || "Kh�ng th? t?o giao d?ch thanh to�n.", true);
-            window.appNotifier?.error(error?.message || "Kh�ng th? t?o giao d?ch thanh to�n.");
+            setState(error?.message || "Không thể tạo giao dịch thanh toán.", true);
+            window.appNotifier?.error(error?.message || "Không thể tạo giao dịch thanh toán.");
         } finally {
             submitButton.disabled = false;
         }
@@ -368,13 +368,13 @@
     async function initialize() {
         const session = getSession();
         if (!session?.accessToken) {
-            window.appNotifier?.redirectWithNotification("/Auth/Login", "Vui l�ng dang nh?p d? ti?p t?c thanh to�n.", "warning");
+            window.appNotifier?.redirectWithNotification("/Auth/Login", "Vui lòng đăng nhập để tiếp tục thanh toán.", "warning");
             return;
         }
 
         initializeBookingId();
         if (!state.bookingId) {
-            setState("Kh�ng t�m th?y booking d? thanh to�n.", true);
+            setState("Không tìm thấy booking để thanh toán.", true);
             return;
         }
 
@@ -383,9 +383,9 @@
                 loadBookingDetail(),
                 loadPayments()
             ]);
-            setState("Ch?n c?u h�nh thanh to�n v� x�c nh?n d? t?o giao d?ch.", false);
+            setState("Chọn cấu hình thanh toán và xác nhận để tạo giao dịch.", false);
         } catch (error) {
-            setState(error?.message || "Kh�ng th? kh?i t?o m�n h�nh thanh to�n.", true);
+            setState(error?.message || "Không thể khởi tạo màn hình thanh toán.", true);
         }
     }
 

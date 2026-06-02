@@ -165,7 +165,7 @@
             query.set("roomTypeId", roomTypeId);
         }
 
-        window.location.href = `/BookingRoom/available-rooms?${query.toString()}`;
+        window.location.href = `/BookingRoom/AvailableRooms?${query.toString()}`;
     });
 
     loadRoomTypes();

@@ -74,6 +74,10 @@ desktop.ini
 Bao_Cao_Khoa_Luan_QLKS*.docx
 ~$Bao_Cao_Khoa_Luan_QLKS*.docx
 ~$*.docx
+Bao_Cao_Khoa_Luan_QLKS*.zip
+
+# Local documentation workspace
+docs/
 
 # Local scripts and generated assets
 /scripts/

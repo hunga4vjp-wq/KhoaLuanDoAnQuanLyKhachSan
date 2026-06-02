@@ -29,4 +29,3 @@
 
     logoutButton.addEventListener("click", logout);
 })();
-?

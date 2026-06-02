@@ -127,16 +127,16 @@
 
     function renderRows(items) {
         if (!items.length) {
-            renderEmpty("Kh�ng t�m th?y l?ch s? d?t ph�ng ph� h?p.");
+            renderEmpty("Không tìm thấy lịch sử đặt phòng phù hợp.");
             return;
         }
 
         tableBody.innerHTML = items.map(item => {
             const feedback = item.feedback || item.Feedback || "";
-            const status = item.status || item.Status || "�ang x? l�";
+            const status = item.status || item.Status || "Đang xử lý";
             const bookingId = item.bookingId ?? item.BookingId ?? "--";
             const invoiceId = item.invoiceId ?? item.InvoiceId;
-            const roomName = item.roomName || item.RoomName || "�ang c?p nh?t";
+            const roomName = item.roomName || item.RoomName || "Đang cập nhật";
             const dateBooking = formatDate(item.dateBooking ?? item.DateBooking);
             const dateStart = formatDate(item.dateStart ?? item.DateStart);
             const dateEnd = formatDate(item.dateEnd ?? item.DateEnd);
@@ -144,8 +144,8 @@
             const totalAmount = formatCurrency(item.totalAmount ?? item.TotalAmount);
             const canPay = !invoiceId && Number(bookingId) > 0;
             const actionMarkup = canPay
-                ? `<a class="history-action-link" href="/Payment/Checkout?bookingId=${encodeURIComponent(String(bookingId))}">Thanh to�n ngay</a>`
-                : "<span class='history-action-text'>�� c� giao d?ch</span>";
+                ? `<a class="history-action-link" href="/Payment/Checkout?bookingId=${encodeURIComponent(String(bookingId))}">Thanh toán ngay</a>`
+                : "<span class='history-action-text'>Đã có giao dịch</span>";
 
             return `
                 <tr>
@@ -165,13 +165,13 @@
                     </td>
                     <td>
                         <strong>${escapeHtml(totalAmount)}</strong>
-                        <span class="history-subtext">�?t c?c: ${escapeHtml(deposit)}</span>
+                        <span class="history-subtext">Đặt cọc: ${escapeHtml(deposit)}</span>
                     </td>
                     <td>
                         <span class="history-status ${getStatusClass(status)}">${escapeHtml(status)}</span>
                     </td>
                     <td>
-                        ${feedback ? escapeHtml(feedback) : "<span class='history-subtext'>Chua c� ph?n h?i</span>"}
+                        ${feedback ? escapeHtml(feedback) : "<span class='history-subtext'>Chưa có phản hồi</span>"}
                     </td>
                     <td>${actionMarkup}</td>
                 </tr>
@@ -186,11 +186,11 @@
         const totalPages = Math.max(1, Math.ceil(totalRows / state.itemsPerPage));
 
         summary.textContent = totalRows > 0
-            ? `T�m th?y ${totalRows} l?ch s? d?t ph�ng`
-            : "Chua co l?ch s? d?t ph�ng";
+            ? `Tìm thấy ${totalRows} lịch sử đặt phòng`
+            : "Chưa có lịch sử đặt phòng";
 
         if (first) {
-            const name = first.customerName || first.CustomerName || "Kh�ch h�ng";
+            const name = first.customerName || first.CustomerName || "Khách hàng";
             const mail = first.customerMail || first.CustomerMail || "--";
             const phone = first.customerPhone || first.CustomerPhone || "--";
             customerMeta.textContent = `${name} | ${mail} | ${phone}`;
@@ -199,7 +199,7 @@
             const userId = resolveUserId(session);
             customerMeta.textContent = userId > 0
                 ? `User ID: ${userId}`
-                : "Kh�ng c� user ID d? truy v?n.";
+                : "Không có user ID để truy vấn.";
         }
 
         pagingMeta.textContent = `Trang ${currentPage}/${totalPages}`;
@@ -210,23 +210,23 @@
     async function loadHistory() {
         const session = getSession();
         if (!session?.accessToken) {
-            window.appNotifier?.redirectWithNotification("/Auth/Login", "Vui l�ng dang nh?p d? xem l?ch s?.", "warning");
+            window.appNotifier?.redirectWithNotification("/Auth/Login", "Vui lòng đăng nhập để xem lịch sử.", "warning");
             return;
         }
 
         const userId = resolveUserId(session);
 
         if (!Number.isFinite(userId) || userId <= 0) {
-            renderEmpty("Kh�ng c� user ID trong phi�n dang nh?p d? truy v?n l?ch s?.");
-            summary.textContent = "Khong the tai l?ch s? d?t ph�ng";
-            customerMeta.textContent = "Phi�n hi?n t?i kh�ng c� user ID.";
+            renderEmpty("Không có user ID trong phiên đăng nhập để truy vấn lịch sử.");
+            summary.textContent = "Không thể tải lịch sử đặt phòng";
+            customerMeta.textContent = "Phiên hiện tại không có user ID.";
             return;
         }
 
         setLoadingState(true);
         tableBody.innerHTML = `
             <tr>
-                <td class="history-loading" colspan="8">�ang t?i d? li?u...</td>
+                <td class="history-loading" colspan="8">Đang tải dữ liệu...</td>
             </tr>
         `;
 
@@ -255,7 +255,7 @@
 
             const payload = await response.json();
             const statusCode = Number(payload?.statusCode ?? payload?.StatusCode ?? response.status);
-            const message = payload?.message || payload?.Message || "Khong the tai l?ch s? d?t ph�ng.";
+            const message = payload?.message || payload?.Message || "Không thể tải lịch sử đặt phòng.";
             const result = payload?.resultObj ?? payload?.ResultObj ?? null;
 
             if (!response.ok || statusCode >= 400 || !result) {
@@ -269,9 +269,9 @@
             renderRows(state.data);
             updateMeta(state.data);
         } catch (error) {
-            summary.textContent = "T?i l?ch s? th?t b?i";
-            customerMeta.textContent = "Khong the ket noi d?n he thong lich su.";
-            renderEmpty(error?.message || "Khong the tai l?ch s? d?t ph�ng.");
+            summary.textContent = "Tải lịch sử thất bại";
+            customerMeta.textContent = "Không thể kết nối đến hệ thống lịch sử.";
+            renderEmpty(error?.message || "Không thể tải lịch sử đặt phòng.");
             prevButton.disabled = true;
             nextButton.disabled = true;
         } finally {
