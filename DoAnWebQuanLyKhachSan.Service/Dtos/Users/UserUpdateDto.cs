@@ -9,6 +9,7 @@ namespace DoAnWebQuanLyKhachSan.Service.Dtos.Users
         public string Email { get; set; } = string.Empty;
         public string PhoneNumber { get; set; } = string.Empty;
         public string Address { get; set; } = string.Empty;
+        public int Active { get; set; } = 1;
         public bool IsAdministrator { get; set; }
         public string backgroundImage { get; set; } = string.Empty;
         public string NewPassword { get; set; } = string.Empty;

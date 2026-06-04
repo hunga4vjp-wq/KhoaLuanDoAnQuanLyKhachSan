@@ -10,16 +10,80 @@
         gap: 28px;
     }
 
-    .room-details-item > img {
-        width: 100%;
+    .room-detail-gallery {
+        display: grid;
+        gap: 14px;
         max-width: 720px;
+    }
+
+    .room-detail-gallery__stage {
+        position: relative;
+        overflow: hidden;
+        border-radius: 24px;
+        box-shadow: 0 24px 50px rgba(24, 28, 49, 0.12);
+        background: #f8f3ee;
+    }
+
+    .room-detail-gallery__stage::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 0;
+        height: 72px;
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0) 0%, rgba(15, 23, 42, 0.18) 100%);
+        pointer-events: none;
+    }
+
+    .room-detail-gallery__image {
+        width: 100%;
         height: auto;
         aspect-ratio: 16 / 10;
         object-fit: cover;
         object-position: center;
-        border-radius: 24px;
-        box-shadow: 0 24px 50px rgba(24, 28, 49, 0.12);
-        justify-self: start;
+        display: block;
+        transition: transform 0.45s ease, opacity 0.45s ease;
+    }
+
+    .room-detail-gallery.is-animating .room-detail-gallery__image {
+        transform: scale(1.015);
+        opacity: 0.92;
+    }
+
+    .room-detail-gallery__thumbs {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .room-detail-gallery__thumb {
+        position: relative;
+        border: 0;
+        padding: 0;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #fff;
+        box-shadow: inset 0 0 0 2px transparent;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        opacity: 0.76;
+    }
+
+    .room-detail-gallery__thumb:hover,
+    .room-detail-gallery__thumb:focus-visible {
+        transform: translateY(-2px);
+        opacity: 1;
+        outline: none;
+    }
+
+    .room-detail-gallery__thumb.is-active {
+        box-shadow: inset 0 0 0 2px #dfa974;
+        opacity: 1;
+    }
+
+    .room-detail-gallery__thumb img {
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        object-fit: cover;
+        display: block;
     }
 
     .rd-text {
@@ -279,10 +343,20 @@
     }
 
     @@media (max-width: 767px) {
-        .room-details-item > img {
+        .room-detail-gallery {
             max-width: 100%;
-            aspect-ratio: 16 / 11;
+        }
+
+        .room-detail-gallery__stage {
             border-radius: 18px;
+        }
+
+        .room-detail-gallery__image {
+            aspect-ratio: 16 / 11;
+        }
+
+        .room-detail-gallery__thumbs {
+            gap: 8px;
         }
 
         .rd-text {
@@ -325,7 +399,12 @@
         <div class="row">
             <div class="col-lg-8" id="roomDetailContent" hidden>
                 <div class="room-details-item">
-                    <img id="roomDetailImage" src="/images/room/room-details.jpg" alt="Room detail image">
+                    <div class="room-detail-gallery" id="roomDetailGallery">
+                        <div class="room-detail-gallery__stage">
+                            <img id="roomDetailImage" class="room-detail-gallery__image" src="/images/room/room-details.jpg" alt="Room detail image">
+                        </div>
+                        <div class="room-detail-gallery__thumbs" id="roomDetailGalleryThumbs"></div>
+                    </div>
                     <div class="rd-text">
                         <div class="rd-title">
                             <h3 id="roomDetailName">Room detail</h3>

@@ -28,6 +28,7 @@
             phoneNumber: phoneNumberInput.value.trim(),
             address: addressInput.value.trim(),
             password: passwordInput.value,
+            active: 0,
             isAdministrator: false,
             backgroundImage: "user.png",
             roleIds: []
@@ -60,6 +61,7 @@
         formData.append("PhoneNumber", payload.phoneNumber);
         formData.append("Address", payload.address);
         formData.append("Password", payload.password);
+        formData.append("Active", payload.active.toString());
         formData.append("IsAdministrator", payload.isAdministrator.toString());
         formData.append("backgroundImage", payload.backgroundImage);
 
@@ -99,7 +101,7 @@
                 throw new Error(responseData?.message || responseData?.Message || "Đăng kí thất bại.");
             }
 
-            notifier?.redirectWithNotification("/Auth/Login", "Đăng kí thành công.", "success");
+            notifier?.redirectWithNotification("/Auth/Login", "Tạo tài khoản thành công, bạn phải chờ quản trị viên duyệt.", "success");
         } catch (error) {
             notifier?.error(error?.message || "Đăng kí thất bại.");
         } finally {

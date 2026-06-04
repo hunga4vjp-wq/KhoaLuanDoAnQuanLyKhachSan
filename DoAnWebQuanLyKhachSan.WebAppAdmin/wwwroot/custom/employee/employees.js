@@ -101,6 +101,7 @@
             address: item?.address ?? item?.Address ?? "",
             createDate: item?.createDate ?? item?.CreateDate ?? "",
             roles: page.getEmployeeRoles(item),
+            active: Number(item?.active ?? item?.Active ?? 0),
             isAdministrator: page.toBoolean(item?.isAdministrator ?? item?.IsAdministrator),
             backgroundImage: item?.backgroundImage ?? item?.BackgroundImage ?? item?.backgroundimage ?? ""
         };
@@ -227,7 +228,7 @@
         if (filteredItems.length === 0) {
             page.elements.tableBody.innerHTML = `
                 <tr>
-                    <td colspan="6" class="text-center text-muted">Không có nhân viên phù hợp.</td>
+                    <td colspan="7" class="text-center text-muted">Không có nhân viên phù hợp.</td>
                 </tr>`;
             return;
         }
@@ -236,6 +237,14 @@
             const roleBadges = item.roles.length > 0
                 ? item.roles.map(role => `<span class="employee-role-badge">${page.escapeHtml(role)}</span>`).join("")
                 : `<span class="text-muted">-</span>`;
+            const activeBadge = item.active === 1
+                ? `<span class="badge badge-success">Đã active</span>`
+                : `<span class="badge badge-warning">Chờ duyệt</span>`;
+            const activeButton = item.active === 1
+                ? ""
+                : `<button type="button" class="btn btn-outline-success btn-sm" data-action="activate" data-id="${item.id}" title="Active">
+                            <i class="fas fa-user-check"></i>
+                        </button>`;
 
             return `
                 <tr>
@@ -259,8 +268,10 @@
                             <span class="employee-admin-badge ${item.isAdministrator ? "is-admin" : "is-staff"}">${item.isAdministrator ? "Quản trị viên" : "Nhân viên thường"}</span>
                         </div>
                     </td>
+                    <td>${activeBadge}</td>
                     <td>${page.escapeHtml(page.formatDate(item.createDate))}</td>
                     <td class="text-center">
+                        ${activeButton}
                         <button type="button" class="btn btn-outline-info btn-sm" data-action="detail" data-id="${item.id}" title="Chi tiet">
                             <i class="fas fa-eye"></i>
                         </button>
@@ -275,7 +286,7 @@
     page.renderLoading = function renderLoading() {
         page.elements.tableBody.innerHTML = `
             <tr>
-                <td colspan="6" class="text-center text-muted">Đang tải dữ liệu...</td>
+                <td colspan="7" class="text-center text-muted">Đang tải dữ liệu...</td>
             </tr>`;
         page.elements.summary.textContent = "Đang tải dữ liệu...";
         page.elements.paginationInfo.textContent = "Đang tải dữ liệu...";
@@ -343,7 +354,7 @@
             console.error("Load employees failed:", error);
             page.elements.tableBody.innerHTML = `
                 <tr>
-                    <td colspan="6" class="text-center text-danger">Không thể tải danh sách nhân viên.</td>
+                    <td colspan="7" class="text-center text-danger">Không thể tải danh sách nhân viên.</td>
                 </tr>`;
             page.notifier?.error(error?.data?.message || error?.message || "Không thể tải danh sách nhân viên.");
         }
@@ -374,6 +385,10 @@
 
         if (action === "detail" && typeof page.openEmployeeDetail === "function") {
             page.openEmployeeDetail(employeeId);
+        }
+
+        if (action === "activate" && typeof page.activateEmployee === "function") {
+            page.activateEmployee(employeeId);
         }
 
         if (action === "delete" && typeof page.openEmployeeDeleteModal === "function") {

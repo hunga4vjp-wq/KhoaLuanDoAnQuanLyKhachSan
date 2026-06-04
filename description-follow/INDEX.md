@@ -1,0 +1,46 @@
+﻿# Danh sách mô tả luồng chức năng 
+- đăng nhập hệ thống
+- đăng ký tài khoản quản trị
+- xem dashboard
+- quản lý người dùng hệ thống
+- đổi mật khẩu quản trị
+- xem đánh giá khách hàng
+- tạo hóa đơn
+- quản lý hóa đơn
+- kiểm tra phòng trống
+- quản lý đặt phòng
+- tạo đặt phòng tại quầy
+- cập nhật tiền cọc
+- tạo khách hàng
+- quản lý loại khách hàng
+- quản lý khách hàng
+- tạo nhân viên
+- quản lý nhân viên
+- quản lý dịch vụ
+- tạo dịch vụ
+- quản lý loại dịch vụ
+- quản lý thanh toán
+- xem QR thanh toán
+- quản lý vai trò
+- tạo cập nhật phòng
+- quản lý trạng thái phòng
+- quản lý phòng
+- quản lý loại phòng
+- trao đổi chat realtime với khách
+- đăng nhập
+- đăng ký tài khoản
+- quên mật khẩu
+- xem trang chủ
+- xem giới thiệu
+- xem tin tức
+- xem liên hệ
+- xem dịch vụ
+- xem danh sách phòng
+- xem chi tiết phòng
+- tìm phòng trống
+- tạo đặt phòng trực tuyến
+- thanh toán đặt phòng
+- xem lịch sử đặt phòng
+- đổi mật khẩu
+- trao đổi chat realtime với lễ tân
+- tổng quan hệ thống

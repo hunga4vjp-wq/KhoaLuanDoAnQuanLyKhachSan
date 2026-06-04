@@ -1,0 +1,304 @@
+@{
+    ViewData["Title"] = "Information";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    .profile-shell {
+        max-width: 1280px;
+    }
+
+    .profile-hero {
+        border: 0;
+        border-radius: 1.25rem;
+        overflow: hidden;
+        background:
+            radial-gradient(circle at top right, rgba(255, 255, 255, .18), transparent 28%),
+            linear-gradient(135deg, #0f172a 0%, #1d4ed8 48%, #0f766e 100%);
+        color: #fff;
+    }
+
+    .profile-hero .card-body {
+        padding: 2rem;
+    }
+
+    .profile-avatar {
+        width: 110px;
+        height: 110px;
+        border-radius: 1.25rem;
+        object-fit: cover;
+        border: 4px solid rgba(255, 255, 255, .22);
+        background: rgba(255, 255, 255, .12);
+        box-shadow: 0 18px 32px rgba(15, 23, 42, .24);
+    }
+
+    .profile-kicker {
+        font-size: .78rem;
+        text-transform: uppercase;
+        letter-spacing: .12em;
+        opacity: .8;
+        margin-bottom: .65rem;
+    }
+
+    .profile-headline {
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1.1;
+        margin-bottom: .5rem;
+    }
+
+    .profile-subline {
+        opacity: .88;
+        max-width: 42rem;
+        margin-bottom: 0;
+    }
+
+    .profile-chip-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .65rem;
+        margin-top: 1rem;
+    }
+
+    .profile-chip {
+        display: inline-flex;
+        align-items: center;
+        padding: .55rem .8rem;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, .14);
+        color: #fff;
+        font-size: .85rem;
+    }
+
+    .profile-panel {
+        border: 0;
+        border-radius: 1.15rem;
+        overflow: hidden;
+    }
+
+    .profile-panel .card-header {
+        background: #fff;
+        border-bottom: 1px solid rgba(148, 163, 184, .18);
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+    }
+
+    .profile-stat {
+        border-radius: 1rem;
+        background: linear-gradient(180deg, #f8fafc 0%, #eef6ff 100%);
+        border: 1px solid rgba(148, 163, 184, .18);
+        padding: 1rem 1.1rem;
+        min-height: 112px;
+    }
+
+    .profile-stat-label {
+        font-size: .78rem;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        color: #64748b;
+        margin-bottom: .45rem;
+    }
+
+    .profile-stat-value {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: #0f172a;
+        word-break: break-word;
+        line-height: 1.45;
+    }
+
+    .profile-list {
+        display: grid;
+        gap: 1rem;
+    }
+
+    .profile-list-item {
+        display: flex;
+        align-items: flex-start;
+        gap: .85rem;
+        padding: 1rem;
+        border-radius: 1rem;
+        background: #f8fafc;
+    }
+
+    .profile-list-icon {
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: .85rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #dbeafe;
+        color: #1d4ed8;
+        flex: 0 0 auto;
+    }
+
+    .profile-list-label {
+        font-size: .78rem;
+        text-transform: uppercase;
+        letter-spacing: .08em;
+        color: #64748b;
+        margin-bottom: .3rem;
+    }
+
+    .profile-list-value {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #0f172a;
+        word-break: break-word;
+    }
+
+    .profile-role-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .55rem;
+    }
+
+    .profile-role-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: .55rem .8rem;
+        border-radius: 999px;
+        background: #e2e8f0;
+        color: #0f172a;
+        font-weight: 600;
+        font-size: .9rem;
+    }
+
+    .profile-empty-role {
+        color: #64748b;
+        font-size: .95rem;
+    }
+
+    .profile-note {
+        color: #64748b;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .profile-loading {
+        min-height: 240px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #64748b;
+        font-weight: 600;
+    }
+
+    @@media (max-width: 991.98px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-headline {
+            font-size: 1.6rem;
+        }
+    }
+</style>
+
+<div class="container-fluid profile-shell">
+    <div class="d-sm-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h1 class="h3 mb-1 text-gray-800">Hồ sơ cá nhân</h1>
+            <p class="mb-0 text-muted">Thông tin của tài khoản đang đăng nhập được đồng bộ từ hệ thống quản trị.</p>
+        </div>
+        <div class="d-flex">
+            <a class="btn btn-outline-secondary shadow-sm mr-2" asp-controller="UserSystem" asp-action="ChangePassword">
+                <i class="fas fa-key fa-sm mr-1"></i> Đổi mật khẩu
+            </a>
+            <a class="btn btn-outline-secondary shadow-sm" asp-controller="Home" asp-action="Index">
+                <i class="fas fa-arrow-left fa-sm mr-1"></i> Quay lại
+            </a>
+        </div>
+    </div>
+
+    <div class="card shadow mb-4 profile-hero">
+        <div class="card-body">
+            <div class="row align-items-center">
+                <div class="col-lg-8 mb-4 mb-lg-0">
+                    <div class="d-flex align-items-center">
+                        <img id="profileAvatar" class="profile-avatar mr-4" src="/images/user.png" alt="Avatar">
+                        <div>
+                            <div class="profile-kicker">Account Overview</div>
+                            <h2 class="profile-headline" id="profileFullName">Đang tải thông tin...</h2>
+                            <p class="profile-subline" id="profileSubline">Thông tin tài khoản, vai trò và liên hệ của người dùng hiện tại.</p>
+                            <div class="profile-chip-wrap">
+                                <span class="profile-chip"><i class="fas fa-at mr-2"></i><span id="profileUsernameChip">-</span></span>
+                                <span class="profile-chip"><i class="fas fa-shield-alt mr-2"></i><span id="profileAdministratorChip">-</span></span>
+                                <span class="profile-chip"><i class="fas fa-toggle-on mr-2"></i><span id="profileActiveChip">-</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="profile-grid">
+                        <div class="profile-stat">
+                            <div class="profile-stat-label">Mã người dùng</div>
+                            <div class="profile-stat-value" id="profileUserId">-</div>
+                        </div>
+                        <div class="profile-stat">
+                            <div class="profile-stat-label">Ngày tạo</div>
+                            <div class="profile-stat-value" id="profileCreateDate">-</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-xl-8 mb-4">
+            <div class="card shadow profile-panel">
+                <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="m-0 font-weight-bold text-primary">Thông tin liên hệ</h6>
+                        <div class="small text-muted mt-1">API sử dụng: <code>GET /api/admin/usersystem/information</code></div>
+                    </div>
+                    <div class="small text-muted" id="profileStatusText">Sẵn sàng tải dữ liệu.</div>
+                </div>
+                <div class="card-body">
+                    <div class="profile-list" id="profileInformationList">
+                        <div class="profile-list-item">
+                            <div class="profile-list-icon"><i class="fas fa-spinner fa-spin"></i></div>
+                            <div>
+                                <div class="profile-list-label">Trạng thái</div>
+                                <div class="profile-list-value">Đang tải thông tin người dùng...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-4 mb-4">
+            <div class="card shadow profile-panel h-100">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">Vai trò và ghi chú</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <div class="small text-muted text-uppercase font-weight-bold mb-2">Vai trò</div>
+                        <div class="profile-role-list" id="profileRoleList">
+                            <span class="profile-empty-role">Đang tải...</span>
+                        </div>
+                    </div>
+                    <hr>
+                    <p class="profile-note mb-3">
+                        Màn này chỉ hiển thị thông tin của người dùng đang đăng nhập. Nếu cần cập nhật mật khẩu, sử dụng nút <strong>Đổi mật khẩu</strong> ở phía trên.
+                    </p>
+                    <p class="profile-note mb-0">
+                        Dữ liệu cơ bản được đọc từ phiên đăng nhập, sau đó bổ sung thông tin chi tiết từ API hồ sơ cá nhân.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/custom/user-system/information.js" asp-append-version="true"></script>
+}

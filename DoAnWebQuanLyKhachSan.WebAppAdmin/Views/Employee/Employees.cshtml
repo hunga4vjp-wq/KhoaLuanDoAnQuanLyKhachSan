@@ -8,11 +8,11 @@
 <div class="container-fluid employee-page">
     <div class="d-sm-flex align-items-center justify-content-between mb-4">
         <div>
-            <h1 class="h3 mb-1 text-gray-800">Danh sách nhân viên</h1>
-            <p class="mb-0 text-muted">Theo dõi tài khoản nhân sự, vai trò được gán và cập nhật nhanh bằng modal ngay trên danh sách.</p>
+            <h1 class="h3 mb-1 text-gray-800">Danh sach nhan vien</h1>
+            <p class="mb-0 text-muted">Theo doi tai khoan nhan su, vai tro duoc gan va cap nhat nhanh bang modal ngay tren danh sach.</p>
         </div>
         <a class="btn btn-primary shadow-sm" asp-controller="Employee" asp-action="CreateEmployee">
-            <i class="fas fa-plus fa-sm mr-1"></i> Tạo nhân viên
+            <i class="fas fa-plus fa-sm mr-1"></i> Tao nhan vien
         </a>
     </div>
 
@@ -20,7 +20,7 @@
         <div class="col-xl-3 col-md-6 mb-4">
             <div class="card border-left-primary shadow h-100 py-2 employee-stat-card">
                 <div class="card-body">
-                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-2">Tổng nhân viên</div>
+                    <div class="text-xs font-weight-bold text-primary text-uppercase mb-2">Tong nhan vien</div>
                     <div class="h4 mb-0 font-weight-bold text-gray-800" id="employeeTotalCount">0</div>
                 </div>
             </div>
@@ -28,7 +28,7 @@
         <div class="col-xl-3 col-md-6 mb-4">
             <div class="card border-left-success shadow h-100 py-2 employee-stat-card">
                 <div class="card-body">
-                    <div class="text-xs font-weight-bold text-success text-uppercase mb-2">Quản trị viên</div>
+                    <div class="text-xs font-weight-bold text-success text-uppercase mb-2">Quan tri vien</div>
                     <div class="h4 mb-0 font-weight-bold text-gray-800" id="employeeAdminCount">0</div>
                 </div>
             </div>
@@ -36,7 +36,7 @@
         <div class="col-xl-3 col-md-6 mb-4">
             <div class="card border-left-info shadow h-100 py-2 employee-stat-card">
                 <div class="card-body">
-                    <div class="text-xs font-weight-bold text-info text-uppercase mb-2">Có email</div>
+                    <div class="text-xs font-weight-bold text-info text-uppercase mb-2">Co email</div>
                     <div class="h4 mb-0 font-weight-bold text-gray-800" id="employeeEmailCount">0</div>
                 </div>
             </div>
@@ -44,7 +44,7 @@
         <div class="col-xl-3 col-md-6 mb-4">
             <div class="card border-left-warning shadow h-100 py-2 employee-stat-card">
                 <div class="card-body">
-                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-2">Có số điện thoại</div>
+                    <div class="text-xs font-weight-bold text-warning text-uppercase mb-2">Co so dien thoai</div>
                     <div class="h4 mb-0 font-weight-bold text-gray-800" id="employeePhoneCount">0</div>
                 </div>
             </div>
@@ -53,49 +53,49 @@
 
     <div class="card shadow mb-4 employee-filter-card">
         <div class="card-header py-3 d-flex flex-column flex-lg-row align-items-lg-center justify-content-between">
-            <h6 class="m-0 font-weight-bold text-primary">Quản lý nhân viên</h6>
-            <div class="mt-2 mt-lg-0 text-muted small" id="employeeSummary">Đang tải dữ liệu...</div>
+            <h6 class="m-0 font-weight-bold text-primary">Quan ly nhan vien</h6>
+            <div class="mt-2 mt-lg-0 text-muted small" id="employeeSummary">Dang tai du lieu...</div>
         </div>
         <div class="card-body">
             <div class="row mb-3">
                 <div class="col-lg-4 mb-3 mb-lg-0">
-                    <label class="small text-muted mb-1" for="employeeKeyword">Từ khóa</label>
-                    <input type="text" class="form-control" id="employeeKeyword" placeholder="Tên đăng nhập, họ tên, email hoặc số điện thoại">
+                    <label class="small text-muted mb-1" for="employeeKeyword">Tu khoa</label>
+                    <input type="text" class="form-control" id="employeeKeyword" placeholder="Ten dang nhap, ho ten, email hoac so dien thoai">
                 </div>
                 <div class="col-sm-6 col-lg-2 mb-3 mb-lg-0">
-                    <label class="small text-muted mb-1" for="employeeRoleFilter">Vai trò</label>
+                    <label class="small text-muted mb-1" for="employeeRoleFilter">Vai tro</label>
                     <select class="form-control" id="employeeRoleFilter">
-                        <option value="">Tất cả</option>
+                        <option value="">Tat ca</option>
                     </select>
                 </div>
                 <div class="col-sm-6 col-lg-2 mb-3 mb-lg-0">
-                    <label class="small text-muted mb-1" for="employeeAdminFilter">Loại tài khoản</label>
+                    <label class="small text-muted mb-1" for="employeeAdminFilter">Loai tai khoan</label>
                     <select class="form-control" id="employeeAdminFilter">
-                        <option value="">Tất cả</option>
-                        <option value="true">Quản trị viên</option>
-                        <option value="false">Nhân viên thường</option>
+                        <option value="">Tat ca</option>
+                        <option value="true">Quan tri vien</option>
+                        <option value="false">Nhan vien thuong</option>
                     </select>
                 </div>
                 <div class="col-sm-6 col-lg-2 mb-3 mb-sm-0">
-                    <label class="small text-muted mb-1" for="employeeSortBy">Sắp xếp theo</label>
+                    <label class="small text-muted mb-1" for="employeeSortBy">Sap xep theo</label>
                     <select class="form-control" id="employeeSortBy">
                         <option value="id">ID</option>
-                        <option value="userName">Tên đăng nhập</option>
-                        <option value="fullName">Họ tên</option>
+                        <option value="userName">Ten dang nhap</option>
+                        <option value="fullName">Ho ten</option>
                         <option value="email">Email</option>
-                        <option value="phoneNumber">Số điện thoại</option>
-                        <option value="createDate">Ngày tạo</option>
+                        <option value="phoneNumber">So dien thoai</option>
+                        <option value="createDate">Ngay tao</option>
                     </select>
                 </div>
                 <div class="col-sm-6 col-lg-1 mb-3 mb-sm-0">
-                    <label class="small text-muted mb-1" for="employeeSortDesc">Thứ tự</label>
+                    <label class="small text-muted mb-1" for="employeeSortDesc">Thu tu</label>
                     <select class="form-control" id="employeeSortDesc">
-                        <option value="false">Tăng</option>
-                        <option value="true">Giảm</option>
+                        <option value="false">Tang</option>
+                        <option value="true">Giam</option>
                     </select>
                 </div>
                 <div class="col-sm-6 col-lg-1">
-                    <label class="small text-muted mb-1" for="employeeItemsPerPage">Số dòng</label>
+                    <label class="small text-muted mb-1" for="employeeItemsPerPage">So dong</label>
                     <select class="form-control" id="employeeItemsPerPage">
                         <option value="10">10</option>
                         <option value="20">20</option>
@@ -107,13 +107,13 @@
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
                 <div class="mb-2 mb-md-0">
                     <button type="button" class="btn btn-primary btn-sm" id="employeeSearchButton">
-                        <i class="fas fa-search fa-sm mr-1"></i> Tìm kiếm
+                        <i class="fas fa-search fa-sm mr-1"></i> Tim kiem
                     </button>
                     <button type="button" class="btn btn-outline-secondary btn-sm" id="employeeResetButton">
-                        Làm mới
+                        Lam moi
                     </button>
                 </div>
-                <div class="text-muted small" id="employeePaginationInfo">Chưa có dữ liệu.</div>
+                <div class="text-muted small" id="employeePaginationInfo">Chua co du lieu.</div>
             </div>
 
             <div class="table-responsive">
@@ -121,16 +121,17 @@
                     <thead class="thead-light">
                         <tr>
                             <th>ID</th>
-                            <th>Nhân viên</th>
-                            <th>Liên hệ</th>
-                            <th>Vai trò</th>
-                            <th>Ngày tạo</th>
-                            <th class="text-center" style="width: 160px;">Thao tác</th>
+                            <th>Nhan vien</th>
+                            <th>Lien he</th>
+                            <th>Vai tro</th>
+                            <th>Trang thai</th>
+                            <th>Ngay tao</th>
+                            <th class="text-center" style="width: 220px;">Thao tac</th>
                         </tr>
                     </thead>
                     <tbody id="employeeTableBody">
                         <tr>
-                            <td colspan="6" class="text-center text-muted">Đang tải dữ liệu...</td>
+                            <td colspan="7" class="text-center text-muted">Dang tai du lieu...</td>
                         </tr>
                     </tbody>
                 </table>
@@ -149,8 +150,8 @@
             <div class="modal-header border-0 pb-0">
                 <div>
                     <div class="employee-modal-kicker">Employee Detail</div>
-                    <h5 class="modal-title" id="employeeDetailModalLabel">Chi tiết nhân viên</h5>
-                    <div class="text-muted small">Cập nhật tài khoản, vai trò, thông tin liên hệ và avatar trong cùng một modal.</div>
+                    <h5 class="modal-title" id="employeeDetailModalLabel">Chi tiet nhan vien</h5>
+                    <div class="text-muted small">Cap nhat tai khoan, vai tro, thong tin lien he va avatar trong cung mot modal.</div>
                 </div>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -158,6 +159,7 @@
             </div>
             <div class="modal-body pt-3">
                 <input type="hidden" id="employeeDetailId" />
+                <input type="hidden" id="employeeDetailActive" />
                 <div class="row">
                     <div class="col-lg-4 mb-4 mb-lg-0">
                         <div class="employee-avatar-panel h-100">
@@ -165,11 +167,11 @@
                                 <img id="employeeDetailAvatarPreview" class="employee-avatar-preview" src="/images/user.png" alt="Avatar">
                             </div>
                             <div class="form-group mb-0">
-                                <label for="employeeDetailBackgroundImage">Ảnh đại diện</label>
-                                <input type="text" class="form-control" id="employeeDetailBackgroundImage" placeholder="user.png, images/user.png hoặc URL ảnh">
+                                <label for="employeeDetailBackgroundImage">Anh dai dien</label>
+                                <input type="text" class="form-control" id="employeeDetailBackgroundImage" placeholder="user.png, images/user.png hoac URL anh">
                                 <input type="file" class="form-control-file mt-2" id="employeeDetailBackgroundImageFile" accept="image/*">
-                                <small class="form-text text-muted">Chọn ảnh để tải lên, hệ thống sẽ tự lưu đường dẫn vào ô bên trên.</small>
-                                <small class="form-text text-muted">Có thể nhập đường dẫn tương đối như API đang dùng.</small>
+                                <small class="form-text text-muted">Chon anh de tai len, he thong se tu luu duong dan vao o ben tren.</small>
+                                <small class="form-text text-muted">Co the nhap duong dan tuong doi nhu API dang dung.</small>
                             </div>
                         </div>
                     </div>
@@ -177,13 +179,13 @@
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="employeeDetailUserName">Tên đăng nhập</label>
+                                    <label for="employeeDetailUserName">Ten dang nhap</label>
                                     <input type="text" class="form-control" id="employeeDetailUserName">
                                 </div>
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="employeeDetailFullName">Họ tên</label>
+                                    <label for="employeeDetailFullName">Ho ten</label>
                                     <input type="text" class="form-control" id="employeeDetailFullName">
                                 </div>
                             </div>
@@ -197,29 +199,29 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="form-group">
-                                    <label for="employeeDetailPhoneNumber">Số điện thoại</label>
+                                    <label for="employeeDetailPhoneNumber">So dien thoai</label>
                                     <input type="text" class="form-control" id="employeeDetailPhoneNumber">
                                 </div>
                             </div>
                         </div>
                         <div class="form-group">
-                            <label for="employeeDetailAddress">Địa chỉ</label>
+                            <label for="employeeDetailAddress">Dia chi</label>
                             <textarea class="form-control" id="employeeDetailAddress" rows="2"></textarea>
                         </div>
                         <div class="form-group">
-                            <label for="employeeDetailNewPassword">Mật khẩu mới</label>
-                            <input type="password" class="form-control" id="employeeDetailNewPassword" placeholder="Để trống nếu không đổi mật khẩu">
+                            <label for="employeeDetailNewPassword">Mat khau moi</label>
+                            <input type="password" class="form-control" id="employeeDetailNewPassword" placeholder="De trong neu khong doi mat khau">
                         </div>
                         <div class="form-group mb-0">
-                            <label for="employeeDetailRoleIds">Vai trò</label>
+                            <label for="employeeDetailRoleIds">Vai tro</label>
                             <select class="form-control" id="employeeDetailRoleIds" multiple size="6"></select>
-                            <small class="form-text text-muted">Giữ Ctrl hoặc Command để chọn nhiều vai trò.</small>
+                            <small class="form-text text-muted">Giu Ctrl hoac Command de chon nhieu vai tro.</small>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="modal-footer border-0 pt-0">
-                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Dong</button>
                 <button type="button" class="btn btn-primary" id="employeeDetailSaveButton">
                     <i class="fas fa-save fa-sm mr-1"></i> Save
                 </button>
@@ -234,8 +236,8 @@
             <div class="modal-header border-0 pb-0">
                 <div>
                     <div class="employee-modal-kicker text-danger">Delete Employee</div>
-                    <h5 class="modal-title" id="employeeDeleteModalLabel">Xác nhận xóa nhân viên</h5>
-                    <div class="text-muted small">Không thể tự xóa chính tài khoản đang đăng nhập.</div>
+                    <h5 class="modal-title" id="employeeDeleteModalLabel">Xac nhan xoa nhan vien</h5>
+                    <div class="text-muted small">Khong the tu xoa chinh tai khoan dang dang nhap.</div>
                 </div>
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">&times;</span>
@@ -243,14 +245,14 @@
             </div>
             <div class="modal-body pt-3">
                 <div class="employee-helper-box mb-0">
-                    <div class="employee-detail-panel-title">Đối tượng xóa</div>
+                    <div class="employee-detail-panel-title">Doi tuong xoa</div>
                     <div class="employee-detail-panel-value" id="employeeDeleteTargetName">-</div>
                 </div>
             </div>
             <div class="modal-footer border-0 pt-0">
-                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Hủy</button>
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Huy</button>
                 <button type="button" class="btn btn-danger" id="employeeDeleteConfirmButton">
-                    <i class="fas fa-trash-alt fa-sm mr-1"></i> Xóa nhân viên
+                    <i class="fas fa-trash-alt fa-sm mr-1"></i> Xoa nhan vien
                 </button>
             </div>
         </div>
@@ -259,6 +261,7 @@
 
 @section Scripts {
     <script src="~/custom/employee/employees.js" asp-append-version="true"></script>
+    <script src="~/custom/employee/employee-activate.js" asp-append-version="true"></script>
     <script src="~/custom/employee/employee-detail.js" asp-append-version="true"></script>
     <script src="~/custom/employee/employee-delete.js" asp-append-version="true"></script>
 }

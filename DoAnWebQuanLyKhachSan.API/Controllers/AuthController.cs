@@ -33,7 +33,9 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers
             if (id > 0)
             {
                 result.ResultObj = id;
-                result.Message = "Created successfully.";
+                result.Message = newUser.Active == 1
+                    ? "Created successfully."
+                    : "Tạo tài khoản thành công. Bạn phải chờ quản trị viên duyệt.";
                 result.statusCode = 201;
                 return result;
             }

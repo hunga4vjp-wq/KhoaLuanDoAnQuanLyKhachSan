@@ -45,6 +45,7 @@
             payload.append("PhoneNumber", phoneNumber);
             payload.append("Address", address);
             payload.append("Password", password);
+            payload.append("Active", "1");
             payload.append("backgroundImage", "user.png");
             payload.append("RoleIds", "90");
 

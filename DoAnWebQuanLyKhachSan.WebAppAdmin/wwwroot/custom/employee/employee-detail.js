@@ -8,6 +8,7 @@
 
     page.elements.detailModal = document.getElementById("employeeDetailModal");
     page.elements.detailId = document.getElementById("employeeDetailId");
+    page.elements.detailActive = document.getElementById("employeeDetailActive");
     page.elements.detailUserName = document.getElementById("employeeDetailUserName");
     page.elements.detailFullName = document.getElementById("employeeDetailFullName");
     page.elements.detailEmail = document.getElementById("employeeDetailEmail");
@@ -23,6 +24,7 @@
     if (Object.values({
         detailModal: page.elements.detailModal,
         detailId: page.elements.detailId,
+        detailActive: page.elements.detailActive,
         detailUserName: page.elements.detailUserName,
         detailFullName: page.elements.detailFullName,
         detailEmail: page.elements.detailEmail,
@@ -62,6 +64,7 @@
 
     page.resetDetailForm = function resetDetailForm() {
         page.elements.detailId.value = "";
+        page.elements.detailActive.value = "0";
         page.elements.detailUserName.value = "";
         page.elements.detailFullName.value = "";
         page.elements.detailEmail.value = "";
@@ -79,6 +82,7 @@
         const backgroundImage = item?.backgroundImage ?? item?.BackgroundImage ?? item?.backgroundimage ?? "";
 
         page.elements.detailId.value = item?.id ?? item?.Id ?? "";
+        page.elements.detailActive.value = String(item?.active ?? item?.Active ?? 0);
         page.elements.detailUserName.value = item?.userName ?? item?.UserName ?? "";
         page.elements.detailFullName.value = item?.fullName ?? item?.FullName ?? "";
         page.elements.detailEmail.value = item?.email ?? item?.Email ?? "";
@@ -121,6 +125,7 @@
             email: page.elements.detailEmail.value.trim(),
             phoneNumber: page.elements.detailPhoneNumber.value.trim(),
             address: page.elements.detailAddress.value.trim(),
+            active: Number(page.elements.detailActive.value || 0),
             backgroundImage: page.elements.detailBackgroundImage.value.trim(),
             newPassword: page.elements.detailNewPassword.value.trim(),
             roleIds: page.getSelectedRoleIds()

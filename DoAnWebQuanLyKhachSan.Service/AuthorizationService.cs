@@ -356,6 +356,7 @@ namespace DoAnWebQuanLyKhachSan.Service
 			using (var ts = _repository.BeginTransaction())
 			{
 				var entityUser = _mapper.Map<User>(newUser);
+				entityUser.Active = newUser.Active == 1 ? 1 : 0;
 
 				var result = await _userManager.CreateAsync(entityUser, newUser.Password);
 
@@ -404,6 +405,22 @@ namespace DoAnWebQuanLyKhachSan.Service
 			return await _baseService.FindAsync<User, UserDetailDto>(id);
 		}
 
+		public async Task<UserDetailDto?> GetUserByUsername(string username)
+		{
+			if (string.IsNullOrWhiteSpace(username))
+			{
+				return null;
+			}
+
+			var user = await GetDbContext().Users
+				.AsNoTracking()
+				.Include(x => x.UserRoles)
+				.ThenInclude(x => x.Role)
+				.FirstOrDefaultAsync(x => x.UserName == username && x.DeletedDate == null);
+
+			return user == null ? null : _mapper.Map<UserDetailDto>(user);
+		}
+
 		public async Task<bool> UpdateUser(int id, UserUpdateDto editedUser, List<int> roleIds)
 		{
 			using (var ts = _repository.BeginTransaction())
@@ -438,6 +455,24 @@ namespace DoAnWebQuanLyKhachSan.Service
 		public async Task<PagingResult<UserGridDto>> GetEmployees(UserGridPagingDto pagingModel)
 		{
 			return await _baseService.FilterPagedAsync<User, UserGridDto>(pagingModel);
+		}
+
+		public async Task<int> ActivateUser(int id)
+		{
+			var user = await GetDbContext().Users.FirstOrDefaultAsync(x => x.Id == id && x.DeletedDate == null);
+			if (user == null)
+			{
+				return -1;
+			}
+
+			if (user.Active == 1)
+			{
+				return 0;
+			}
+
+			user.Active = 1;
+			await GetDbContext().SaveChangesAsync();
+			return 1;
 		}
 
 		public async Task<UserDetailDto?> GetEmployeeById(int id)
@@ -609,7 +644,7 @@ namespace DoAnWebQuanLyKhachSan.Service
 				.AsNoTracking()
 				.Include(x => x.UserRoles)
 				.ThenInclude(x => x.Role)
-				.Where(x => x.DeletedDate == null && (x.IsAdministrator || x.UserRoles.Any(y => y.Role.Name != CustomerRoleName)));
+				.Where(x => x.DeletedDate == null && (x.IsAdministrator || !x.UserRoles.Any() || x.UserRoles.Any(y => y.Role.Name != CustomerRoleName)));
 		}
 
 		private HotelManagementContext GetDbContext()
@@ -664,6 +699,16 @@ namespace DoAnWebQuanLyKhachSan.Service
 			if (passwordVerificationResult == PasswordVerificationResult.Failed)
 			{
 				return InvalidUserInformationResult();
+			}
+
+			if (user.Active != 1)
+			{
+				return new AuthActionResultDto
+				{
+					StatusCode = 403,
+					Message = "Tài khoản đang chờ quản trị viên duyệt.",
+					ResultObj = "Tài khoản đang chờ quản trị viên duyệt."
+				};
 			}
 
 			var newRefreshToken = Guid.NewGuid().ToString().Replace("-", "");

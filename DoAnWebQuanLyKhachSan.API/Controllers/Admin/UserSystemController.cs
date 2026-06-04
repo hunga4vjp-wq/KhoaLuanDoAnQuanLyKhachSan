@@ -17,6 +17,28 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 			_authorizationService = authorizationService;
 		}
 
+		[HttpGet("information")]
+		public async Task<ApiResult<UserDetailDto>> GetInformation()
+		{
+			var user = await _authorizationService.GetUserByUsername(UserIdentity.Username);
+			if (user == null)
+			{
+				return new ApiResult<UserDetailDto>
+				{
+					ResultObj = null,
+					Message = "Không tìm thấy thông tin người dùng.",
+					statusCode = 404
+				};
+			}
+
+			return new ApiResult<UserDetailDto>
+			{
+				ResultObj = user,
+				Message = "Lấy thông tin hồ sơ thành công.",
+				statusCode = 200
+			};
+		}
+
 		[HttpPut("password")]
 		public async Task<ApiResult<bool>> ChangePassword(ChangePasswordDto model)
 		{

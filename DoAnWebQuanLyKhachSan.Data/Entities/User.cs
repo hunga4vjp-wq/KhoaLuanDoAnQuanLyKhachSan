@@ -25,6 +25,7 @@ namespace DoAnWebQuanLyKhachSan.Data.Entities
         [InverseProperty("User")]
         public virtual ICollection<UserRole> UserRoles { get; set; }
         public string? Address { get; set; }
+        public int Active { get; set; }
         public DateTime? DeletedDate { get; set; }
         public int? DeletedUserId { get; set; }
         public virtual User DeletedUser { get; set; }

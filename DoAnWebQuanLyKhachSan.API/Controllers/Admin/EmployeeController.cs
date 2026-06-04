@@ -108,6 +108,24 @@ namespace DoAnWebQuanLyKhachSan.API.Controllers.Admin
 			return Success(true, "Cập nhập ảnh đại diện thành công.");
 		}
 
+		[HttpPut("{id:int}/activate")]
+		[CustomAuthorize(PrivilegeList.ManageEmployee)]
+		public async Task<ApiResult<bool>> ActivateEmployee(int id)
+		{
+			var result = await _authorizationService.ActivateUser(id);
+			if (result == -1)
+			{
+				return Failure<bool>(404, "Không tìm thấy tài khoản.");
+			}
+
+			if (result == 0)
+			{
+				return Success(true, "Tài khoản đã được kích hoạt trước đó.");
+			}
+
+			return Success(true, "Kích hoạt tài khoản thành công.");
+		}
+
 		[HttpDelete("{id:int}")]
 		[CustomAuthorize(PrivilegeList.ManageEmployee)]
 		public async Task<ApiResult<int>> DeleteEmployee(int id)

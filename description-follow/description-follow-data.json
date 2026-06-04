@@ -1,0 +1,587 @@
+[
+  {
+    "Name": "đăng nhập hệ thống",
+    "Project": "WebAppAdmin",
+    "View": "Views/Auth/Login.cshtml",
+    "Actor": "Quản trị viên hoặc nhân viên",
+    "Steps": [
+      "Người dùng mở màn hình đăng nhập quản trị để nhập tài khoản và mật khẩu.",
+      "View nạp script `login.js`, kiểm tra dữ liệu đầu vào và gửi yêu cầu đăng nhập đến API.",
+      "API xác thực thông tin, kiểm tra quyền truy cập và trạng thái kích hoạt của tài khoản.",
+      "Nếu hợp lệ, hệ thống lưu token hoặc phiên đăng nhập cho khu vực quản trị.",
+      "Trình duyệt chuyển người dùng đến dashboard; nếu sai thông tin thì hiển thị thông báo lỗi."
+    ]
+  },
+  {
+    "Name": "đăng ký tài khoản quản trị",
+    "Project": "WebAppAdmin",
+    "View": "Views/Auth/Register.cshtml",
+    "Actor": "Nhân viên đăng ký tài khoản quản trị",
+    "Steps": [
+      "Người dùng mở màn hình đăng ký và nhập thông tin tài khoản quản trị mới.",
+      "View gọi `register.js` để kiểm tra định dạng dữ liệu trước khi gửi lên API.",
+      "API tạo tài khoản mới với trạng thái chờ duyệt, chưa cho phép đăng nhập ngay.",
+      "Hệ thống trả về thông báo yêu cầu chờ quản trị viên cấp cao kích hoạt tài khoản.",
+      "Người dùng quay lại màn hình đăng nhập và chỉ đăng nhập được sau khi được duyệt."
+    ]
+  },
+  {
+    "Name": "xem dashboard",
+    "Project": "WebAppAdmin",
+    "View": "Views/Home/Index.cshtml",
+    "Actor": "Quản trị viên hoặc nhân viên",
+    "Steps": [
+      "Người dùng vào trang dashboard sau khi đăng nhập thành công.",
+      "View tải `home.js` để gọi các API thống kê tổng quan về khách sạn.",
+      "Hệ thống lấy số liệu như phòng, đặt phòng, doanh thu, hóa đơn và hiển thị dạng thẻ hoặc biểu đồ.",
+      "Người dùng theo dõi nhanh tình hình hoạt động trong ngày hoặc theo giai đoạn.",
+      "Từ dashboard, người dùng có thể điều hướng sang các chức năng quản lý chi tiết khác."
+    ]
+  },
+  {
+    "Name": "quản lý người dùng hệ thống",
+    "Project": "WebAppAdmin",
+    "View": "Views/UserSystem/UserSystem.cshtml",
+    "Actor": "Quản trị viên",
+    "Steps": [
+      "Quản trị viên mở màn hình quản lý người dùng hệ thống.",
+      "View gọi `user-system.js` để tải danh sách tài khoản và thông tin liên quan.",
+      "Hệ thống hiển thị danh sách người dùng để theo dõi, tra cứu hoặc kiểm soát quyền sử dụng.",
+      "Người quản trị xem chi tiết từng tài khoản và thực hiện các thao tác hỗ trợ quản trị nếu được cấp quyền.",
+      "Kết quả thao tác được phản hồi trực tiếp trên giao diện bằng thông báo trạng thái."
+    ]
+  },
+  {
+    "Name": "đổi mật khẩu quản trị",
+    "Project": "WebAppAdmin",
+    "View": "Views/UserSystem/ChangePassword.cshtml",
+    "Actor": "Quản trị viên hoặc nhân viên",
+    "Steps": [
+      "Người dùng mở trang đổi mật khẩu trong khu vực quản trị.",
+      "Người dùng nhập mật khẩu cũ, mật khẩu mới và xác nhận mật khẩu mới.",
+      "View gửi dữ liệu đến API để kiểm tra tính hợp lệ của mật khẩu hiện tại.",
+      "Nếu đúng, hệ thống cập nhật mật khẩu mới cho tài khoản đang đăng nhập.",
+      "Giao diện hiển thị thông báo thành công hoặc lỗi để người dùng xử lý tiếp."
+    ]
+  },
+  {
+    "Name": "xem đánh giá khách hàng",
+    "Project": "WebAppAdmin",
+    "View": "Views/Review/Reviews.cshtml",
+    "Actor": "Quản trị viên hoặc nhân viên",
+    "Steps": [
+      "Người dùng vào màn hình xem đánh giá khách hàng.",
+      "View gọi `reviews.js` để tải danh sách nhận xét và điểm đánh giá từ API.",
+      "Hệ thống hiển thị nội dung đánh giá, người đánh giá và thông tin phòng liên quan nếu có.",
+      "Nhân viên theo dõi phản hồi để nắm chất lượng dịch vụ và phát hiện vấn đề cần xử lý.",
+      "Danh sách có thể được lọc, phân trang hoặc xem chi tiết theo dữ liệu trả về từ API."
+    ]
+  },
+  {
+    "Name": "tạo hóa đơn",
+    "Project": "WebAppAdmin",
+    "View": "Views/Invoice/CreateInvoice.cshtml",
+    "Actor": "Nhân viên lễ tân hoặc kế toán",
+    "Steps": [
+      "Nhân viên mở màn hình tạo hóa đơn từ thông tin đặt phòng hoặc lưu trú.",
+      "View dùng `create-invoice.js` và `calculate-invoice.js` để lấy dữ liệu dịch vụ, phòng và tính tiền.",
+      "Người dùng chọn booking, dịch vụ phát sinh, số lượng và xác nhận các khoản thanh toán.",
+      "API tạo hóa đơn mới, lưu chi tiết hóa đơn và tổng tiền vào hệ thống.",
+      "Giao diện thông báo kết quả và cho phép điều hướng sang danh sách hoặc chi tiết hóa đơn."
+    ]
+  },
+  {
+    "Name": "quản lý hóa đơn",
+    "Project": "WebAppAdmin",
+    "View": "Views/Invoice/Invoices.cshtml",
+    "Actor": "Nhân viên kế toán hoặc quản trị",
+    "Steps": [
+      "Người dùng truy cập danh sách hóa đơn đã tạo.",
+      "View gọi `invoices.js` để tải danh sách hóa đơn từ API theo trạng thái hoặc từ khóa tìm kiếm.",
+      "Hệ thống hiển thị bảng hóa đơn để người dùng tra cứu, xem chi tiết và theo dõi thanh toán.",
+      "Khi chọn một hóa đơn, giao diện có thể mở chi tiết thông qua `invoice-detail.js`.",
+      "Người dùng kiểm soát toàn bộ tiến trình lập hóa đơn và đối chiếu các khoản thu."
+    ]
+  },
+  {
+    "Name": "kiểm tra phòng trống",
+    "Project": "WebAppAdmin",
+    "View": "Views/BookingRoom/CheckAvailableRoom.cshtml",
+    "Actor": "Nhân viên lễ tân",
+    "Steps": [
+      "Nhân viên nhập ngày nhận phòng, ngày trả phòng và điều kiện tìm kiếm.",
+      "View gọi `check-available-room.js` để gửi yêu cầu kiểm tra phòng trống lên API.",
+      "API đối chiếu lịch đặt phòng hiện có với khoảng thời gian yêu cầu.",
+      "Hệ thống trả về danh sách phòng còn trống và các thông tin liên quan để lựa chọn.",
+      "Nhân viên dùng kết quả này làm đầu vào cho bước tạo đặt phòng tại quầy."
+    ]
+  },
+  {
+    "Name": "quản lý đặt phòng",
+    "Project": "WebAppAdmin",
+    "View": "Views/BookingRoom/BookingRoom.cshtml",
+    "Actor": "Nhân viên lễ tân hoặc quản trị",
+    "Steps": [
+      "Người dùng mở danh sách đặt phòng trong khu vực quản trị.",
+      "View gọi `booking-room.js` để lấy danh sách booking, trạng thái và thông tin khách hàng.",
+      "Hệ thống hiển thị bảng dữ liệu phục vụ tìm kiếm, lọc, xem chi tiết hoặc theo dõi tiến độ.",
+      "Nhân viên từ đây có thể chuyển sang tạo booking mới, cập nhật cọc hoặc xử lý các bước tiếp theo.",
+      "Mọi thay đổi trạng thái được phản hồi lại giao diện sau khi API xử lý xong."
+    ]
+  },
+  {
+    "Name": "tạo đặt phòng tại quầy",
+    "Project": "WebAppAdmin",
+    "View": "Views/BookingRoom/CreateBookingRoom.cshtml",
+    "Actor": "Nhân viên lễ tân",
+    "Steps": [
+      "Nhân viên mở form tạo đặt phòng trực tiếp tại quầy.",
+      "View dùng `create-booking-room.js` để lấy phòng trống, khách hàng và dữ liệu hỗ trợ.",
+      "Người dùng chọn khách, phòng, thời gian lưu trú, số lượng khách và các thông tin đặt cọc nếu có.",
+      "API lưu booking mới và gắn với khách hàng, phòng và thời gian nhận trả phòng.",
+      "Hệ thống trả về kết quả để nhân viên tiếp tục thu cọc hoặc lập hóa đơn khi cần."
+    ]
+  },
+  {
+    "Name": "cập nhật tiền cọc",
+    "Project": "WebAppAdmin",
+    "View": "Views/BookingRoom/Deposit.cshtml",
+    "Actor": "Nhân viên lễ tân",
+    "Steps": [
+      "Nhân viên mở màn hình cập nhật tiền cọc cho một booking đã tồn tại.",
+      "View gọi `deposit.js` để lấy thông tin booking và số tiền cọc hiện tại.",
+      "Người dùng nhập hoặc chỉnh sửa số tiền cọc, ghi chú và xác nhận cập nhật.",
+      "API lưu lại khoản cọc mới vào booking hoặc lịch sử thanh toán liên quan.",
+      "Giao diện cập nhật trạng thái để nhân viên biết booking đã được xử lý cọc."
+    ]
+  },
+  {
+    "Name": "tạo khách hàng",
+    "Project": "WebAppAdmin",
+    "View": "Views/Customer/CreateCustomer.cshtml",
+    "Actor": "Nhân viên lễ tân",
+    "Steps": [
+      "Nhân viên mở form tạo khách hàng mới trong hệ thống.",
+      "View dùng `customer-create.js` để kiểm tra dữ liệu như họ tên, email, số điện thoại và loại khách.",
+      "Sau khi gửi, API tạo hồ sơ khách hàng mới trong cơ sở dữ liệu.",
+      "Nếu dữ liệu hợp lệ, hệ thống trả về thông báo thành công và có thể dùng khách hàng này cho booking.",
+      "Nhân viên tiếp tục điều hướng sang tạo booking hoặc quay về danh sách khách hàng."
+    ]
+  },
+  {
+    "Name": "quản lý loại khách hàng",
+    "Project": "WebAppAdmin",
+    "View": "Views/Customer/CustomerTypes.cshtml",
+    "Actor": "Quản trị viên hoặc nhân viên",
+    "Steps": [
+      "Người dùng vào màn hình quản lý loại khách hàng.",
+      "View gọi `customer-types.js`, `customer-types-detail.js` và `customer-type-update.js` để tải và chỉnh sửa dữ liệu.",
+      "Hệ thống hiển thị danh sách các loại khách cùng thuộc tính áp dụng trong nghiệp vụ.",
+      "Người dùng thêm mới, xem chi tiết hoặc cập nhật thông tin loại khách hàng.",
+      "API lưu thay đổi và giao diện cập nhật lại danh sách ngay sau khi thao tác xong."
+    ]
+  },
+  {
+    "Name": "quản lý khách hàng",
+    "Project": "WebAppAdmin",
+    "View": "Views/Customer/Customers.cshtml",
+    "Actor": "Nhân viên lễ tân hoặc quản trị",
+    "Steps": [
+      "Người dùng truy cập danh sách khách hàng.",
+      "View gọi `customers.js`, `customer-detail.js` và các script liên quan để tải dữ liệu từ API.",
+      "Hệ thống hiển thị thông tin khách hàng, liên hệ, lịch sử hoặc trạng thái cần thiết.",
+      "Người dùng tra cứu, xem chi tiết hoặc thực hiện các thao tác quản trị được phân quyền.",
+      "Kết quả thao tác như xóa hoặc cập nhật sẽ phản ánh lại trực tiếp trên bảng dữ liệu."
+    ]
+  },
+  {
+    "Name": "tạo nhân viên",
+    "Project": "WebAppAdmin",
+    "View": "Views/Employee/CreateEmployee.cshtml",
+    "Actor": "Quản trị viên",
+    "Steps": [
+      "Quản trị viên mở form tạo nhân viên mới.",
+      "View dùng `employee-create.js` để nhận dữ liệu hồ sơ, tài khoản và vai trò nhân viên.",
+      "Người dùng nhập thông tin cá nhân, liên hệ, tên đăng nhập và vai trò phù hợp.",
+      "API tạo nhân viên và tài khoản liên kết trong hệ thống.",
+      "Nếu thành công, nhân viên mới xuất hiện trong danh sách quản lý nhân viên."
+    ]
+  },
+  {
+    "Name": "quản lý nhân viên",
+    "Project": "WebAppAdmin",
+    "View": "Views/Employee/Employees.cshtml",
+    "Actor": "Quản trị viên",
+    "Steps": [
+      "Quản trị viên mở màn hình danh sách nhân viên.",
+      "View gọi `employees.js`, `employee-detail.js` và các script liên quan để tải dữ liệu nhân sự.",
+      "Hệ thống hiển thị bảng nhân viên cùng vai trò, liên hệ và trạng thái kích hoạt tài khoản.",
+      "Quản trị viên có thể xem chi tiết, xóa hoặc kích hoạt tài khoản đang chờ duyệt ngay trên từng dòng.",
+      "Sau thao tác, API cập nhật dữ liệu và giao diện làm mới trạng thái tương ứng."
+    ]
+  },
+  {
+    "Name": "quản lý dịch vụ",
+    "Project": "WebAppAdmin",
+    "View": "Views/Other/Services.cshtml",
+    "Actor": "Quản trị viên hoặc nhân viên",
+    "Steps": [
+      "Người dùng vào màn hình danh sách dịch vụ của khách sạn.",
+      "View gọi `services.js`, `service-detail.js` và các script liên quan để tải dữ liệu dịch vụ.",
+      "Hệ thống hiển thị thông tin dịch vụ, giá, loại dịch vụ và trạng thái sử dụng.",
+      "Người dùng tra cứu, xem chi tiết hoặc thực hiện các thao tác chỉnh sửa hay xóa theo quyền.",
+      "Giao diện cập nhật lại danh sách sau khi API xác nhận thao tác hoàn tất."
+    ]
+  },
+  {
+    "Name": "tạo dịch vụ",
+    "Project": "WebAppAdmin",
+    "View": "Views/Other/CreateService.cshtml",
+    "Actor": "Quản trị viên hoặc nhân viên",
+    "Steps": [
+      "Người dùng mở form tạo dịch vụ mới.",
+      "View dùng `service-create.js` để tải loại dịch vụ và kiểm tra dữ liệu đầu vào.",
+      "Người dùng nhập tên dịch vụ, mô tả, giá và loại dịch vụ tương ứng.",
+      "API tạo bản ghi dịch vụ mới trong hệ thống.",
+      "Sau khi thành công, dịch vụ có thể được sử dụng khi lập hóa đơn hoặc phục vụ khách."
+    ]
+  },
+  {
+    "Name": "quản lý loại dịch vụ",
+    "Project": "WebAppAdmin",
+    "View": "Views/Other/ServiceTypes.cshtml",
+    "Actor": "Quản trị viên",
+    "Steps": [
+      "Quản trị viên truy cập màn hình loại dịch vụ.",
+      "View gọi `service-types.js` để tải danh sách nhóm dịch vụ đang sử dụng.",
+      "Hệ thống hiển thị từng loại dịch vụ để phục vụ phân loại khi tạo hoặc quản lý dịch vụ.",
+      "Người dùng thêm mới hoặc cập nhật loại dịch vụ theo nhu cầu vận hành.",
+      "API ghi nhận thay đổi và trả lại dữ liệu mới cho giao diện."
+    ]
+  },
+  {
+    "Name": "quản lý thanh toán",
+    "Project": "WebAppAdmin",
+    "View": "Views/Payment/Payments.cshtml",
+    "Actor": "Kế toán hoặc quản trị",
+    "Steps": [
+      "Người dùng mở danh sách thanh toán trong hệ thống.",
+      "View gọi `payments.js` để tải thông tin thanh toán, tài khoản nhận tiền và trạng thái liên quan.",
+      "Hệ thống hiển thị bảng dữ liệu để người dùng kiểm soát các giao dịch đã phát sinh.",
+      "Người dùng theo dõi phương thức thanh toán, thông tin ngân hàng và các bản ghi liên quan.",
+      "Danh sách được làm mới khi có thay đổi hoặc sau các thao tác quản trị khác."
+    ]
+  },
+  {
+    "Name": "xem QR thanh toán",
+    "Project": "WebAppAdmin",
+    "View": "Views/Payment/PaymentQr.cshtml",
+    "Actor": "Nhân viên lễ tân hoặc kế toán",
+    "Steps": [
+      "Người dùng mở màn hình xem mã QR thanh toán.",
+      "View gọi `payment-qr.js` để lấy thông tin tài khoản nhận tiền và nội dung chuyển khoản.",
+      "Hệ thống sinh hoặc hiển thị mã QR để khách hàng quét thanh toán nhanh.",
+      "Nhân viên dùng màn hình này để hướng dẫn khách hoàn tất giao dịch.",
+      "Sau khi thanh toán, dữ liệu có thể được đối chiếu lại trong phần quản lý thanh toán."
+    ]
+  },
+  {
+    "Name": "quản lý vai trò",
+    "Project": "WebAppAdmin",
+    "View": "Views/Role/Roles.cshtml",
+    "Actor": "Quản trị viên",
+    "Steps": [
+      "Quản trị viên mở màn hình danh sách vai trò.",
+      "View gọi `roles.js`, `role-detail.js`, `role-create.js` và `role-privileges.js` để xử lý dữ liệu.",
+      "Hệ thống hiển thị các vai trò và quyền hạn tương ứng trong khu vực quản trị.",
+      "Người dùng tạo mới, cập nhật hoặc phân quyền cho từng vai trò theo nhu cầu bảo mật.",
+      "API lưu cấu hình quyền và giao diện cập nhật lại để phản ánh trạng thái mới."
+    ]
+  },
+  {
+    "Name": "tạo cập nhật phòng",
+    "Project": "WebAppAdmin",
+    "View": "Views/Room/CreateRoom.cshtml",
+    "Actor": "Quản trị viên hoặc nhân viên",
+    "Steps": [
+      "Người dùng mở form tạo mới hoặc cập nhật thông tin phòng.",
+      "View dùng `room-create.js` để tải loại phòng, trạng thái phòng và dữ liệu liên quan.",
+      "Người dùng nhập tên phòng, giá, mô tả, loại phòng và trạng thái sử dụng.",
+      "API tạo mới hoặc cập nhật bản ghi phòng trong cơ sở dữ liệu.",
+      "Kết quả được thông báo lại để người dùng quay về danh sách quản lý phòng."
+    ]
+  },
+  {
+    "Name": "quản lý trạng thái phòng",
+    "Project": "WebAppAdmin",
+    "View": "Views/Room/RoomStatuses.cshtml",
+    "Actor": "Quản trị viên",
+    "Steps": [
+      "Quản trị viên vào màn hình quản lý trạng thái phòng.",
+      "View gọi `room-statuses.js` và `room-status-update.js` để tải danh sách trạng thái hiện có.",
+      "Hệ thống hiển thị các trạng thái như trống, đã đặt, bảo trì hoặc đang sử dụng.",
+      "Người dùng chỉnh sửa hoặc cập nhật các trạng thái phục vụ quản trị nghiệp vụ.",
+      "API lưu thay đổi và danh sách trạng thái được đồng bộ lại trên giao diện."
+    ]
+  },
+  {
+    "Name": "quản lý phòng",
+    "Project": "WebAppAdmin",
+    "View": "Views/Room/Rooms.cshtml",
+    "Actor": "Nhân viên lễ tân hoặc quản trị",
+    "Steps": [
+      "Người dùng truy cập danh sách phòng của khách sạn.",
+      "View gọi `rooms.js`, `room-detail.js` và các script hỗ trợ để tải dữ liệu phòng.",
+      "Hệ thống hiển thị bảng phòng, giá, loại phòng, trạng thái và các thông tin mô tả.",
+      "Người dùng tra cứu, xem chi tiết, xóa hoặc điều hướng sang màn hình tạo cập nhật phòng.",
+      "Sau thao tác, giao diện phản ánh ngay dữ liệu mới từ API."
+    ]
+  },
+  {
+    "Name": "quản lý loại phòng",
+    "Project": "WebAppAdmin",
+    "View": "Views/Room/RoomTypes.cshtml",
+    "Actor": "Quản trị viên",
+    "Steps": [
+      "Quản trị viên mở màn hình loại phòng.",
+      "View gọi `room-types.js` để tải danh sách loại phòng và thông tin đi kèm.",
+      "Hệ thống hiển thị các loại như Standard, Deluxe, Double hoặc các nhóm phòng khác.",
+      "Người dùng thêm mới hoặc cập nhật loại phòng để dùng cho phần quản lý phòng và đặt phòng.",
+      "API lưu dữ liệu và giao diện nạp lại danh sách sau khi xử lý xong."
+    ]
+  },
+  {
+    "Name": "trao đổi chat realtime với khách",
+    "Project": "WebAppAdmin",
+    "View": "Views/Shared/_Layout.cshtml",
+    "Actor": "Lễ tân hoặc quản trị",
+    "Steps": [
+      "Nhân viên đăng nhập khu vực quản trị và theo dõi khu vực chat trên layout chung.",
+      "Script `messenger-widget.js` tải danh sách hội thoại, số tin nhắn chưa đọc và kết nối SignalR.",
+      "Khi khách gửi tin nhắn, danh sách hội thoại và badge được cập nhật realtime.",
+      "Nhân viên chọn đúng hội thoại, xem lịch sử tin nhắn và gửi phản hồi trực tiếp.",
+      "Tin nhắn trả lời được đẩy realtime về phía khách hàng mà không cần tải lại trang."
+    ]
+  },
+  {
+    "Name": "đăng nhập",
+    "Project": "WebAppClient",
+    "View": "Views/Auth/Login.cshtml",
+    "Actor": "Khách hàng",
+    "Steps": [
+      "Khách hàng mở trang đăng nhập của website.",
+      "View dùng `login.js` để kiểm tra dữ liệu và gửi yêu cầu xác thực lên API.",
+      "API kiểm tra tài khoản khách hàng và trả về token nếu thông tin hợp lệ.",
+      "Trình duyệt lưu phiên đăng nhập để dùng cho đặt phòng, lịch sử và đổi mật khẩu.",
+      "Nếu đăng nhập thành công, người dùng được chuyển về trang phù hợp hoặc tiếp tục luồng đang thực hiện."
+    ]
+  },
+  {
+    "Name": "đăng ký tài khoản",
+    "Project": "WebAppClient",
+    "View": "Views/Auth/Register.cshtml",
+    "Actor": "Khách hàng",
+    "Steps": [
+      "Khách hàng mở trang đăng ký tài khoản mới.",
+      "View dùng `register.js` để kiểm tra thông tin cá nhân, email, số điện thoại và mật khẩu.",
+      "Sau khi gửi, API tạo tài khoản khách hàng mới trong hệ thống.",
+      "Nếu thành công, hệ thống thông báo đăng ký hoàn tất để người dùng tiếp tục đăng nhập.",
+      "Tài khoản này được dùng cho đặt phòng trực tuyến, thanh toán và xem lịch sử booking."
+    ]
+  },
+  {
+    "Name": "quên mật khẩu",
+    "Project": "WebAppClient",
+    "View": "Views/Auth/ForgotPassword.cshtml",
+    "Actor": "Khách hàng",
+    "Steps": [
+      "Khách hàng mở trang quên mật khẩu khi không nhớ thông tin đăng nhập.",
+      "View gọi `forgotpassword.js` để nhận email hoặc dữ liệu xác minh từ người dùng.",
+      "API kiểm tra tài khoản tương ứng và xử lý bước khôi phục mật khẩu theo cơ chế đang hỗ trợ.",
+      "Hệ thống phản hồi kết quả hoặc hướng dẫn tiếp theo ngay trên giao diện.",
+      "Người dùng sau đó quay lại đăng nhập bằng mật khẩu mới hoặc thông tin đã được cấp lại."
+    ]
+  },
+  {
+    "Name": "xem trang chủ",
+    "Project": "WebAppClient",
+    "View": "Views/Home/Index.cshtml",
+    "Actor": "Khách vãng lai hoặc khách hàng",
+    "Steps": [
+      "Người dùng truy cập trang chủ của website khách sạn.",
+      "Layout và trang chủ hiển thị banner, giới thiệu, tiện ích và khu vực đặt phòng nhanh.",
+      "Script `home-featured-rooms.js` tải các phòng nổi bật để giới thiệu cho khách.",
+      "Người dùng từ trang chủ có thể xem thông tin khách sạn, mở chat hoặc bắt đầu tìm phòng trống.",
+      "Trang chủ đóng vai trò là điểm điều hướng đến toàn bộ chức năng chính phía khách hàng."
+    ]
+  },
+  {
+    "Name": "xem giới thiệu",
+    "Project": "WebAppClient",
+    "View": "Views/Home/AboutUs.cshtml",
+    "Actor": "Khách vãng lai hoặc khách hàng",
+    "Steps": [
+      "Người dùng mở trang giới thiệu của khách sạn.",
+      "View hiển thị thông tin tổng quan, định hướng dịch vụ và hình ảnh thương hiệu.",
+      "Người dùng đọc nội dung để hiểu về khách sạn, vị trí và phong cách phục vụ.",
+      "Từ đây người dùng có thể tiếp tục điều hướng sang xem phòng hoặc liên hệ.",
+      "Trang này hỗ trợ tăng niềm tin trước khi khách thực hiện đặt phòng."
+    ]
+  },
+  {
+    "Name": "xem tin tức",
+    "Project": "WebAppClient",
+    "View": "Views/Home/Blog.cshtml",
+    "Actor": "Khách vãng lai hoặc khách hàng",
+    "Steps": [
+      "Người dùng truy cập trang tin tức hoặc bài viết.",
+      "View hiển thị các nội dung truyền thông, kinh nghiệm lưu trú hoặc khuyến mãi.",
+      "Khách hàng theo dõi thông tin mới để tham khảo trước khi đặt phòng.",
+      "Từ danh sách bài viết, người dùng có thể quay về phòng, dịch vụ hoặc trang liên hệ.",
+      "Chức năng này hỗ trợ truyền thông và giữ chân người dùng trên website."
+    ]
+  },
+  {
+    "Name": "xem liên hệ",
+    "Project": "WebAppClient",
+    "View": "Views/Home/Contact.cshtml",
+    "Actor": "Khách vãng lai hoặc khách hàng",
+    "Steps": [
+      "Người dùng mở trang liên hệ để xem cách kết nối với khách sạn.",
+      "View hiển thị địa chỉ, số điện thoại, email và biểu mẫu liên hệ nếu có.",
+      "Khách dùng thông tin này để gọi điện, gửi email hoặc ghé trực tiếp khách sạn.",
+      "Từ đây người dùng cũng có thể mở chat realtime để trao đổi nhanh với lễ tân.",
+      "Trang liên hệ hỗ trợ các tình huống cần tư vấn ngoài luồng đặt phòng chuẩn."
+    ]
+  },
+  {
+    "Name": "xem dịch vụ",
+    "Project": "WebAppClient",
+    "View": "Views/Home/Services.cshtml",
+    "Actor": "Khách vãng lai hoặc khách hàng",
+    "Steps": [
+      "Người dùng truy cập trang dịch vụ của khách sạn.",
+      "View trình bày các tiện ích và dịch vụ đi kèm mà khách có thể sử dụng.",
+      "Khách hàng tham khảo để đánh giá mức độ phù hợp trước khi đặt phòng.",
+      "Thông tin dịch vụ cũng giúp khách chuẩn bị ngân sách hoặc kỳ vọng trải nghiệm.",
+      "Sau khi xem xong, người dùng có thể chuyển sang xem phòng hoặc đặt phòng trực tiếp."
+    ]
+  },
+  {
+    "Name": "xem danh sách phòng",
+    "Project": "WebAppClient",
+    "View": "Views/Room/Rooms.cshtml",
+    "Actor": "Khách vãng lai hoặc khách hàng",
+    "Steps": [
+      "Người dùng vào màn hình danh sách phòng.",
+      "View gọi `rooms.js` để tải danh sách phòng, loại phòng và thông tin giá từ API.",
+      "Hệ thống hiển thị các phòng để khách duyệt, lọc và so sánh nhanh.",
+      "Người dùng chọn một phòng cụ thể để đi sâu vào màn hình chi tiết phòng.",
+      "Trang này là bước trung gian trước khi khách quyết định đặt phòng."
+    ]
+  },
+  {
+    "Name": "xem chi tiết phòng",
+    "Project": "WebAppClient",
+    "View": "Views/Room/RoomDetail.cshtml",
+    "Actor": "Khách vãng lai hoặc khách hàng",
+    "Steps": [
+      "Người dùng mở chi tiết của một phòng cụ thể từ danh sách phòng.",
+      "View dùng `room-detail.js` để lấy thông tin đầy đủ về phòng, giá, tiện nghi và đánh giá.",
+      "Hệ thống hiển thị gallery ảnh, mô tả, tiện ích, giá và các dữ liệu hỗ trợ quyết định.",
+      "Người dùng từ đây có thể chuyển sang bước đặt phòng cho phòng đang xem.",
+      "Nếu cần, khách cũng có thể dùng chat hoặc quay về danh sách để so sánh phòng khác."
+    ]
+  },
+  {
+    "Name": "tìm phòng trống",
+    "Project": "WebAppClient",
+    "View": "Views/BookingRoom/AvailableRooms.cshtml",
+    "Actor": "Khách vãng lai hoặc khách hàng",
+    "Steps": [
+      "Khách nhập ngày nhận phòng, ngày trả phòng và loại phòng từ form tìm kiếm nhanh.",
+      "Sau khi gửi, hệ thống chuyển đến trang kết quả phòng trống.",
+      "View dùng `available-rooms.js` để gọi API kiểm tra số lượng phòng còn trống theo điều kiện đã chọn.",
+      "Danh sách kết quả được hiển thị, kèm số lượng tìm thấy, loại phòng và sắp xếp theo giá.",
+      "Người dùng chọn phòng phù hợp để chuyển sang bước tạo đặt phòng trực tuyến."
+    ]
+  },
+  {
+    "Name": "tạo đặt phòng trực tuyến",
+    "Project": "WebAppClient",
+    "View": "Views/BookingRoom/CreateBooking.cshtml",
+    "Actor": "Khách hàng",
+    "Steps": [
+      "Khách chọn một phòng trống và mở màn hình tạo đặt phòng.",
+      "View dùng `booking-room.js` để tải thông tin phòng, giá, ngày ở và biểu mẫu đặt phòng.",
+      "Nếu chưa đăng nhập, người dùng được yêu cầu đăng nhập hoặc khai báo thông tin cần thiết theo luồng hỗ trợ.",
+      "Khách xác nhận thông tin lưu trú, số khách, liên hệ và gửi booking lên API.",
+      "Hệ thống tạo booking mới và chuyển khách sang bước thanh toán nếu cần đặt cọc hoặc trả trước."
+    ]
+  },
+  {
+    "Name": "thanh toán đặt phòng",
+    "Project": "WebAppClient",
+    "View": "Views/Payment/Checkout.cshtml",
+    "Actor": "Khách hàng",
+    "Steps": [
+      "Khách mở màn hình thanh toán sau khi tạo booking.",
+      "View gọi `payment-checkout.js` để tải thông tin booking, số tiền cần thanh toán và dữ liệu QR hoặc phương thức trả tiền.",
+      "Người dùng kiểm tra lại khoản tiền, nội dung booking và tiến hành thanh toán.",
+      "API ghi nhận thông tin thanh toán hoặc đối soát trạng thái thanh toán cho booking.",
+      "Sau khi hoàn tất, hệ thống phản hồi kết quả để khách tiếp tục theo dõi lịch sử đặt phòng."
+    ]
+  },
+  {
+    "Name": "xem lịch sử đặt phòng",
+    "Project": "WebAppClient",
+    "View": "Views/BookingHistory/History.cshtml",
+    "Actor": "Khách hàng đã đăng nhập",
+    "Steps": [
+      "Khách hàng đăng nhập và mở trang lịch sử đặt phòng.",
+      "View dùng `booking-history.js` để gọi API lấy các booking của chính tài khoản đang đăng nhập.",
+      "Hệ thống hiển thị danh sách booking, trạng thái, thời gian lưu trú và thông tin thanh toán liên quan.",
+      "Người dùng theo dõi lại các lần đặt phòng trước đó hoặc kiểm tra booking hiện tại.",
+      "Trang này giúp khách tự quản lý các giao dịch đã thực hiện trên website."
+    ]
+  },
+  {
+    "Name": "đổi mật khẩu",
+    "Project": "WebAppClient",
+    "View": "Views/UserSystem/ChangePassword.cshtml",
+    "Actor": "Khách hàng đã đăng nhập",
+    "Steps": [
+      "Khách hàng vào trang đổi mật khẩu trong khu vực tài khoản.",
+      "View gọi `change-password.js` để kiểm tra dữ liệu nhập và gửi yêu cầu lên API.",
+      "API xác minh mật khẩu cũ rồi cập nhật mật khẩu mới nếu dữ liệu hợp lệ.",
+      "Hệ thống trả về thông báo thành công hoặc lỗi cụ thể cho người dùng.",
+      "Người dùng tiếp tục sử dụng tài khoản với mật khẩu mới đã thay đổi."
+    ]
+  },
+  {
+    "Name": "trao đổi chat realtime với lễ tân",
+    "Project": "WebAppClient",
+    "View": "Views/Shared/_Layout.cshtml",
+    "Actor": "Khách vãng lai hoặc khách hàng",
+    "Steps": [
+      "Người dùng mở widget chat nằm trên layout chung của website khách hàng.",
+      "Script `chat.js` kết nối SignalR, tạo hội thoại guest hoặc hội thoại theo tài khoản đăng nhập.",
+      "Nếu là khách vãng lai, người dùng điền tên, email và số điện thoại trước khi bắt đầu chat.",
+      "Tin nhắn được gửi realtime đến phía quản trị; phản hồi từ lễ tân cũng hiển thị ngay trên widget.",
+      "Khách có thể tiếp tục trao đổi trong cùng hội thoại mà không cần tải lại trang."
+    ]
+  },
+  {
+    "Name": "tổng quan hệ thống",
+    "Project": "Tổng hợp",
+    "View": "WebAppAdmin + WebAppClient",
+    "Actor": "Quản trị viên, nhân viên và khách hàng",
+    "Steps": [
+      "Phía khách hàng dùng WebAppClient để xem thông tin, tìm phòng, đặt phòng, thanh toán và chat.",
+      "Phía quản trị dùng WebAppAdmin để quản lý phòng, booking, khách hàng, hóa đơn, thanh toán và nhân sự.",
+      "Hai website cùng trao đổi dữ liệu với API trung tâm để đọc và ghi nghiệp vụ.",
+      "Database lưu toàn bộ dữ liệu cốt lõi như tài khoản, phòng, booking, hóa đơn, thanh toán và chat.",
+      "SignalR hỗ trợ đồng bộ realtime cho luồng chat giữa khách hàng và lễ tân."
+    ]
+  }
+]

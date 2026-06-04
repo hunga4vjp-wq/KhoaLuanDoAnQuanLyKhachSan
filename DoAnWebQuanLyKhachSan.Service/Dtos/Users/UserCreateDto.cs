@@ -11,6 +11,7 @@ namespace DoAnWebQuanLyKhachSan.Service.Dtos.Users
         public string PhoneNumber { get; set; } = string.Empty;
         public string Address { get; set; } = string.Empty;
         public string Password { get; set; } = string.Empty;
+        public int Active { get; set; } = 1;
         public bool IsAdministrator { get; set; }
         public string backgroundImage { get; set; } = string.Empty;
         public List<int> RoleIds { get; set; } = new();

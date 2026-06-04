@@ -13,5 +13,10 @@ namespace DoAnWebQuanLyKhachSan.WebAppAdmin.Controllers
         {
             return View("UserSystem");
         }
+
+        public IActionResult Information()
+        {
+            return View();
+        }
     }
 }

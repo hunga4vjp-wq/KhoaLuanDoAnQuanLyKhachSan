@@ -15,6 +15,8 @@
 
     const breadcrumbTitleElement = document.getElementById("roomDetailBreadcrumbTitle");
     const breadcrumbCurrentElement = document.getElementById("roomDetailBreadcrumbCurrent");
+    const galleryElement = document.getElementById("roomDetailGallery");
+    const galleryThumbsElement = document.getElementById("roomDetailGalleryThumbs");
     const imageElement = document.getElementById("roomDetailImage");
     const nameElement = document.getElementById("roomDetailName");
     const priceElement = document.getElementById("roomDetailPrice");
@@ -40,7 +42,17 @@
     const sidebarPriceElement = document.getElementById("roomDetailSidebarPrice");
     const sidebarActionElement = document.getElementById("roomDetailSidebarAction");
     const pageState = {
-        roomId: ""
+        roomId: "",
+        galleryImages: [
+            "/images/room/room-b4.jpg",
+            "/images/room/room-b3.jpg",
+            "/images/room/room-details.jpg",
+            "/images/room/room-6.jpg",
+            "/images/room/room-b1.jpg"
+        ],
+        galleryIndex: 0,
+        galleryTimerId: null,
+        galleryAnimationTimerId: null
     };
 
     function escapeHtml(value) {
@@ -58,13 +70,98 @@
             : `${Number(value).toLocaleString("vi-VN")} VND`;
     }
 
-    function getImagePath(roomId) {
-        const normalizedId = Number.parseInt(String(roomId || ""), 10);
-        const imageNumber = Number.isFinite(normalizedId)
-            ? ((Math.abs(normalizedId) - 1) % 4) + 1
-            : 1;
+    function clearGalleryTimers() {
+        if (pageState.galleryTimerId) {
+            window.clearInterval(pageState.galleryTimerId);
+            pageState.galleryTimerId = null;
+        }
 
-        return `/images/room/room-b${imageNumber}.jpg`;
+        if (pageState.galleryAnimationTimerId) {
+            window.clearTimeout(pageState.galleryAnimationTimerId);
+            pageState.galleryAnimationTimerId = null;
+        }
+    }
+
+    function getGalleryImages() {
+        return Array.isArray(pageState.galleryImages) ? pageState.galleryImages : [];
+    }
+
+    function setGalleryImage(index, roomName) {
+        const images = getGalleryImages();
+        if (!galleryElement || !galleryThumbsElement || !imageElement || images.length === 0) {
+            return;
+        }
+
+        const normalizedIndex = ((index % images.length) + images.length) % images.length;
+        const imagePath = images[normalizedIndex];
+        pageState.galleryIndex = normalizedIndex;
+
+        galleryElement.classList.add("is-animating");
+        imageElement.src = imagePath;
+        imageElement.alt = `${roomName} image ${normalizedIndex + 1}`;
+
+        Array.from(galleryThumbsElement.querySelectorAll("[data-gallery-index]")).forEach(button => {
+            button.classList.toggle("is-active", Number(button.getAttribute("data-gallery-index")) === normalizedIndex);
+        });
+
+        if (pageState.galleryAnimationTimerId) {
+            window.clearTimeout(pageState.galleryAnimationTimerId);
+        }
+
+        pageState.galleryAnimationTimerId = window.setTimeout(() => {
+            galleryElement.classList.remove("is-animating");
+            pageState.galleryAnimationTimerId = null;
+        }, 420);
+    }
+
+    function startGalleryAutoSlide(roomName) {
+        clearGalleryTimers();
+
+        const images = getGalleryImages();
+        if (images.length <= 1) {
+            return;
+        }
+
+        pageState.galleryTimerId = window.setInterval(() => {
+            setGalleryImage(pageState.galleryIndex + 1, roomName);
+        }, 4000);
+    }
+
+    function renderGalleryThumbs(roomName) {
+        if (!galleryThumbsElement) {
+            return;
+        }
+
+        const images = getGalleryImages();
+        galleryThumbsElement.innerHTML = images.map((imagePath, index) => `
+            <button type="button" class="room-detail-gallery__thumb${index === pageState.galleryIndex ? " is-active" : ""}" data-gallery-index="${index}" aria-label="Xem ảnh ${index + 1} của ${escapeHtml(roomName)}">
+                <img src="${imagePath}" alt="${escapeHtml(roomName)} thumbnail ${index + 1}">
+            </button>
+        `).join("");
+    }
+
+    function bindGalleryEvents(roomName) {
+        if (!galleryElement || !galleryThumbsElement) {
+            return;
+        }
+
+        galleryThumbsElement.onclick = event => {
+            const trigger = event.target.closest("[data-gallery-index]");
+            if (!trigger) {
+                return;
+            }
+
+            const nextIndex = Number(trigger.getAttribute("data-gallery-index"));
+            if (!Number.isFinite(nextIndex)) {
+                return;
+            }
+
+            setGalleryImage(nextIndex, roomName);
+            startGalleryAutoSlide(roomName);
+        };
+
+        galleryElement.onmouseenter = () => clearGalleryTimers();
+        galleryElement.onmouseleave = () => startGalleryAutoSlide(roomName);
     }
 
     function setState(message, isError) {
@@ -441,8 +538,10 @@
         }
 
         if (imageElement) {
-            imageElement.src = getImagePath(roomId);
-            imageElement.alt = roomName;
+            renderGalleryThumbs(roomName);
+            setGalleryImage(0, roomName);
+            bindGalleryEvents(roomName);
+            startGalleryAutoSlide(roomName);
         }
 
         if (nameElement) {
@@ -585,4 +684,6 @@
     }
 
     loadRoomDetail();
+
+    window.addEventListener("beforeunload", clearGalleryTimers);
 })();
