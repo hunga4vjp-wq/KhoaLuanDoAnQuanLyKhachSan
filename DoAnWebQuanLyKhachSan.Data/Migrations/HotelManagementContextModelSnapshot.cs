@@ -36,6 +36,25 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
                     b.Property<int?>("user_id")
                         .HasColumnType("int");
 
+                    b.Property<string>("guest_access_token")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.Property<string>("guest_email")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("guest_full_name")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<DateTime?>("booking_expire")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("booking_status")
+                        .HasColumnType("int")
+                        .HasDefaultValue(0);
+
                     b.Property<DateTime?>("date_booking")
                         .HasColumnType("datetime2");
 
@@ -73,6 +92,12 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
 
                     b.Property<DateTime?>("DateBooking")
                         .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("BookingExpire")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("BookingStatus")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("DateEnd")
                         .HasColumnType("datetime2");
@@ -116,6 +141,12 @@ namespace DoAnWebQuanLyKhachSan.Data.Migrations
                     b.Property<string>("CustomerPhone")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("BookingExpire")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("BookingStatus")
+                        .HasColumnType("int");
 
                     b.Property<DateTime?>("DateBooking")
                         .HasColumnType("datetime2");

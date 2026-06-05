@@ -10,15 +10,21 @@ namespace DoAnWebQuanLyKhachSan.Service
 {
     public class ClientPaymentService
     {
+        private const int PendingBookingStatus = 0;
+        private const int PaidBookingStatus = 1;
+        private const int CancelledBookingStatus = -1;
+
         private readonly HotelManagementRepository _repository;
         private readonly BaseService _baseService;
         private readonly PaymentService _paymentService;
+        private readonly EmailService _emailService;
 
-        public ClientPaymentService(HotelManagementRepository repository, PaymentService paymentService, IMapper mapper)
+        public ClientPaymentService(HotelManagementRepository repository, PaymentService paymentService, EmailService emailService, IMapper mapper)
         {
             _repository = repository;
             _baseService = new BaseService(repository, mapper);
             _paymentService = paymentService;
+            _emailService = emailService;
         }
 
         public Task<List<PaymentMethodDto>> GetPaymentMethods()
@@ -38,10 +44,20 @@ namespace DoAnWebQuanLyKhachSan.Service
 
         public async Task<int?> CreateOnlinePayment(ClientOnlinePaymentCreateDto model)
         {
-            var booking = await GetDbContext().Bookings.AsNoTracking().FirstOrDefaultAsync(x => x.id == model.BookingId);
+            var booking = await GetDbContext().Bookings.FirstOrDefaultAsync(x => x.id == model.BookingId);
             if (booking == null)
             {
                 return null;
+            }
+
+            if (booking.booking_status == CancelledBookingStatus)
+            {
+                return -5;
+            }
+
+            if (booking.booking_status == PaidBookingStatus)
+            {
+                return -3;
             }
 
             var existingInvoiceId = await GetDbContext().Invoices.AsNoTracking()
@@ -97,8 +113,11 @@ namespace DoAnWebQuanLyKhachSan.Service
             };
 
             GetDbContext().Invoices.Add(invoice);
+            booking.booking_status = PaidBookingStatus;
             await GetDbContext().SaveChangesAsync();
             transaction.Commit();
+
+            await TrySendPaymentConfirmationEmailAsync(invoice.id, booking);
 
             return invoice.id;
         }
@@ -111,6 +130,71 @@ namespace DoAnWebQuanLyKhachSan.Service
         private HotelManagementContext GetDbContext()
         {
             return _repository.GetDbContext<HotelManagementContext>();
+        }
+
+        private async Task TrySendPaymentConfirmationEmailAsync(int invoiceId, Booking booking)
+        {
+            var db = GetDbContext();
+            var recipientEmail = Normalize(booking.guest_email);
+            var customerName = Normalize(booking.guest_full_name) ?? "Khach hang";
+
+            if (booking.user_id.HasValue)
+            {
+                var customer = await db.Customers
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.userid == booking.user_id.Value);
+                var user = await db.Users
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.Id == booking.user_id.Value);
+
+                recipientEmail = Normalize(recipientEmail)
+                    ?? Normalize(customer?.mail)
+                    ?? Normalize(user?.Email);
+
+                customerName = Normalize(customer?.fullname)
+                    ?? Normalize(user?.FullName)
+                    ?? customerName;
+            }
+
+            if (string.IsNullOrWhiteSpace(recipientEmail))
+            {
+                return;
+            }
+
+            var invoiceDetail = await db.InvoiceDetailViews
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.Id == invoiceId);
+            var paymentResult = await db.ClientOnlinePaymentResultViews
+                .AsNoTracking()
+                .FirstOrDefaultAsync(x => x.InvoiceId == invoiceId);
+
+            if (invoiceDetail == null || paymentResult == null)
+            {
+                return;
+            }
+
+            try
+            {
+                await _emailService.SendPaymentConfirmedEmail(
+                    recipientEmail,
+                    invoiceDetail.CustomerName ?? customerName,
+                    booking.id,
+                    invoiceId,
+                    invoiceDetail.RoomName,
+                    paymentResult.Method,
+                    invoiceDetail.PaymentDetails,
+                    paymentResult.TotalAmount,
+                    paymentResult.IssueDate);
+            }
+            catch
+            {
+                // Best-effort: khong de loi gui mail lam hong luong thanh toan.
+            }
+        }
+
+        private static string? Normalize(string? value)
+        {
+            return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
         }
     }
 }

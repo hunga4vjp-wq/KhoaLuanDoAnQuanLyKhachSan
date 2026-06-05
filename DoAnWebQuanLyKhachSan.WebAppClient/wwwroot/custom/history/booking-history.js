@@ -1,4 +1,3 @@
-
 (function (window, document) {
     "use strict";
 
@@ -111,6 +110,24 @@
         return "history-status--default";
     }
 
+    function resolveBookingStatus(item) {
+        const bookingStatus = Number(item.bookingStatus ?? item.BookingStatus ?? Number.NaN);
+
+        if (bookingStatus === 1) {
+            return "Đã thanh toán";
+        }
+
+        if (bookingStatus === 0) {
+            return "Chưa thanh toán";
+        }
+
+        if (bookingStatus === -1) {
+            return "Đã hủy";
+        }
+
+        return item.status || item.Status || "Đang xử lý";
+    }
+
     function setLoadingState(isLoading) {
         searchButton.disabled = isLoading;
         prevButton.disabled = isLoading || state.page <= 1;
@@ -133,18 +150,19 @@
 
         tableBody.innerHTML = items.map(item => {
             const feedback = item.feedback || item.Feedback || "";
-            const status = item.status || item.Status || "Đang xử lý";
+            const status = resolveBookingStatus(item);
             const bookingId = item.bookingId ?? item.BookingId ?? "--";
             const invoiceId = item.invoiceId ?? item.InvoiceId;
+            const bookingStatus = Number(item.bookingStatus ?? item.BookingStatus ?? Number.NaN);
             const roomName = item.roomName || item.RoomName || "Đang cập nhật";
             const dateBooking = formatDate(item.dateBooking ?? item.DateBooking);
             const dateStart = formatDate(item.dateStart ?? item.DateStart);
             const dateEnd = formatDate(item.dateEnd ?? item.DateEnd);
             const deposit = formatCurrency(item.deposit ?? item.Deposit);
             const totalAmount = formatCurrency(item.totalAmount ?? item.TotalAmount);
-            const canPay = !invoiceId && Number(bookingId) > 0;
+            const canPay = !invoiceId && Number(bookingId) > 0 && bookingStatus === 0;
             const actionMarkup = canPay
-                ? `<a class="history-action-link" href="/Payment/Checkout?bookingId=${encodeURIComponent(String(bookingId))}">Thanh toán ngay</a>`
+                ? `<a class="history-action-link history-action-link--pay" href="/Payment/Checkout?bookingId=${encodeURIComponent(String(bookingId))}">Thanh toán ngay</a>`
                 : "<span class='history-action-text'>Đã có giao dịch</span>";
 
             return `
@@ -161,7 +179,7 @@
                     </td>
                     <td>
                         <strong>${escapeHtml(dateStart)}</strong>
-                        <span class="history-subtext">d?n ${escapeHtml(dateEnd)}</span>
+                        <span class="history-subtext">đến ${escapeHtml(dateEnd)}</span>
                     </td>
                     <td>
                         <strong>${escapeHtml(totalAmount)}</strong>

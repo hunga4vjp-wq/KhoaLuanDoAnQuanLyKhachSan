@@ -60,10 +60,6 @@
         border-top: 1px solid #edf2f7;
     }
 
-    .payment-card--compact .payment-card__section {
-        padding: 22px 24px;
-    }
-
     .payment-kicker {
         display: inline-block;
         margin-bottom: 10px;
@@ -90,6 +86,50 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 14px 16px;
+    }
+
+    .payment-timer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px 18px;
+        margin-bottom: 18px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #fff7ed, #fffbf5);
+        border: 1px solid #f2d4b2;
+    }
+
+    .payment-timer__content strong {
+        display: block;
+        margin-bottom: 4px;
+        color: #8b5e34;
+        font-size: 11px;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+    }
+
+    .payment-timer__content span {
+        color: #6b7280;
+        line-height: 1.6;
+    }
+
+    .payment-timer__clock {
+        min-width: 110px;
+        text-align: center;
+        font-size: 30px;
+        font-weight: 800;
+        color: #b45309;
+        letter-spacing: .06em;
+    }
+
+    .payment-timer.is-warning {
+        background: linear-gradient(135deg, #fff1f2, #fff7ed);
+        border-color: #f7b4a8;
+    }
+
+    .payment-timer.is-warning .payment-timer__clock {
+        color: #dc2626;
     }
 
     .payment-summary__item {
@@ -222,58 +262,10 @@
         gap: 12px;
     }
 
-    .payment-selected-overview {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 12px;
-        padding: 14px 16px;
-        border-radius: 16px;
-        background: #fff;
-        border: 1px solid #efe3d5;
-    }
-
-    .payment-selected-overview strong {
-        display: block;
-        margin-bottom: 4px;
-        color: #111827;
-        font-size: 16px;
-        line-height: 1.4;
-        word-break: break-word;
-    }
-
-    .payment-selected-overview span {
-        color: #6b7280;
-        line-height: 1.6;
-        word-break: break-word;
-    }
-
-    .payment-method__badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 72px;
-        padding: 6px 10px;
-        border-radius: 999px;
-        background: #fff;
-        border: 1px solid #efe3d5;
-        color: #8b5e34;
-        font-size: 11px;
-        font-weight: 700;
-        letter-spacing: .08em;
-        text-transform: uppercase;
-        flex-shrink: 0;
-    }
-
     .payment-subtitle {
         margin: 0 0 12px;
         font-size: 18px;
         color: #111827;
-    }
-
-    .payment-detail-grid {
-        display: grid;
-        gap: 12px;
     }
 
     .payment-panel__item {
@@ -339,11 +331,6 @@
         white-space: pre-wrap;
         word-break: break-word;
         min-height: 88px;
-    }
-
-    .payment-methods-panel {
-        display: grid;
-        gap: 12px;
     }
 
     .payment-actions {
@@ -432,6 +419,75 @@
         word-break: break-word;
     }
 
+    .payment-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 1200;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        background: rgba(15, 23, 42, 0.55);
+    }
+
+    .payment-modal.is-visible {
+        display: flex;
+    }
+
+    .payment-modal__card {
+        width: min(100%, 460px);
+        padding: 34px 30px 30px;
+        border-radius: 28px;
+        background: #fff;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
+        text-align: center;
+    }
+
+    .payment-modal__eyebrow {
+        display: inline-block;
+        margin-bottom: 12px;
+        color: #b45309;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+    }
+
+    .payment-modal__title {
+        margin: 0 0 10px;
+        color: #111827;
+        font-size: 28px;
+    }
+
+    .payment-modal__text {
+        margin: 0 0 22px;
+        color: #6b7280;
+        line-height: 1.7;
+    }
+
+    .payment-modal__action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 240px;
+        min-height: 48px;
+        padding: 0 24px;
+        border-radius: 999px;
+        background: #111827;
+        color: #fff;
+        font-size: 14px;
+        font-weight: 700;
+        box-shadow: 0 16px 30px rgba(15, 23, 42, 0.16);
+        transition: transform 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+    }
+
+    .payment-modal__action:hover {
+        color: #fff;
+        background: #1f2937;
+        transform: translateY(-1px);
+        box-shadow: 0 18px 34px rgba(15, 23, 42, 0.2);
+    }
+
     @@media (max-width: 991.98px) {
         .payment-layout,
         .payment-selection-grid,
@@ -463,6 +519,13 @@
                     <p class="payment-text">Trang này sử dụng dữ liệu booking để tạo giao dịch thanh toán và hóa đơn liên quan.</p>
                 </div>
                 <div class="payment-card__section">
+                    <div class="payment-timer" id="paymentCountdown">
+                        <div class="payment-timer__content">
+                            <strong>Thời gian thanh toán</strong>
+                            <span id="paymentCountdownMessage">Bạn có 15 phút để hoàn tất giao dịch cho booking này.</span>
+                        </div>
+                        <div class="payment-timer__clock" id="paymentCountdownClock">15:00</div>
+                    </div>
                     <div class="payment-summary" id="paymentBookingSummary">
                         <div class="payment-summary__item">
                             <span class="payment-summary__label">Mã booking</span>
@@ -507,7 +570,7 @@
                                 <div class="payment-qr-preview">
                                     <img id="paymentQrImage" alt="QR thanh toán" hidden />
                                     <div class="payment-qr-empty" id="paymentQrEmpty">
-                                        Chọn một cấu hình chuyển khoản để hiện QR thanh toán.
+                                        Chọn một cấu hình chuyển khoản để hiển thị QR thanh toán.
                                     </div>
                                 </div>
                                 <div class="payment-qr-content" id="paymentQrContent">--</div>
@@ -560,6 +623,17 @@
         </div>
     </div>
 </section>
+
+<div class="payment-modal" id="paymentExpiredModal" aria-hidden="true">
+    <div class="payment-modal__card" role="dialog" aria-modal="true" aria-labelledby="paymentExpiredModalTitle">
+        <span class="payment-modal__eyebrow">Thanh toán quá hạn</span>
+        <h2 class="payment-modal__title" id="paymentExpiredModalTitle">Phòng đã bị hủy</h2>
+        <p class="payment-modal__text" id="paymentExpiredModalMessage">
+            Phòng đã bị hủy do quá hạn thanh toán.
+        </p>
+        <a class="payment-modal__action" href="/Room/Rooms">Quay lại danh sách phòng</a>
+    </div>
+</div>
 
 @section Scripts {
     <script src="~/custom/payment/payment-checkout.js" asp-append-version="true"></script>

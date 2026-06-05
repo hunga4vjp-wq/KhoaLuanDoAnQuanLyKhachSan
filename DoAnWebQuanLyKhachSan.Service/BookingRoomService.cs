@@ -72,6 +72,8 @@ namespace DoAnWebQuanLyKhachSan.Service
 			var booking = new Booking
 			{
 				user_id = customer.userid,
+				booking_status = 0,
+				booking_expire = DateTime.Now.AddMinutes(15),
 				room_id = model.RoomId,
 				date_booking = DateTime.Now,
 				date_start = model.DateStart,
@@ -129,6 +131,7 @@ namespace DoAnWebQuanLyKhachSan.Service
 			var bookedRoomIds = await GetDbContext().Bookings
 				.AsNoTracking()
 				.Where(x =>
+					x.booking_status != -1 &&
 					x.room_id.HasValue &&
 					x.date_start.HasValue &&
 					x.date_end.HasValue &&
@@ -180,6 +183,7 @@ namespace DoAnWebQuanLyKhachSan.Service
 			var bookedRoomIds = await GetDbContext().Bookings
 				.AsNoTracking()
 				.Where(x =>
+					x.booking_status != -1 &&
 					x.room_id.HasValue &&
 					x.date_start.HasValue &&
 					x.date_end.HasValue &&
@@ -257,6 +261,7 @@ namespace DoAnWebQuanLyKhachSan.Service
 			return await GetDbContext().Bookings
 				.AsNoTracking()
 				.AnyAsync(x =>
+					x.booking_status != -1 &&
 					x.room_id == roomId &&
 					x.date_start.HasValue &&
 					x.date_end.HasValue &&

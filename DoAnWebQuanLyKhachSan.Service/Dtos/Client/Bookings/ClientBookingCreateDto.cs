@@ -6,6 +6,9 @@ namespace DoAnWebQuanLyKhachSan.Service.Dtos.Client.Bookings
 		public string? Identify { get; set; }
 		public string? Phone { get; set; }
 		public string? Mail { get; set; }
+		public string? GuestFullName { get; set; }
+		public string? GuestEmail { get; set; }
+		public string? GuestAccessToken { get; set; }
 		public DateTime? Dob { get; set; }
 		public int RoomId { get; set; }
 		public DateTime DateStart { get; set; }

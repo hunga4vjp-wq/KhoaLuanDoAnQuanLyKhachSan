@@ -97,6 +97,21 @@ namespace DoAnWebQuanLyKhachSan.Data
                 entity.HasKey(e => new { e.group_id, e.fullname });
             });
 
+            modelBuilder.Entity<Booking>(entity =>
+            {
+                entity.Property(e => e.guest_full_name)
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.guest_email)
+                    .HasMaxLength(255);
+
+                entity.Property(e => e.guest_access_token)
+                    .HasMaxLength(128);
+
+                entity.Property(e => e.booking_status)
+                    .HasDefaultValue(0);
+            });
+
             modelBuilder.Entity<BookingGridView>(entity =>
             {
                 entity.HasNoKey();

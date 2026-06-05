@@ -10,6 +10,8 @@ namespace DoAnWebQuanLyKhachSan.Service.Dtos.Client.Bookings
 		public string RoomName { get; set; } = string.Empty;
 		public decimal? RoomPrice { get; set; }
 		public DateTime? DateBooking { get; set; }
+		public DateTime? BookingExpire { get; set; }
+		public int? BookingStatus { get; set; }
 		public DateTime? DateStart { get; set; }
 		public DateTime? DateEnd { get; set; }
 		public decimal? Deposit { get; set; }

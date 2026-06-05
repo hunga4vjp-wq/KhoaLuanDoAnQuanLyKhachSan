@@ -23,6 +23,7 @@ namespace DoAnWebQuanLyKhachSan.Service
 			var occupiedRoomIds = await db.Bookings
 				.AsNoTracking()
 				.Where(x =>
+					x.booking_status != -1 &&
 					x.room_id.HasValue &&
 					x.date_start.HasValue &&
 					x.date_end.HasValue &&

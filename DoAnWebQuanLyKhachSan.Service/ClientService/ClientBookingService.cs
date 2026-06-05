@@ -9,6 +9,10 @@ namespace DoAnWebQuanLyKhachSan.Service
 {
     public class ClientBookingService
     {
+        private const int PendingBookingStatus = 0;
+        private const int PaidBookingStatus = 1;
+        private const int CancelledBookingStatus = -1;
+
         private readonly HotelManagementRepository _repository;
         private readonly BaseService _baseService;
         private readonly EmailService _emailService;
@@ -38,6 +42,7 @@ namespace DoAnWebQuanLyKhachSan.Service
             var hasConflict = await GetDbContext().Bookings
                 .AsNoTracking()
                 .AnyAsync(x => x.room_id == model.RoomId
+                    && x.booking_status != CancelledBookingStatus
                     && x.date_start.HasValue
                     && x.date_end.HasValue
                     && x.date_start.Value.Date < model.DateEnd.Date
@@ -51,7 +56,7 @@ namespace DoAnWebQuanLyKhachSan.Service
             };
         }
 
-        public async Task<int?> CreateBooking(ClientBookingCreateDto model)
+        public async Task<int?> CreateBooking(ClientBookingCreateDto model, int currentUserId)
         {
             var db = GetDbContext();
             var room = await db.Rooms.FirstOrDefaultAsync(x => x.id == model.RoomId);
@@ -75,6 +80,7 @@ namespace DoAnWebQuanLyKhachSan.Service
             var hasConflict = await GetDbContext().Bookings
                 .AsNoTracking()
                 .AnyAsync(x => x.room_id == model.RoomId
+                    && x.booking_status != CancelledBookingStatus
                     && x.date_start.HasValue
                     && x.date_end.HasValue
                     && x.date_start.Value.Date < model.DateEnd.Date
@@ -84,13 +90,27 @@ namespace DoAnWebQuanLyKhachSan.Service
                 return -4;
             }
 
-            var customer = await ResolveCustomerAsync(model);
+            var isAuthenticatedCustomer = currentUserId > 0;
+            var customer = isAuthenticatedCustomer
+                ? await ResolveCustomerAsync(model, currentUserId)
+                : null;
+            var guestFullName = Normalize(model.GuestFullName) ?? model.FullName.Trim();
+            var guestEmail = Normalize(model.GuestEmail) ?? Normalize(model.Mail);
+            var guestAccessToken = isAuthenticatedCustomer
+                ? null
+                : (Normalize(model.GuestAccessToken) ?? Guid.NewGuid().ToString("N"));
 
+            var now = DateTime.Now;
             var booking = new Booking
             {
-                user_id = customer.userid,
+                user_id = isAuthenticatedCustomer ? currentUserId : null,
+                guest_full_name = isAuthenticatedCustomer ? null : guestFullName,
+                guest_email = isAuthenticatedCustomer ? null : guestEmail,
+                guest_access_token = guestAccessToken,
+                booking_expire = now.AddMinutes(15),
+                booking_status = PendingBookingStatus,
                 room_id = model.RoomId,
-                date_booking = DateTime.Now,
+                date_booking = now,
                 date_start = model.DateStart,
                 date_end = model.DateEnd,
                 deposit = model.Deposit,
@@ -101,13 +121,16 @@ namespace DoAnWebQuanLyKhachSan.Service
             room.room_status = "OCCUPIED";
             await db.SaveChangesAsync();
 
-            if (!string.IsNullOrWhiteSpace(customer.mail))
+            var recipientEmail = isAuthenticatedCustomer ? customer?.mail : booking.guest_email;
+            var recipientName = isAuthenticatedCustomer ? customer?.fullname : booking.guest_full_name;
+
+            if (!string.IsNullOrWhiteSpace(recipientEmail))
             {
                 try
                 {
                     await _emailService.SendBookingCreatedEmail(
-                        customer.mail,
-                        customer.fullname ?? "Khach hang",
+                        recipientEmail,
+                        recipientName ?? "Khach hang",
                         booking.id,
                         room.room_name ?? $"Phong {room.id}",
                         room.price,
@@ -130,12 +153,79 @@ namespace DoAnWebQuanLyKhachSan.Service
             return await _baseService.FindAsync<BookingDetailView, ClientBookingResultDto>(x => x.BookingId == bookingId);
         }
 
-        private async Task<Customer> ResolveCustomerAsync(ClientBookingCreateDto model)
+        public async Task<Booking?> GetBookingEntityById(int bookingId)
+        {
+            return await GetDbContext().Bookings.AsNoTracking().FirstOrDefaultAsync(x => x.id == bookingId);
+        }
+
+        public async Task<bool?> CanAccessBookingAsync(int bookingId, int currentUserId, string? guestAccessToken)
+        {
+            var booking = await GetBookingEntityById(bookingId);
+            if (booking == null)
+            {
+                return null;
+            }
+
+            if (booking.user_id.HasValue)
+            {
+                return currentUserId > 0 && booking.user_id.Value == currentUserId;
+            }
+
+            var normalizedGuestAccessToken = Normalize(guestAccessToken);
+            return !string.IsNullOrWhiteSpace(normalizedGuestAccessToken)
+                && string.Equals(booking.guest_access_token, normalizedGuestAccessToken, StringComparison.Ordinal);
+        }
+
+        public async Task<int?> CancelBookingAsync(int bookingId, int currentUserId, string? guestAccessToken)
+        {
+            var accessResult = await CanAccessBookingAsync(bookingId, currentUserId, guestAccessToken);
+            if (!accessResult.HasValue)
+            {
+                return null;
+            }
+
+            if (!accessResult.Value)
+            {
+                return -2;
+            }
+
+            var db = GetDbContext();
+            var booking = await db.Bookings.FirstOrDefaultAsync(x => x.id == bookingId);
+            if (booking == null)
+            {
+                return null;
+            }
+
+            if (booking.booking_status == PaidBookingStatus)
+            {
+                return -3;
+            }
+
+            if (booking.booking_status == CancelledBookingStatus)
+            {
+                return -4;
+            }
+
+            var roomId = booking.room_id;
+            booking.booking_status = CancelledBookingStatus;
+            await db.SaveChangesAsync();
+
+            if (roomId.HasValue)
+            {
+                await RefreshRoomStatusAsync(roomId.Value);
+            }
+
+            return bookingId;
+        }
+
+        private async Task<Customer> ResolveCustomerAsync(ClientBookingCreateDto model, int currentUserId)
         {
             var db = GetDbContext();
             Customer? customer = null;
 
-            if (!string.IsNullOrWhiteSpace(model.Identify))
+            customer = await db.Customers.FirstOrDefaultAsync(x => x.userid == currentUserId);
+
+            if (customer == null && !string.IsNullOrWhiteSpace(model.Identify))
             {
                 var identify = model.Identify.Trim();
                 customer = await db.Customers.FirstOrDefaultAsync(x => x.identify == identify);
@@ -157,17 +247,19 @@ namespace DoAnWebQuanLyKhachSan.Service
             {
                 customer = new Customer
                 {
+                    userid = currentUserId,
                     fullname = model.FullName.Trim(),
                     identify = Normalize(model.Identify),
                     phone = Normalize(model.Phone),
                     mail = Normalize(model.Mail),
-                    dob = Convert.ToDateTime(model.Dob)
+                    dob = model.Dob ?? DateTime.Today
                 };
 
                 db.Customers.Add(customer);
             }
             else
             {
+                customer.userid = currentUserId;
                 customer.fullname = model.FullName.Trim();
                 customer.identify = Normalize(model.Identify) ?? customer.identify;
                 customer.phone = Normalize(model.Phone) ?? customer.phone;
@@ -198,6 +290,30 @@ namespace DoAnWebQuanLyKhachSan.Service
             }
 
             return true;
+        }
+
+        private async Task RefreshRoomStatusAsync(int roomId)
+        {
+            var db = GetDbContext();
+            var room = await db.Rooms.FirstOrDefaultAsync(x => x.id == roomId);
+            if (room == null)
+            {
+                return;
+            }
+
+            var now = DateTime.Now;
+            var hasActiveBooking = await db.Bookings
+                .AsNoTracking()
+                .AnyAsync(x =>
+                    x.room_id == roomId &&
+                    x.booking_status != CancelledBookingStatus &&
+                    x.date_start.HasValue &&
+                    x.date_end.HasValue &&
+                    x.date_start.Value <= now &&
+                    now < x.date_end.Value);
+
+            room.room_status = hasActiveBooking ? "OCCUPIED" : "AVAILABLE";
+            await db.SaveChangesAsync();
         }
 
         private HotelManagementContext GetDbContext()

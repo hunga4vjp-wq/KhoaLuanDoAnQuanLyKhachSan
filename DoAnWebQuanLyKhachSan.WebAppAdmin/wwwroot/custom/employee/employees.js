@@ -25,7 +25,7 @@
         },
         state: {
             page: 1,
-            itemsPerPage: Number(document.getElementById("employeeItemsPerPage")?.value) || 10,
+            itemsPerPage: Number(document.getElementById("employeeItemsPerPage")?.value) || 5,
             keyword: "",
             roleId: "",
             adminFilter: "",
@@ -59,6 +59,15 @@
             || response?.data
             || response?.Data
             || response;
+    };
+
+    page.getPagingPayload = function getPagingPayload(response) {
+        if (response && (response.TotalRows !== undefined || response.totalRows !== undefined)
+            && (Array.isArray(response.Data) || Array.isArray(response.data))) {
+            return response;
+        }
+
+        return page.getResultObject(response);
     };
 
     page.escapeHtml = function escapeHtml(value) {
@@ -298,7 +307,7 @@
         page.state.adminFilter = page.elements.adminFilter.value;
         page.state.sortBy = page.elements.sortBy.value || "id";
         page.state.sortDesc = page.elements.sortDesc.value === "true";
-        page.state.itemsPerPage = Number(page.elements.itemsPerPage.value) || 10;
+        page.state.itemsPerPage = Number(page.elements.itemsPerPage.value) || 5;
 
         if (resetPage) {
             page.state.page = 1;
@@ -344,9 +353,9 @@
 
         try {
             const response = await apiClient.Get(`${page.employeeApiUrl}?${page.buildQueryString()}`);
-            const result = page.getResultObject(response);
+            const result = page.getPagingPayload(response);
             const items = Array.isArray(result?.data ?? result?.Data) ? (result?.data ?? result?.Data) : [];
-            const totalRows = result?.totalRecords ?? result?.TotalRecords ?? items.length;
+            const totalRows = result?.totalRows ?? result?.TotalRows ?? result?.totalRecords ?? result?.TotalRecords ?? items.length;
 
             page.renderRows(items);
             page.renderPagination(totalRows);
@@ -366,7 +375,7 @@
         page.elements.adminFilter.value = "";
         page.elements.sortBy.value = "id";
         page.elements.sortDesc.value = "false";
-        page.elements.itemsPerPage.value = "10";
+        page.elements.itemsPerPage.value = "5";
         page.syncStateFromFilters(true);
         page.loadEmployees();
     };
@@ -427,6 +436,11 @@
                 page.syncStateFromFilters(true);
                 page.loadEmployees();
             }
+        });
+
+        page.elements.itemsPerPage.addEventListener("change", () => {
+            page.syncStateFromFilters(true);
+            page.loadEmployees();
         });
     };
 

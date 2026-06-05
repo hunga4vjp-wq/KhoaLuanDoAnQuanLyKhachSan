@@ -454,8 +454,81 @@ namespace DoAnWebQuanLyKhachSan.Service
 
 		public async Task<PagingResult<UserGridDto>> GetEmployees(UserGridPagingDto pagingModel)
 		{
-			return await _baseService.FilterPagedAsync<User, UserGridDto>(pagingModel);
+			return await GetManagementUsers(pagingModel);
 		}
+
+		public async Task<PagingResult<UserGridDto>> GetManagementUsers(UserGridPagingDto pagingModel)
+		{
+			pagingModel ??= new UserGridPagingDto();
+			var db = GetDbContext();
+			var query = db.Users
+				.AsNoTracking()
+				.Include(x => x.UserRoles)
+				.ThenInclude(x => x.Role)
+				.Where(x => x.DeletedDate == null && !x.UserRoles.Any(y => y.Role.Name == CustomerRoleName));
+
+			if (!string.IsNullOrWhiteSpace(pagingModel.Keyword))
+			{
+				var keyword = pagingModel.Keyword.Trim();
+				query = query.Where(x =>
+					(x.UserName ?? string.Empty).Contains(keyword) ||
+					(x.FullName ?? string.Empty).Contains(keyword) ||
+					(x.Email ?? string.Empty).Contains(keyword) ||
+					(x.PhoneNumber ?? string.Empty).Contains(keyword));
+			}
+
+			if (!string.IsNullOrWhiteSpace(pagingModel.SortExpression))
+			{
+				query = query.OrderBy(pagingModel.SortExpression);
+			}
+			else
+			{
+				query = query.OrderBy(x => x.Active).ThenByDescending(x => x.CreateDate).ThenByDescending(x => x.Id);
+			}
+
+			var totalRows = await query.CountAsync();
+			var startingIndex = pagingModel.StartingIndex > 0
+				? pagingModel.StartingIndex
+				: Math.Max(0, (pagingModel.Page - 1) * pagingModel.ItemsPerPage);
+
+			if (startingIndex > 0)
+			{
+				query = query.Skip(startingIndex);
+			}
+
+			var pageSize = pagingModel.ItemsPerPage <= 0 || pagingModel.ItemsPerPage == -1
+				? 100
+				: pagingModel.ItemsPerPage;
+
+			query = query.Take(pageSize);
+
+			var data = await query
+				.Select(x => new UserGridDto
+				{
+					Id = x.Id,
+					UserName = x.UserName ?? string.Empty,
+					FullName = x.FullName ?? string.Empty,
+					Email = x.Email ?? string.Empty,
+					PhoneNumber = x.PhoneNumber ?? string.Empty,
+					Address = x.Address ?? string.Empty,
+					Active = x.Active,
+					IsAdministrator = x.IsAdministrator,
+					DeletedUserId = x.DeletedUserId,
+					CreateDate = x.CreateDate.HasValue ? x.CreateDate.Value.ToString("yyyy-MM-dd HH:mm:ss") : string.Empty,
+					backgroundImage = x.backgroundImage ?? string.Empty,
+					Roles = x.UserRoles.Select(y => y.Role.Name).Where(y => !string.IsNullOrWhiteSpace(y)).Distinct().ToArray()
+				})
+				.ToListAsync();
+
+			return new PagingResult<UserGridDto>
+			{
+				PageSize = pageSize,
+				CurrentPage = pagingModel.Page,
+				TotalRows = totalRows,
+				Data = data
+			};
+		}
+
 
 		public async Task<int> ActivateUser(int id)
 		{
@@ -546,7 +619,8 @@ namespace DoAnWebQuanLyKhachSan.Service
 
 			newEmployee.RoleIds = roleResolution.RoleIds;
 			newEmployee.IsAdministrator = roleResolution.IsAdministrator;
-			newEmployee.backgroundImage = string.IsNullOrWhiteSpace(newEmployee.backgroundImage) ? DefaultAvatar : newEmployee.backgroundImage;
+            newEmployee.Active = 0;
+            newEmployee.backgroundImage = string.IsNullOrWhiteSpace(newEmployee.backgroundImage) ? DefaultAvatar : newEmployee.backgroundImage;
 
 			return await CreateUser(newEmployee);
 		}

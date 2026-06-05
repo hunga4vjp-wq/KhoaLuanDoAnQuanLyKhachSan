@@ -6,6 +6,11 @@ namespace DoAnWebQuanLyKhachSan.Data.Entities
     {
         public int id { get; set; }
         public int? user_id { get; set; }
+        public string? guest_full_name { get; set; }
+        public string? guest_email { get; set; }
+        public string? guest_access_token { get; set; }
+        public DateTime? booking_expire { get; set; }
+        public int? booking_status { get; set; }
         public int? room_id { get; set; }
         public DateTime? date_booking { get; set; }
         public DateTime? date_start { get; set; }

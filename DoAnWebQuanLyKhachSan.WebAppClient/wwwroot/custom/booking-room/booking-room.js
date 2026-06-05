@@ -1,9 +1,9 @@
-
 (function () {
     "use strict";
 
     const apiBaseUrl = window.appConfig?.apiBaseUrl || (window.location.protocol === "https:" ? "https://localhost:7003" : "http://localhost:5010");
     const notifier = window.appNotifier;
+    const guestBookingStorageKey = "webappclient_guest_booking_access";
     const formElement = document.getElementById("bookingRoomForm");
     const stateElement = document.getElementById("bookingRoomState");
     const submitButtonElement = document.getElementById("bookingRoomSubmitButton");
@@ -72,7 +72,7 @@
 
     function formatPrice(value) {
         return value === null || value === undefined || value === ""
-            ? "Liên hệ"
+            ? "Lien he"
             : `${Number(value).toLocaleString("vi-VN")} VND`;
     }
 
@@ -101,6 +101,10 @@
         return window.webAppClientAuth?.getSession?.() || null;
     }
 
+    function isLoggedIn() {
+        return Boolean(getAuthSession()?.accessToken);
+    }
+
     function getAuthHeaders() {
         const session = getAuthSession();
         const headers = {
@@ -112,6 +116,47 @@
         }
 
         return headers;
+    }
+
+    function parseGuestBookingStore() {
+        try {
+            const rawValue = window.localStorage.getItem(guestBookingStorageKey);
+            return rawValue ? (JSON.parse(rawValue) || {}) : {};
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function saveGuestBookingStore(store) {
+        try {
+            window.localStorage.setItem(guestBookingStorageKey, JSON.stringify(store || {}));
+        } catch (error) {
+            // Ignore storage errors and keep booking flow moving.
+        }
+    }
+
+    function generateGuestAccessToken() {
+        if (window.crypto?.randomUUID) {
+            return window.crypto.randomUUID().replace(/-/g, "");
+        }
+
+        return `guest_${Date.now()}_${Math.random().toString(36).slice(2, 12)}`;
+    }
+
+    function persistGuestBookingAccess(bookingId, guestAccessToken, guestFullName, guestEmail) {
+        const normalizedBookingId = Number.parseInt(String(bookingId || ""), 10);
+        if (!normalizedBookingId || !guestAccessToken) {
+            return;
+        }
+
+        const store = parseGuestBookingStore();
+        store[String(normalizedBookingId)] = {
+            guestAccessToken: String(guestAccessToken),
+            guestFullName: String(guestFullName || "").trim(),
+            guestEmail: String(guestEmail || "").trim(),
+            savedAt: new Date().toISOString()
+        };
+        saveGuestBookingStore(store);
     }
 
     function setState(message, isError) {
@@ -141,6 +186,7 @@
     }
 
     function syncBookingAvailability() {
+        const checkingMessage = "Dang kiem tra tinh trang phong theo khoang ngay da chon...";
         const hasRoomStatus = Boolean(String(state.roomStatusId || "").trim());
         const roomAvailable = isRoomAvailable();
         const hasDateAvailability = typeof state.isAvailableForSelectedDates === "boolean";
@@ -151,29 +197,21 @@
             || hasDateConflict;
 
         if (hasRoomStatus && !roomAvailable) {
-            setState(`Phòng hiện tại có trạng thái ${state.roomStatusId} nên không thể đặt.`, true);
+            setState(`Phong hien tai co trang thai ${state.roomStatusId} nen khong the dat.`, true);
             return;
         }
 
         if (hasDateConflict) {
-            setState("Phòng đã được đặt trong khoảng thời gian này.", true);
+            setState("Phong da duoc dat trong khoang thoi gian nay.", true);
             return;
         }
 
         if (state.isCheckingAvailability) {
-            setState("Đang kiểm tra tình trạng phòng theo khoảng ngày đã chọn...", false);
+            setState(checkingMessage, false);
             return;
         }
 
-        if (hasRoomStatus && roomAvailable && stateElement.classList.contains("text-danger") && stateElement.textContent.includes("trang thai")) {
-            setState("", false);
-        }
-
-        if (stateElement.classList.contains("text-danger") && stateElement.textContent.includes("khoang thoi gian nay")) {
-            setState("", false);
-        }
-
-        if (!stateElement.classList.contains("text-danger") && stateElement.textContent.includes("Đang kiểm tra tình trạng phòng")) {
+        if (stateElement.textContent === checkingMessage || stateElement.classList.contains("text-danger")) {
             setState("", false);
         }
     }
@@ -181,33 +219,30 @@
     function populateFromSession() {
         const session = getAuthSession();
         if (!session?.accessToken) {
-            notifier?.warning("Bạn chưa đăng nhập để sử dụng dữ liệu tài khoản.");
+            notifier?.warning("Ban chua dang nhap de su dung du lieu tai khoan.");
             return;
         }
 
         fields.fullName.value = session.fullName || session.username || "";
         fields.phone.value = session.phoneNumber || "";
         fields.mail.value = session.email || "";
-        setState("Đã nạp dữ liệu từ tài khoản đăng nhập.", false);
+        setState("Da nap du lieu tu tai khoan dang nhap.", false);
     }
 
     function syncAuthState() {
-        const session = getAuthSession();
-        const isLoggedIn = Boolean(session?.accessToken);
-
         if (authNoteElement) {
-            authNoteElement.textContent = isLoggedIn
-                ? "Bạn đã đăng nhập. Có thể dùng nhanh dữ liệu tài khoản hoặc chỉnh sửa lại trước khi gửi."
-                : "Bạn chưa đăng nhập. Có thể nhập thủ công trước, sau đó đăng nhập để gửi yêu cầu đặt phòng.";
+            authNoteElement.textContent = isLoggedIn()
+                ? "Ban da dang nhap. Co the dung nhanh du lieu tai khoan hoac chinh sua truoc khi gui."
+                : "Khong can dang nhap van dat duoc. He thong se tao guest token de ban tiep tuc thanh toan sau khi dat phong.";
         }
 
         if (useSessionButtonElement) {
-            useSessionButtonElement.disabled = !isLoggedIn;
-            useSessionButtonElement.style.display = isLoggedIn ? "inline-flex" : "none";
+            useSessionButtonElement.disabled = !isLoggedIn();
+            useSessionButtonElement.style.display = isLoggedIn() ? "inline-flex" : "none";
         }
 
         if (loginLinkElement) {
-            loginLinkElement.style.display = isLoggedIn ? "none" : "inline-flex";
+            loginLinkElement.style.display = isLoggedIn() ? "none" : "inline-flex";
         }
     }
 
@@ -217,7 +252,7 @@
         }
 
         if (summaryPriceElement) {
-            summaryPriceElement.innerHTML = `${escapeHtml(formatPrice(state.price))}<span>/đêm</span>`;
+            summaryPriceElement.innerHTML = `${escapeHtml(formatPrice(state.price))}<span>/dem</span>`;
         }
 
         if (summaryIdElement) {
@@ -238,8 +273,8 @@
 
         if (summaryDescriptionElement) {
             summaryDescriptionElement.textContent = state.roomName
-                ? `${state.roomName} đã được chọn sẵn. Kiểm tra lại thông tin khách đặt trước khi gửi booking.`
-                : "Màn hình này sẽ dùng dữ liệu phòng từ API để bạn xác nhận trước khi gửi yêu cầu đặt phòng.";
+                ? `${state.roomName} da duoc chon san. Kiem tra lai thong tin khach dat truoc khi gui booking.`
+                : "Man hinh nay se dung du lieu phong tu API de ban xac nhan truoc khi gui yeu cau dat phong.";
         }
 
         if (imageElement) {
@@ -309,7 +344,7 @@
             const response = await fetch(`${apiBaseUrl}/api/client/booking/room-availability?${query.toString()}`);
             const data = await parseJsonResponse(response);
             if (!response.ok) {
-                throw new Error(data?.message || data?.Message || "Không thể kiểm tra tình trạng phòng.");
+                throw new Error(data?.message || data?.Message || "Khong the kiem tra tinh trang phong.");
             }
 
             const result = data?.resultObj ?? data?.ResultObj;
@@ -322,7 +357,7 @@
         } catch (error) {
             state.isAvailableForSelectedDates = null;
             state.selectedDateStatus = "";
-            setState(error?.message || "Không thể kiểm tra tình trạng phòng.", true);
+            setState(error?.message || "Khong the kiem tra tinh trang phong.", true);
         } finally {
             if (state.availabilityRequestKey === requestKey) {
                 state.isCheckingAvailability = false;
@@ -334,7 +369,7 @@
 
     async function loadRoomDetail() {
         if (!state.roomId) {
-            setState("Không tìm thấy mã phòng trong đường dẫn.", true);
+            setState("Khong tim thay ma phong trong duong dan.", true);
             return;
         }
 
@@ -342,25 +377,22 @@
             const response = await fetch(`${apiBaseUrl}/api/client/room/${encodeURIComponent(String(state.roomId))}`);
             const data = await parseJsonResponse(response);
             if (!response.ok) {
-                throw new Error(data?.message || data?.Message || "Không thể tải thông tin phòng.");
+                throw new Error(data?.message || data?.Message || "Khong the tai thong tin phong.");
             }
 
             const room = data?.resultObj ?? data?.ResultObj;
             if (!room) {
-                throw new Error("Không tìm thấy thông tin phòng.");
+                throw new Error("Khong tim thay thong tin phong.");
             }
 
-            state.roomName = room?.roomName ?? room?.RoomName ?? state.roomName;
-            state.roomTypeId = room?.roomTypeId ?? room?.RoomTypeId ?? state.roomTypeId;
-            state.roomStatusId = room?.roomStatusId ?? room?.RoomStatusId ?? state.roomStatusId;
+            state.roomName = String(room?.roomName ?? room?.RoomName ?? (state.roomName || "")).trim();
+            state.roomTypeId = String(room?.roomTypeId ?? room?.RoomTypeId ?? (state.roomTypeId || "")).trim();
+            state.roomStatusId = String(room?.roomStatusId ?? room?.RoomStatusId ?? (state.roomStatusId || "")).trim();
             state.price = room?.price ?? room?.Price ?? state.price;
-            state.roomName = String(state.roomName || "").trim();
-            state.roomTypeId = String(state.roomTypeId || "").trim();
-            state.roomStatusId = String(state.roomStatusId || "").trim();
             renderSummary();
             await checkRoomAvailability();
         } catch (error) {
-            setState(error?.message || "Không thể tải thông tin phòng.", true);
+            setState(error?.message || "Khong the tai thong tin phong.", true);
         }
     }
 
@@ -387,11 +419,15 @@
     function buildPayload() {
         syncStayDates({ shouldCheckAvailability: false });
 
+        const guestToken = isLoggedIn() ? null : generateGuestAccessToken();
         return {
             FullName: String(fields.fullName.value || "").trim(),
             Identify: String(fields.identify.value || "").trim() || null,
             Phone: String(fields.phone.value || "").trim() || null,
             Mail: String(fields.mail.value || "").trim() || null,
+            GuestFullName: isLoggedIn() ? null : (String(fields.fullName.value || "").trim() || null),
+            GuestEmail: isLoggedIn() ? null : (String(fields.mail.value || "").trim() || null),
+            GuestAccessToken: guestToken,
             Dob: String(fields.dob.value || "").trim() || null,
             RoomId: state.roomId,
             DateStart: state.dateStart,
@@ -403,31 +439,31 @@
 
     function validatePayload(payload) {
         if (!payload.FullName) {
-            return "Vui lòng nhập họ và tên.";
+            return "Vui long nhap ho va ten.";
         }
 
         if (!payload.RoomId) {
-            return "Không xác định được phòng cần đặt.";
+            return "Khong xac dinh duoc phong can dat.";
         }
 
         if (!isRoomAvailable()) {
-            return `Phòng hiện tại có trạng thái ${state.roomStatusId || "--"} nên không thể đặt.`;
+            return `Phong hien tai co trang thai ${state.roomStatusId || "--"} nen khong the dat.`;
         }
 
         if (state.isCheckingAvailability) {
-            return "Đang kiểm tra tình trạng phòng. Vui lòng đợi trong giây lát.";
+            return "Dang kiem tra tinh trang phong. Vui long doi trong giay lat.";
         }
 
         if (state.isAvailableForSelectedDates === false) {
-            return "Phòng đã được đặt trong khoảng thời gian này.";
+            return "Phong da duoc dat trong khoang thoi gian nay.";
         }
 
         if (!payload.DateStart || !payload.DateEnd) {
-            return "Không đủ thông tin ngày nhận và ngày trả phòng.";
+            return "Khong du thong tin ngay nhan va ngay tra phong.";
         }
 
         if (payload.DateEnd < payload.DateStart) {
-            return "Ngày trả phòng phải lớn hơn hoặc bằng ngày nhận phòng.";
+            return "Ngay tra phong phai lon hon hoac bang ngay nhan phong.";
         }
 
         return "";
@@ -436,11 +472,11 @@
     async function submitBooking() {
         syncStayDates({ shouldCheckAvailability: false });
         if (state.isCheckingAvailability && state.availabilityPromise) {
-            setState("Đang kiểm tra tình trạng phòng theo khoảng ngày đã chọn...", false);
+            setState("Dang kiem tra tinh trang phong theo khoang ngay da chon...", false);
             try {
                 await state.availabilityPromise;
             } catch (error) {
-                const message = error?.message || "Không thể kiểm tra tình trạng phòng.";
+                const message = error?.message || "Khong the kiem tra tinh trang phong.";
                 notifier?.error(message);
                 setState(message, true);
                 return;
@@ -456,7 +492,7 @@
         }
 
         submitButtonElement.disabled = true;
-        setState("Đang gửi yêu cầu đặt phòng...", false);
+        setState("Dang gui yeu cau dat phong...", false);
 
         try {
             const response = await fetch(`${apiBaseUrl}/api/client/booking`, {
@@ -468,22 +504,38 @@
             const statusCode = Number(data?.statusCode ?? data?.StatusCode ?? response.status);
 
             if (!response.ok || statusCode >= 400) {
-                throw new Error(data?.message || data?.Message || "Không thể tạo đặt phòng.");
+                throw new Error(data?.message || data?.Message || "Khong the tao dat phong.");
             }
 
             const result = data?.resultObj ?? data?.ResultObj ?? {};
             const bookingId = result?.bookingId ?? result?.BookingId ?? "";
-            const successMessage = data?.message || data?.Message || "Đặt phòng thành công.";
+            const guestAccessToken = result?.guestAccessToken ?? result?.GuestAccessToken ?? payload.GuestAccessToken ?? "";
+            const guestFullName = result?.guestFullName ?? result?.GuestFullName ?? payload.GuestFullName ?? "";
+            const guestEmail = result?.guestEmail ?? result?.GuestEmail ?? payload.GuestEmail ?? "";
+            const successMessage = data?.message || data?.Message || "Dat phong thanh cong.";
+
+            if (!isLoggedIn() && bookingId && guestAccessToken) {
+                persistGuestBookingAccess(bookingId, guestAccessToken, guestFullName, guestEmail);
+            }
 
             notifier?.success(successMessage);
-            setState(bookingId ? `Đặt phòng thành công. Mã booking: #${bookingId}` : successMessage, false);
+            setState(bookingId ? `Dat phong thanh cong. Ma booking: #${bookingId}` : successMessage, false);
             window.setTimeout(() => {
-                window.location.href = bookingId
-                    ? `/Payment/Checkout?bookingId=${encodeURIComponent(String(bookingId))}`
-                    : "/";
+                if (bookingId) {
+                    const checkoutUrl = new URL("/Payment/Checkout", window.location.origin);
+                    checkoutUrl.searchParams.set("bookingId", String(bookingId));
+                    if (!isLoggedIn() && guestAccessToken) {
+                        checkoutUrl.searchParams.set("guestAccessToken", String(guestAccessToken));
+                    }
+
+                    window.location.href = checkoutUrl.toString();
+                    return;
+                }
+
+                window.location.href = "/";
             }, 1200);
         } catch (error) {
-            const message = error?.message || "Không thể tạo đặt phòng.";
+            const message = error?.message || "Khong the tao dat phong.";
             notifier?.error(message);
             setState(message, true);
         } finally {

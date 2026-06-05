@@ -2,11 +2,19 @@
     "use strict";
 
     const apiBaseUrl = window.appConfig?.apiBaseUrl || (window.location.protocol === "https:" ? "https://localhost:7003" : "http://localhost:5010");
+    const guestBookingStorageKey = "webappclient_guest_booking_access";
+    const paymentCountdownMinutes = 15;
+    const paymentCountdownDurationMs = paymentCountdownMinutes * 60 * 1000;
     const stateElement = document.getElementById("paymentState");
     const formElement = document.getElementById("paymentCheckoutForm");
     const methodsContainer = document.getElementById("paymentMethodsContainer");
     const submitButton = document.getElementById("paymentSubmitButton");
     const resultSection = document.getElementById("paymentResultSection");
+    const countdownElement = document.getElementById("paymentCountdown");
+    const countdownClockElement = document.getElementById("paymentCountdownClock");
+    const countdownMessageElement = document.getElementById("paymentCountdownMessage");
+    const expiredModalElement = document.getElementById("paymentExpiredModal");
+    const expiredModalMessageElement = document.getElementById("paymentExpiredModalMessage");
     const bookingIdElement = document.getElementById("paymentBookingId");
     const customerNameElement = document.getElementById("paymentCustomerName");
     const roomNameElement = document.getElementById("paymentRoomName");
@@ -28,23 +36,92 @@
     const state = {
         bookingId: 0,
         payments: [],
-        selectedPaymentId: 0
+        selectedPaymentId: 0,
+        guestAccessToken: "",
+        countdownExpiresAt: 0,
+        countdownTimerId: null,
+        bookingStatus: 0,
+        isExpired: false,
+        isCancellingExpiredBooking: false,
+        hasCancelledExpiredBooking: false
     };
 
     function getSession() {
         return window.webAppClientAuth?.getSession?.() || null;
     }
 
+    function parseGuestBookingStore() {
+        try {
+            const rawValue = window.localStorage.getItem(guestBookingStorageKey);
+            return rawValue ? (JSON.parse(rawValue) || {}) : {};
+        } catch (error) {
+            return {};
+        }
+    }
+
+    function saveGuestBookingStore(store) {
+        try {
+            window.localStorage.setItem(guestBookingStorageKey, JSON.stringify(store || {}));
+        } catch (error) {
+            // Ignore storage errors and keep checkout usable in current page.
+        }
+    }
+
+    function persistGuestAccessForBooking(bookingId, guestAccessToken) {
+        const normalizedBookingId = Number.parseInt(String(bookingId || ""), 10);
+        if (!normalizedBookingId || !guestAccessToken) {
+            return;
+        }
+
+        const store = parseGuestBookingStore();
+        store[String(normalizedBookingId)] = {
+            ...(store[String(normalizedBookingId)] || {}),
+            guestAccessToken: String(guestAccessToken),
+            savedAt: new Date().toISOString()
+        };
+        saveGuestBookingStore(store);
+    }
+
+    function clearBookingStoreEntry(bookingId) {
+        const normalizedBookingId = Number.parseInt(String(bookingId || ""), 10);
+        if (!normalizedBookingId) {
+            return;
+        }
+
+        const store = parseGuestBookingStore();
+        delete store[String(normalizedBookingId)];
+        saveGuestBookingStore(store);
+    }
+
+    function resolveGuestAccessToken() {
+        const query = new URLSearchParams(window.location.search);
+        const queryToken = String(query.get("guestAccessToken") || "").trim();
+        if (queryToken) {
+            persistGuestAccessForBooking(state.bookingId, queryToken);
+            query.delete("guestAccessToken");
+            const cleanedQuery = query.toString();
+            const cleanedUrl = `${window.location.pathname}${cleanedQuery ? `?${cleanedQuery}` : ""}`;
+            window.history.replaceState({}, document.title, cleanedUrl);
+            return queryToken;
+        }
+
+        const store = parseGuestBookingStore();
+        return String(store[String(state.bookingId)]?.guestAccessToken || "").trim();
+    }
+
     function getAuthHeaders() {
         const session = getSession();
-        return session?.accessToken
-            ? {
-                "Authorization": `Bearer ${session.accessToken}`,
-                "Content-Type": "application/json"
-            }
-            : {
-                "Content-Type": "application/json"
-            };
+        const headers = {
+            "Content-Type": "application/json"
+        };
+
+        if (session?.accessToken) {
+            headers.Authorization = `Bearer ${session.accessToken}`;
+        } else if (state.guestAccessToken) {
+            headers["X-Guest-Access-Token"] = state.guestAccessToken;
+        }
+
+        return headers;
     }
 
     function formatCurrency(value) {
@@ -93,11 +170,11 @@
     function formatMethod(method) {
         const normalized = normalizeMethodKey(method);
         if (normalized === "cash" || normalized === "tienmat") {
-            return "Tiền mặt";
+            return "Tien mat";
         }
 
         if (normalized === "banktransfer" || normalized === "chuyenkhoan") {
-            return "Chuyển khoản";
+            return "Chuyen khoan";
         }
 
         if (normalized === "momo") {
@@ -119,25 +196,108 @@
             || normalized === "zalopay";
     }
 
-    function getMethodBadge(method) {
-        const normalized = normalizeMethodKey(method);
-        if (normalized === "banktransfer"
-            || normalized === "chuyenkhoan"
-            || normalized === "momo"
-            || normalized === "zalopay") {
-            return "QR";
-        }
-
-        if (normalized === "cash" || normalized === "tienmat") {
-            return "OFFLINE";
-        }
-
-        return "PAY";
-    }
-
     function setState(message, isError) {
         stateElement.textContent = message;
         stateElement.classList.toggle("is-error", Boolean(isError));
+    }
+
+    function formatRemainingTime(remainingMs) {
+        const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
+        const minutes = Math.floor(totalSeconds / 60);
+        const seconds = totalSeconds % 60;
+        return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+    }
+
+    function syncPaymentAvailability() {
+        submitButton.disabled = state.isExpired || state.isCancellingExpiredBooking;
+    }
+
+    function showExpiredModal(message) {
+        if (expiredModalMessageElement) {
+            expiredModalMessageElement.textContent = message || "Phòng đã bị hủy do quá hạn thanh toán.";
+        }
+
+        if (expiredModalElement) {
+            expiredModalElement.classList.add("is-visible");
+            expiredModalElement.setAttribute("aria-hidden", "false");
+        }
+    }
+
+    async function cancelExpiredBooking() {
+        if (state.hasCancelledExpiredBooking || state.isCancellingExpiredBooking || !state.bookingId) {
+            return;
+        }
+
+        state.isCancellingExpiredBooking = true;
+        syncPaymentAvailability();
+
+        try {
+            const response = await fetch(`${apiBaseUrl}/api/client/booking/${state.bookingId}/cancel`, {
+                method: "POST",
+                headers: getAuthHeaders()
+            });
+            const payload = await parseJsonResponse(response);
+            const statusCode = Number(payload?.statusCode ?? payload?.StatusCode ?? response.status);
+            if (!response.ok || statusCode >= 400) {
+                throw new Error(payload?.message || payload?.Message || "Khong the huy booking khi het han thanh toan.");
+            }
+
+            state.hasCancelledExpiredBooking = true;
+            clearBookingStoreEntry(state.bookingId);
+            window.appNotifier?.warning?.("Phòng đã bị hủy do quá hạn thanh toán.");
+            showExpiredModal("Phòng đã bị hủy do quá hạn thanh toán.");
+        } catch (error) {
+            setState(error?.message || "Khong the huy booking khi het han thanh toan.", true);
+            window.appNotifier?.error?.(error?.message || "Khong the huy booking khi het han thanh toan.");
+        } finally {
+            state.isCancellingExpiredBooking = false;
+            syncPaymentAvailability();
+        }
+    }
+
+    function updateCountdownView() {
+        if (!countdownElement || !countdownClockElement || !countdownMessageElement) {
+            return;
+        }
+
+        const remainingMs = state.countdownExpiresAt - Date.now();
+        const isExpired = remainingMs <= 0;
+        const isWarning = remainingMs > 0 && remainingMs <= 5 * 60 * 1000;
+
+        state.isExpired = isExpired;
+        countdownClockElement.textContent = formatRemainingTime(remainingMs);
+        countdownElement.classList.toggle("is-warning", isWarning || isExpired);
+
+        if (isExpired) {
+            countdownMessageElement.textContent = "Đã hết 15 phút thanh toán. Vui lòng tạo lại giao dịch nếu cần tiếp tục.";
+            setState("Da het thoi gian thanh toan cho booking nay.", true);
+            if (state.countdownTimerId) {
+                window.clearInterval(state.countdownTimerId);
+                state.countdownTimerId = null;
+            }
+
+            cancelExpiredBooking();
+        } else if (isWarning) {
+            countdownMessageElement.textContent = "Thời gian còn lại sắp hết. Hãy xác nhận thanh toán trước khi đồng hồ về 00:00.";
+        } else {
+            countdownMessageElement.textContent = "Bạn có 15 phút để hoàn tất giao dịch cho booking này.";
+        }
+
+        syncPaymentAvailability();
+    }
+
+    function startCountdown() {
+        if (!state.countdownExpiresAt) {
+            state.countdownExpiresAt = Date.now() + paymentCountdownDurationMs;
+        }
+
+        updateCountdownView();
+
+        if (state.countdownTimerId) {
+            window.clearInterval(state.countdownTimerId);
+        }
+
+        state.countdownTimerId = window.setInterval(updateCountdownView, 1000);
     }
 
     function parseJsonResponse(response) {
@@ -183,7 +343,7 @@
 
     function renderMethods() {
         if (!state.payments.length) {
-            methodsContainer.innerHTML = "<div class='payment-text'>Không có cấu hình thanh toán khả dụng.</div>";
+            methodsContainer.innerHTML = "<div class='payment-text'>Khong co cau hinh thanh toan kha dung.</div>";
             return;
         }
 
@@ -195,17 +355,17 @@
             const bankName = payment?.bankName ?? payment?.BankName ?? "";
             const selected = id === state.selectedPaymentId;
             const title = formatMethod(method);
-            const provider = bankName || "Không có nhà cung cấp";
-            const reference = accountNumber || "Không yêu cầu số tài khoản";
+            const provider = bankName || "Khong co nha cung cap";
+            const reference = accountNumber || "Khong yeu cau so tai khoan";
 
             return `
                 <label class="payment-method${selected ? " is-selected" : ""}" data-payment-id="${id}">
                     <div class="payment-method__body">
                         <div class="payment-method__content">
                             <strong class="payment-method__name">${title}</strong>
-                            <span class="payment-method__line">Tên tài khoản: ${formatValue(accountName || "--")}</span>
-                            <span class="payment-method__line">Số tài khoản / Số ví: ${formatValue(reference)}</span>
-                            <span class="payment-method__line">Ngân hàng / Nhà cung cấp: ${formatValue(provider)}</span>
+                            <span class="payment-method__line">Ten tai khoan: ${formatValue(accountName || "--")}</span>
+                            <span class="payment-method__line">So tai khoan / So vi: ${formatValue(reference)}</span>
+                            <span class="payment-method__line">Ngan hang / Nha cung cap: ${formatValue(provider)}</span>
                         </div>
                         <input class="payment-method__check" type="checkbox" name="paymentMethodCheckbox" value="${id}" ${selected ? "checked" : ""}>
                     </div>
@@ -215,8 +375,6 @@
 
     function renderSelectedPayment() {
         const payment = getSelectedPayment();
-        const method = payment?.method ?? payment?.Method;
-
         const qrContent = buildQrContent(payment);
         qrContentElement.textContent = qrContent || "--";
 
@@ -238,8 +396,13 @@
         const payload = await parseJsonResponse(response);
         const result = getResultObject(payload);
         if (!response.ok || Number(payload?.statusCode ?? payload?.StatusCode ?? response.status) >= 400 || !result) {
-            throw new Error(payload?.message || payload?.Message || "Không thể tải thông tin booking.");
+            throw new Error(payload?.message || payload?.Message || "Khong the tai thong tin booking.");
         }
+
+        state.bookingStatus = Number(result.bookingStatus ?? result.BookingStatus ?? 0);
+        const bookingExpireValue = result.bookingExpire ?? result.BookingExpire ?? null;
+        const parsedBookingExpire = bookingExpireValue ? Date.parse(String(bookingExpireValue)) : Number.NaN;
+        state.countdownExpiresAt = Number.isFinite(parsedBookingExpire) ? parsedBookingExpire : (Date.now() + paymentCountdownDurationMs);
 
         bookingIdElement.textContent = `#${result.id ?? result.Id ?? state.bookingId}`;
         customerNameElement.textContent = result.customerName ?? result.CustomerName ?? "--";
@@ -256,7 +419,7 @@
         const payload = await parseJsonResponse(response);
         const result = getResultObject(payload);
         if (!response.ok || Number(payload?.statusCode ?? payload?.StatusCode ?? response.status) >= 400 || !Array.isArray(result)) {
-            throw new Error(payload?.message || payload?.Message || "Không thể tải danh sách thanh toán.");
+            throw new Error(payload?.message || payload?.Message || "Khong the tai danh sach thanh toan.");
         }
 
         state.payments = result;
@@ -270,6 +433,7 @@
         return {
             BookingId: state.bookingId,
             PaymentId: payment ? Number(payment.id ?? payment.Id) : null,
+            GuestAccessToken: state.guestAccessToken || null,
             Method: payment?.method ?? payment?.Method ?? "",
             AccountName: payment?.accountName ?? payment?.AccountName ?? null,
             AccountNumber: payment?.accountNumber ?? payment?.AccountNumber ?? null,
@@ -279,11 +443,27 @@
 
     function validatePayload(payload) {
         if (!state.bookingId) {
-            return "Không tìm thấy booking để thanh toán.";
+            return "Khong tim thay booking de thanh toan.";
+        }
+
+        if (state.bookingStatus === -1) {
+            return "Booking nay da bi huy.";
+        }
+
+        if (state.bookingStatus === 1) {
+            return "Booking nay da duoc thanh toan.";
+        }
+
+        if (state.isExpired) {
+            return "Da het thoi gian thanh toan 15 phut cho booking nay.";
+        }
+
+        if (!getSession()?.accessToken && !state.guestAccessToken) {
+            return "Khong tim thay quyen truy cap booking cho khach vang lai.";
         }
 
         if (!payload.PaymentId) {
-            return "Vui lòng chọn một cấu hình thanh toán.";
+            return "Vui long chon mot cau hinh thanh toan.";
         }
 
         return "";
@@ -309,7 +489,7 @@
         }
 
         submitButton.disabled = true;
-        setState("Đang tạo giao dịch thanh toán...", false);
+        setState("Dang tao giao dich thanh toan...", false);
 
         try {
             const response = await fetch(`${apiBaseUrl}/api/client/payment/online`, {
@@ -320,17 +500,21 @@
             const body = await parseJsonResponse(response);
             const result = getResultObject(body);
             if (!response.ok || Number(body?.statusCode ?? body?.StatusCode ?? response.status) >= 400 || !result) {
-                throw new Error(body?.message || body?.Message || "Không thể tạo giao dịch thanh toán.");
+                throw new Error(body?.message || body?.Message || "Khong the tao giao dich thanh toan.");
             }
 
-            setState(body?.message || body?.Message || "Đã tạo giao dịch thanh toán.", false);
+            setState(body?.message || body?.Message || "Da tao giao dich thanh toan.", false);
             renderResult(result);
-            window.appNotifier?.success?.(body?.message || body?.Message || "Thanh toán thành công.");
+            if (state.countdownTimerId) {
+                window.clearInterval(state.countdownTimerId);
+                state.countdownTimerId = null;
+            }
+            window.appNotifier?.success?.(body?.message || body?.Message || "Thanh toan thanh cong.");
         } catch (error) {
-            setState(error?.message || "Không thể tạo giao dịch thanh toán.", true);
-            window.appNotifier?.error(error?.message || "Không thể tạo giao dịch thanh toán.");
+            setState(error?.message || "Khong the tao giao dich thanh toan.", true);
+            window.appNotifier?.error(error?.message || "Khong the tao giao dich thanh toan.");
         } finally {
-            submitButton.disabled = false;
+            syncPaymentAvailability();
         }
     }
 
@@ -366,15 +550,16 @@
     }
 
     async function initialize() {
-        const session = getSession();
-        if (!session?.accessToken) {
-            window.appNotifier?.redirectWithNotification("/Auth/Login", "Vui lòng đăng nhập để tiếp tục thanh toán.", "warning");
+        initializeBookingId();
+        state.guestAccessToken = resolveGuestAccessToken();
+
+        if (!state.bookingId) {
+            setState("Khong tim thay booking de thanh toan.", true);
             return;
         }
 
-        initializeBookingId();
-        if (!state.bookingId) {
-            setState("Không tìm thấy booking để thanh toán.", true);
+        if (!getSession()?.accessToken && !state.guestAccessToken) {
+            setState("Khong tim thay guest access token cho booking nay. Vui long dat phong lai hoac dang nhap.", true);
             return;
         }
 
@@ -383,9 +568,19 @@
                 loadBookingDetail(),
                 loadPayments()
             ]);
-            setState("Chọn cấu hình thanh toán và xác nhận để tạo giao dịch.", false);
+
+            if (state.bookingStatus === -1) {
+                state.isExpired = true;
+                showExpiredModal("Phòng đã bị hủy do quá hạn thanh toán.");
+                setState("Booking nay da bi huy.", true);
+                syncPaymentAvailability();
+                return;
+            }
+
+            startCountdown();
+            setState("Chon cau hinh thanh toan va xac nhan de tao giao dich.", false);
         } catch (error) {
-            setState(error?.message || "Không thể khởi tạo màn hình thanh toán.", true);
+            setState(error?.message || "Khong the khoi tao man hinh thanh toan.", true);
         }
     }
 
